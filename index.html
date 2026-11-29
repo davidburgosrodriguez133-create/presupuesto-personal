@@ -13,6 +13,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 
     <script>
         tailwind.config = {
@@ -105,7 +106,6 @@
                 </div>
             </div>
 
-            <!-- FORMULARIO LOGIN -->
             <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
                 <div>
                     <label for="login-email" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Correo electrónico</label>
@@ -136,7 +136,6 @@
                 </div>
             </form>
 
-            <!-- FORMULARIO NUEVA CONTRASEÑA (RESTABLECER CONTRASEÑA) -->
             <form id="recovery-form" onsubmit="handleUpdatePasswordSubmit(event)" class="hidden space-y-4">
                 <div class="text-xs font-semibold text-amber-300 bg-amber-950/40 border border-amber-700/50 rounded-xl p-3">
                     Restablecimiento de contraseña: escribe tu nueva clave antes de entrar al presupuesto.
@@ -172,7 +171,7 @@
         </div>
     </div>
 
-    <!-- APLICACIÓN PRINCIPAL (OCULTA HASTA INICIAR SESIÓN) -->
+    <!-- APLICACIÓN PRINCIPAL -->
     <div id="app-shell" class="hidden min-h-screen flex flex-col">
         <header class="bg-obsidian-900/95 backdrop-blur-md border-b border-obsidian-700 sticky top-0 z-30">
             <div class="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
@@ -229,34 +228,48 @@
                         <i class="fa-solid fa-list-check text-brand-400"></i>
                         <span>1. DEUDAS</span>
                     </button>
+                    <button onclick="switchTab('bancos')" id="tab-btn-bancos"
+                            class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 hover:bg-obsidian-850/50 rounded-t-lg flex items-center gap-2 shrink-0 transition">
+                        <i class="fa-solid fa-building-columns"></i>
+                        <span>2. DEUDAS BANCOS</span>
+                    </button>
                     <button onclick="switchTab('presupuesto')" id="tab-btn-presupuesto"
                             class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 hover:bg-obsidian-850/50 rounded-t-lg flex items-center gap-2 shrink-0 transition">
                         <i class="fa-solid fa-table-cells"></i>
-                        <span>2. PRESUPUESTO 26-27</span>
+                        <span>3. PRESUPUESTO 26-27</span>
                     </button>
                     <button onclick="switchTab('general')" id="tab-btn-general"
                             class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 hover:bg-obsidian-850/50 rounded-t-lg flex items-center gap-2 shrink-0 transition">
                         <i class="fa-solid fa-chart-line"></i>
-                        <span>3. GENERAL & GRÁFICOS</span>
+                        <span>4. GENERAL & GRÁFICOS</span>
                     </button>
                     <button onclick="switchTab('cp')" id="tab-btn-cp"
                             class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 hover:bg-obsidian-850/50 rounded-t-lg flex items-center gap-2 shrink-0 transition">
                         <i class="fa-solid fa-calendar-check"></i>
-                        <span>4. YAPE (C.P)</span>
+                        <span>5. YAPE (C.P)</span>
                     </button>
                 </div>
             </div>
         </header>
 
         <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
+            <!-- KPI CARDS -->
             <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg flex items-center justify-between">
-                    <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo Inicial Dic 2026</span>
-                        <div id="kpi-saldo-ini-2026" class="text-xl sm:text-2xl font-extrabold text-white mt-1">S/ 114.01</div>
-                        <span id="kpi-saldo-fin-2026" class="text-xs font-medium text-emerald-400">Cierre Dic 2026: S/ 176.01</span>
+                <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo Inicial Dic 2026</span>
+                            <i class="fa-solid fa-pen-to-square text-[10px] text-emerald-400" title="Editable"></i>
+                        </div>
+                        <div class="flex items-center gap-1 mt-1">
+                            <span class="text-base sm:text-lg font-extrabold text-emerald-400">S/</span>
+                            <input id="kpi-saldo-ini-input" type="number" step="0.01" value="114.01"
+                                   onchange="updateInitialSaldo2026(this.value)"
+                                   class="w-28 sm:w-32 bg-obsidian-900/90 hover:bg-obsidian-800 focus:bg-obsidian-950 border border-obsidian-700 focus:border-emerald-500 rounded-lg px-2 py-0.5 text-lg sm:text-xl font-extrabold text-white focus:outline-none transition">
+                        </div>
+                        <span id="kpi-saldo-fin-2026" class="text-xs font-medium text-emerald-400 block mt-0.5">Cierre Dic 2026: S/ 176.01</span>
                     </div>
-                    <div class="w-10 h-10 rounded-2xl bg-obsidian-800 border border-obsidian-700 text-slate-300 flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                         <i class="fa-solid fa-wallet"></i>
                     </div>
                 </div>
@@ -265,7 +278,7 @@
                     <div>
                         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo Proyectado Dic 2027</span>
                         <div id="kpi-saldo-fin-2027" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">S/ 6,657.74</div>
-                        <span class="text-xs font-medium text-slate-400">Acumulado neto 12 meses</span>
+                        <span id="kpi-saldo-ini-2027" class="text-xs font-medium text-slate-400">Inicio Ene 2027: S/ 176.01</span>
                     </div>
                     <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                         <i class="fa-solid fa-arrow-trend-up"></i>
@@ -285,16 +298,17 @@
 
                 <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg flex items-center justify-between">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Créditos (2026-2027)</span>
-                        <div id="kpi-total-creditos" class="text-xl sm:text-2xl font-extrabold text-rose-400 mt-1">S/ 2,496.79</div>
-                        <span id="kpi-deudas-var-resumen" class="text-xs font-medium text-slate-400">Deudas Var. Resumen: S/ 1,815.33</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo Pendiente Bancos</span>
+                        <div id="kpi-total-bancos" class="text-xl sm:text-2xl font-extrabold text-rose-400 mt-1">S/ 1,508.58</div>
+                        <span id="kpi-total-creditos" class="text-xs font-medium text-slate-400">Total General Pendiente: S/ 2,496.79</span>
                     </div>
                     <div class="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-credit-card"></i>
+                        <i class="fa-solid fa-building-columns"></i>
                     </div>
                 </div>
             </section>
 
+            <!-- TAB 1: DEUDAS -->
             <div id="view-resumen" class="tab-view space-y-6">
                 <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
                     <div class="xl:col-span-4 space-y-5">
@@ -341,10 +355,12 @@
                         <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 p-4 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
                                 <h2 class="font-bold text-white text-base">Cronogramas Detallados de Créditos (2026 – 2027)</h2>
-                                <p class="text-xs text-slate-400">Edita cualquier cuota y se sincroniza en todos tus dispositivos.</p>
+                                <p class="text-xs text-slate-400">Marca la casilla de pago en cada cuota para descontar automáticamente la deuda del banco.</p>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-semibold text-slate-300">Año:</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="openAddCreditModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 transition">
+                                    + Nuevo Crédito / Banco
+                                </button>
                                 <select id="resumen-year-filter" onchange="renderResumenTab()" class="text-xs font-bold bg-obsidian-800 text-white border border-obsidian-700 rounded-xl px-3 py-1.5">
                                     <option value="BOTH">2026 y 2027</option>
                                     <option value="2027">Solo 2027</option>
@@ -357,11 +373,52 @@
                 </div>
             </div>
 
+            <!-- TAB 2: DEUDAS BANCOS (SEPARADAS POR BANCO + CHECKBOXES DE PAGO) -->
+            <div id="view-bancos" class="tab-view hidden space-y-6">
+                <div class="bg-gradient-to-r from-obsidian-900 via-indigo-950/60 to-obsidian-900 rounded-2xl border border-indigo-500/30 p-5 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                            <i class="fa-solid fa-building-columns"></i> Consolidado Bancario
+                        </span>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white mt-1.5">Total Deuda a Bancos y Entidades Financieras</h2>
+                        <p class="text-xs text-slate-300 mt-0.5">Al marcar cualquier cuota como pagada, se descuenta al instante de su banco y del total general.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <div class="bg-obsidian-950/80 border border-obsidian-700 rounded-xl px-4 py-3 text-right">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Deuda Total Bancos (Pendiente)</span>
+                            <span id="bancos-grand-total-pending" class="text-2xl font-extrabold text-rose-400">S/ 1,508.58</span>
+                            <span id="bancos-grand-total-paid" class="text-[11px] text-emerald-400 block">Pagado: S/ 0.00</span>
+                        </div>
+                        <button onclick="openAddCreditModal()" class="px-4 py-3 rounded-xl text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 transition shadow-lg">
+                            + Agregar Banco / Crédito
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tarjetas individuales por banco -->
+                <div id="bancos-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+                <!-- Cronogramas filtrados de Bancos con checkboxes de pago -->
+                <div class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h3 class="font-bold text-white text-base">Cronogramas por Banco (Marca las cuotas pagadas)</h3>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-400">Filtrar banco:</span>
+                            <select id="bancos-filter-select" onchange="renderBancosTab()" class="text-xs font-bold bg-obsidian-800 text-white border border-obsidian-700 rounded-xl px-3 py-1.5">
+                                <option value="ALL">Todos los bancos</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="bancos-schedules-container" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- TAB 3: PRESUPUESTO 26-27 -->
             <div id="view-presupuesto" class="tab-view hidden space-y-4">
                 <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 p-4 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h2 class="text-base sm:text-lg font-bold text-white">Flujo de Caja y Presupuesto Mensual</h2>
-                        <p class="text-xs text-slate-400">El <strong class="text-slate-200">Saldo Inicial</strong> de cada mes arrastra automáticamente el <strong class="text-slate-200">Saldo Final</strong> anterior.</p>
+                        <p class="text-xs text-slate-400">El <strong class="text-emerald-300">Saldo Inicial de Dic 2026</strong> es editable y arrastra automáticamente el <strong class="text-slate-200">Saldo Final</strong> hacia Enero 2027.</p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
@@ -387,13 +444,15 @@
                 </div>
             </div>
 
+            <!-- TAB 4: GENERAL & GRÁFICOS -->
             <div id="view-general" class="tab-view hidden space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <div class="lg:col-span-7 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
+                    <!-- Gráfico 1: Evolución Saldo -->
+                    <div class="lg:col-span-12 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <div>
-                                <h3 class="font-bold text-white text-sm sm:text-base">Evolución del Saldo Final (Dic 2026 – Dic 2027)</h3>
-                                <p class="text-xs text-slate-400">Crecimiento proyectado mes a mes</p>
+                                <h3 class="font-bold text-white text-sm sm:text-base">Evolución del Saldo Final Acumulado (Dic 2026 – Dic 2027)</h3>
+                                <p class="text-xs text-slate-400">Impacto directo del Saldo Inicial editable y pagos mensuales</p>
                             </div>
                             <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold text-xs">Meta Dic 2027: <span id="chart-meta-2027">S/ 6,657.74</span></span>
                         </div>
@@ -402,28 +461,42 @@
                         </div>
                     </div>
 
-                    <div class="lg:col-span-5 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
+                    <!-- Gráfico 2: Dona con Porcentajes Fijas vs Variables -->
+                    <div class="lg:col-span-6 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
                         <div class="mb-3">
-                            <h3 class="font-bold text-white text-sm sm:text-base">Deudas Fijas vs. Variables</h3>
-                            <p class="text-xs text-slate-400">Proporción del resumen actual</p>
+                            <h3 class="font-bold text-white text-sm sm:text-base">Deudas Fijas vs. Variables (%)</h3>
+                            <p class="text-xs text-slate-400">Distribución porcentual de compromisos mensuales y totales</p>
                         </div>
-                        <div class="relative flex-1 min-h-[250px] flex items-center justify-center">
+                        <div class="relative flex-1 min-h-[270px] flex items-center justify-center">
                             <canvas id="debtDoughnutChart"></canvas>
                         </div>
                     </div>
 
+                    <!-- Gráfico 3: Participación por Banco (%) -->
+                    <div class="lg:col-span-6 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
+                        <div class="mb-3">
+                            <h3 class="font-bold text-white text-sm sm:text-base">Deuda Pendiente por Banco (%)</h3>
+                            <p class="text-xs text-slate-400">Proporción actual según cuotas pendientes por entidad</p>
+                        </div>
+                        <div class="relative flex-1 min-h-[270px] flex items-center justify-center">
+                            <canvas id="bankShareChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Gráfico 4: Ingresos vs Egresos -->
                     <div class="lg:col-span-12 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                             <div>
-                                <h3 class="font-bold text-white text-sm sm:text-base">Ingresos Totales vs. Egresos Totales (2027)</h3>
-                                <p class="text-xs text-slate-400">Comparativa mensual 2027</p>
+                                <h3 class="font-bold text-white text-sm sm:text-base">Ingresos Totales vs. Egresos Totales y Flujo Neto (2027)</h3>
+                                <p class="text-xs text-slate-400">Comparativa mensual con margen de ahorro</p>
                             </div>
                             <div class="flex items-center gap-4 text-xs font-semibold">
                                 <span class="flex items-center gap-1.5 text-slate-300"><span class="w-3 h-3 rounded bg-emerald-500"></span> Ingresos</span>
                                 <span class="flex items-center gap-1.5 text-slate-300"><span class="w-3 h-3 rounded bg-rose-500"></span> Egresos</span>
+                                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-3 h-3 rounded bg-indigo-400"></span> Saldo Final</span>
                             </div>
                         </div>
-                        <div class="relative flex-1 min-h-[240px]">
+                        <div class="relative flex-1 min-h-[260px]">
                             <canvas id="incomeVsExpenseChart"></canvas>
                         </div>
                     </div>
@@ -440,6 +513,7 @@
                 </div>
             </div>
 
+            <!-- TAB 5: YAPE (C.P) -->
             <div id="view-cp" class="tab-view hidden space-y-5">
                 <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
                     <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg">
@@ -470,7 +544,7 @@
                         <div class="w-9 h-9 rounded-xl bg-purple-600 flex items-center justify-center font-extrabold text-xs">Yape</div>
                         <div>
                             <h3 class="font-bold text-sm sm:text-base">CRONOGRAMA PRÉSTAMO YAPE (C.P)</h3>
-                            <p class="text-xs text-purple-200/80">Sincronizado con deudas y presupuesto.</p>
+                            <p class="text-xs text-purple-200/80">Al marcar pagado aquí, se actualiza también en Deudas Bancos.</p>
                         </div>
                     </div>
                     <div class="overflow-x-auto">
@@ -496,6 +570,70 @@
         </main>
     </div>
 
+    <!-- MODAL NUEVO CRÉDITO / BANCO -->
+    <div id="add-credit-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-obsidian-850 rounded-2xl max-w-md w-full p-6 shadow-xl border border-obsidian-700 space-y-4">
+            <div class="flex items-center justify-between">
+                <h4 class="font-bold text-white text-base">Agregar Cronograma de Banco / Crédito</h4>
+                <button onclick="closeAddCreditModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitNewCredit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Entidad / Banco</label>
+                    <select id="new-cred-bank" class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white">
+                        <option value="BCP">BCP</option>
+                        <option value="YAPE">YAPE</option>
+                        <option value="BBVA">BBVA</option>
+                        <option value="INTERBANK">INTERBANK</option>
+                        <option value="SCOTIABANK">SCOTIABANK</option>
+                        <option value="RIPLEY">RIPLEY</option>
+                        <option value="OTRO BANCO">OTRO BANCO</option>
+                        <option value="PERSONAL">PERSONAL / FAMILIA</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Nombre del Préstamo o Tarjeta</label>
+                    <input id="new-cred-name" type="text" required placeholder="Ej. BCP Préstamo Efectivo"
+                           class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Cuota mensual (S/)</label>
+                        <input id="new-cred-quota" type="number" step="0.01" min="0.01" required placeholder="120.00"
+                               class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">N° de cuotas (2027)</label>
+                        <input id="new-cred-months" type="number" min="1" max="12" value="6" required
+                               class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Mes de inicio en 2027</label>
+                    <select id="new-cred-start-month" class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white">
+                        <option value="0">Enero 2027</option>
+                        <option value="1">Febrero 2027</option>
+                        <option value="2">Marzo 2027</option>
+                        <option value="3">Abril 2027</option>
+                        <option value="4">Mayo 2027</option>
+                        <option value="5">Junio 2027</option>
+                        <option value="6">Julio 2027</option>
+                        <option value="7">Agosto 2027</option>
+                        <option value="8">Setiembre 2027</option>
+                        <option value="9">Octubre 2027</option>
+                        <option value="10">Noviembre 2027</option>
+                        <option value="11">Diciembre 2027</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddCreditModal()" class="px-4 py-2 text-xs font-semibold text-slate-300 bg-obsidian-800 hover:bg-obsidian-700 rounded-xl">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl">Guardar Cronograma</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL RESTAURAR -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-obsidian-850 rounded-2xl max-w-sm w-full p-6 shadow-xl border border-obsidian-700 space-y-4">
             <h4 class="font-bold text-white text-base">¿Restaurar Excel Original?</h4>
@@ -508,18 +646,22 @@
     </div>
 
     <script>
+        if (window.ChartDataLabels) {
+            Chart.register(ChartDataLabels);
+        }
+
         const SUPABASE_URL = "https://mpezmaglxtuoipepjigy.supabase.co";
         const SUPABASE_KEY = "sb_publishable_U3LkLMXYraHrtloLHjmxAg_UudqMjHM";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        const STORAGE_KEY = 'presupuesto_xlsx_auth_v1';
+        const STORAGE_KEY = 'presupuesto_xlsx_auth_v2';
         const RECOVERY_FLAG_KEY = 'presupuesto_recovery_active';
         const MONTHS_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
         const MONTHS_FULL = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
         let activeTab = 'resumen';
         let budgetYearView = '2027';
-        let charts = { saldo: null, doughnut: null, comp: null };
+        let charts = { saldo: null, doughnut: null, bankShare: null, comp: null };
         let isApplyingRemote = false;
         let lastToastTime = 0;
         let realtimeChannel = null;
@@ -571,15 +713,69 @@
                     { id: 'dv_io', name: 'TARJETA IO BCP', amount: 297.87 }
                 ],
                 creditSchedules: [
-                    { id: 'cred_bbva_temu', name: 'BBVA PRESTAMO TEMU', badge: 'BBVA', linkedBudgetRow: 'var_bbva', y2026: [0,0,0,0,0,0,0,0,0,0,0,0], y2027: [15.14,15.14,15.14,0,0,0,0,0,0,0,0,0] },
-                    { id: 'cred_bbva_izipay', name: 'BBVA PRESTAMO IZIPAY', badge: 'BBVA', linkedBudgetRow: 'var_bbva', y2026: [0,0,0,0,0,0,0,0,0,0,0,76.07], y2027: [76.07,76.07,76.07,0,0,0,0,0,0,0,0,0] },
-                    { id: 'cred_yape', name: 'YAPE PRESTAMO (Vinculado a C.P)', badge: 'YAPE', linkedBudgetRow: 'var_yape', isYapeLinked: true, y2026: [0,0,0,0,0,0,0,0,0,0,0,72.55], y2027: [72.55,72.55,72.55,72.55,72.55,72.55,72.55,72.55,72.55,72.55,72.54,0] },
-                    { id: 'cred_jose', name: 'PRESTAMO JOSE', badge: 'PERSONAL', linkedBudgetRow: 'var_jose', y2026: [0,0,0,0,0,0,0,0,0,0,0,0], y2027: [83.25,83.25,0,0,0,0,0,0,0,0,0,0] },
-                    { id: 'cred_mama', name: 'PRESTAMO MAMA', badge: 'FAMILIA', linkedBudgetRow: 'var_mama', y2026: [0,0,0,0,0,0,0,0,0,0,0,100.00], y2027: [100.00,100.00,100.00,100.00,50.00,0,0,0,0,0,0,0] },
-                    { id: 'cred_jhonny', name: 'PRESTAMO JHONNY', badge: 'PERSONAL', linkedBudgetRow: 'var_jhonny', y2026: [0,0,0,0,0,0,0,0,0,0,0,0], y2027: [100.00,100.00,0,0,0,0,0,0,0,0,0,0] },
-                    { id: 'cred_rosendo', name: 'PRESTAMO ROSENDO', badge: 'PERSONAL', linkedBudgetRow: 'var_rosendo', y2026: [0,0,0,0,0,0,0,0,0,0,0,50.00], y2027: [50.00,0,0,0,0,0,0,0,0,0,0,0] },
-                    { id: 'cred_ripley', name: 'GASTO RIPLEY (Mantenimiento)', badge: 'TARJETA', linkedBudgetRow: null, y2026: [0,0,0,0,0,0,0,0,0,0,0,0], y2027: [5.00,5.00,5.00,5.00,5.00,5.00,5.00,5.00,5.00,5.00,5.00,5.00] },
-                    { id: 'cred_io', name: 'TARJETA IO', badge: 'BCP IO', linkedBudgetRow: 'var_io', y2026: [0,0,0,0,0,0,0,0,0,0,0,0], y2027: [100.00,100.00,0,0,0,0,0,0,0,0,0,0] }
+                    {
+                        id: 'cred_bbva_temu', name: 'BBVA PRESTAMO TEMU', badge: 'BBVA', isBank: true, linkedBudgetRow: 'var_bbva',
+                        y2026: [0,0,0,0,0,0,0,0,0,0,0,0],
+                        y2027: [15.14,15.14,15.14,0,0,0,0,0,0,0,0,0],
+                        paid2026: new Array(12).fill(false),
+                        paid2027: new Array(12).fill(false)
+                    },
+                    {
+                        id: 'cred_bbva_izipay', name: 'BBVA PRESTAMO IZIPAY', badge: 'BBVA', isBank: true, linkedBudgetRow: 'var_bbva',
+                        y2026: [0,0,0,0,0,0,0,0,0,0,0,76.07],
+                        y2027: [76.07,76.07,76.07,0,0,0,0,0,0,0,0,0],
+                        paid2026: new Array(12).fill(false),
+                        paid2027: new Array(12).fill(false)
+                    },
+                    {
+                        id: 'cred_yape', name: 'YAPE PRESTAMO (Vinculado a C.P)', badge: 'YAPE', isBank: true, linkedBudgetRow: 'var_yape', isYapeLinked: true,
+                        y2026: [0,0,0,0,0,0,0,0,0,0,0,72.55],
+                        y2027: [72.55,72.55,72.55,72.55,72.55,72.55,72.55,72.55,72.55,72.55,72.54,0],
+                        paid2026: new Array(12).fill(false),
+                        paid2027: new Array(12).fill(false)
+                    },
+                    {
+                        id: 'cred_io', name: 'TARJETA IO BCP', badge: 'BCP', isBank: true, linkedBudgetRow: 'var_io',
+                        y2026: [0,0,0,0,0,0,0,0,0,0,0,0],
+                        y2027: [100.00,100.00,0,0,0,0,0,0,0,0,0,0],
+                        paid2026: new Array(12).fill(false),
+                        paid2027: new Array(12).fill(false)
+                    },
+                    {
+                        id: 'cred_ripley', name: 'GASTO RIPLEY (Mantenimiento)', badge: 'RIPLEY', isBank: true, linkedBudgetRow: null,
+                        y2026: [0,0,0,0,0,0,0,0,0,0,0,0],
+                        y2027: [5.00,5.00,5.00,5.00,5.00,5.00,5.00,5.00,5.00,5.00,5.00,5.00],
+                        paid2026: new Array(12).fill(false),
+                        paid2027: new Array(12).fill(false)
+                    },
+                    {
+                        id: 'cred_jose', name: 'PRESTAMO JOSE', badge: 'PERSONAL', isBank: false, linkedBudgetRow: 'var_jose',
+                        y2026: [0,0,0,0,0,0,0,0,0,0,0,0],
+                        y2027: [83.25,83.25,0,0,0,0,0,0,0,0,0,0],
+                        paid2026: new Array(12).fill(false),
+                        paid2027: new Array(12).fill(false)
+                    },
+                    {
+                        id: 'cred_mama', name: 'PRESTAMO MAMA', badge: 'FAMILIA', isBank: false, linkedBudgetRow: 'var_mama',
+                        y2026: [0,0,0,0,0,0,0,0,0,0,0,100.00],
+                        y2027: [100.00,100.00,100.00,100.00,50.00,0,0,0,0,0,0,0],
+                        paid2026: new Array(12).fill(false),
+                        paid2027: new Array(12).fill(false)
+                    },
+                    {
+                        id: 'cred_jhonny', name: 'PRESTAMO JHONNY', badge: 'PERSONAL', isBank: false, linkedBudgetRow: 'var_jhonny',
+                        y2026: [0,0,0,0,0,0,0,0,0,0,0,0],
+                        y2027: [100.00,100.00,0,0,0,0,0,0,0,0,0,0],
+                        paid2026: new Array(12).fill(false),
+                        paid2027: new Array(12).fill(false)
+                    },
+                    {
+                        id: 'cred_rosendo', name: 'PRESTAMO ROSENDO', badge: 'PERSONAL', isBank: false, linkedBudgetRow: 'var_rosendo',
+                        y2026: [0,0,0,0,0,0,0,0,0,0,0,50.00],
+                        y2027: [50.00,0,0,0,0,0,0,0,0,0,0,0],
+                        paid2026: new Array(12).fill(false),
+                        paid2027: new Array(12).fill(false)
+                    }
                 ],
                 budget: {
                     initialSaldoDic2026: 114.01,
@@ -629,6 +825,18 @@
                     { num: 12, monthLabel: 'Noviembre 2027', year: 2027, monthIdx: 10, dueDate: '15/11/2027', capitalBalance: 38.89, amortization: 38.89, interest: 13.57, quota: 72.54, paid: false }
                 ]
             };
+        }
+
+        function normalizeState(raw) {
+            const base = getOriginalExcelData();
+            const merged = Object.assign({}, base, raw || {});
+            merged.creditSchedules = (merged.creditSchedules || base.creditSchedules).map(c => ({
+                ...c,
+                isBank: typeof c.isBank === 'boolean' ? c.isBank : !['PERSONAL', 'FAMILIA'].includes((c.badge || '').toUpperCase()),
+                paid2026: Array.isArray(c.paid2026) ? c.paid2026 : new Array(12).fill(false),
+                paid2027: Array.isArray(c.paid2027) ? c.paid2027 : new Array(12).fill(false)
+            }));
+            return merged;
         }
 
         let state = getOriginalExcelData();
@@ -708,7 +916,7 @@
 
             const saved = localStorage.getItem(STORAGE_KEY);
             if (saved) {
-                try { state = JSON.parse(saved); } catch (e) { state = getOriginalExcelData(); }
+                try { state = normalizeState(JSON.parse(saved)); } catch (e) { state = getOriginalExcelData(); }
             }
 
             recalculateAndRenderAll();
@@ -858,11 +1066,21 @@
                 const { data: yapeRows } = await sb.from('cronograma_yape').select('cuota_nro, cuota, pagado').order('cuota_nro');
                 if (yapeRows && yapeRows.length > 0) {
                     isApplyingRemote = true;
+                    const yapeCred = state.creditSchedules.find(c => c.id === 'cred_yape');
                     yapeRows.forEach(yr => {
                         const match = state.yapeSchedule.find(x => x.num === yr.cuota_nro);
                         if (match) {
                             if (typeof yr.pagado === 'boolean') match.paid = yr.pagado;
                             if (typeof yr.cuota === 'number') match.quota = round2(yr.cuota);
+                            if (yapeCred) {
+                                if (match.year === 2026) {
+                                    yapeCred.y2026[match.monthIdx] = match.quota;
+                                    yapeCred.paid2026[match.monthIdx] = match.paid;
+                                } else if (match.year === 2027) {
+                                    yapeCred.y2027[match.monthIdx] = match.quota;
+                                    yapeCred.paid2027[match.monthIdx] = match.paid;
+                                }
+                            }
                         }
                     });
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -989,6 +1207,68 @@
             return Math.round((parseFloat(n) || 0) * 100) / 100;
         }
 
+        function getCreditTotals(cred) {
+            let totalScheduled = 0;
+            let totalPaid = 0;
+            let totalPending = 0;
+
+            for (let m = 0; m < 12; m++) {
+                const v26 = round2(cred.y2026[m]);
+                if (v26 > 0) {
+                    totalScheduled += v26;
+                    if (cred.paid2026 && cred.paid2026[m]) totalPaid += v26;
+                    else totalPending += v26;
+                }
+                const v27 = round2(cred.y2027[m]);
+                if (v27 > 0) {
+                    totalScheduled += v27;
+                    if (cred.paid2027 && cred.paid2027[m]) totalPaid += v27;
+                    else totalPending += v27;
+                }
+            }
+            return {
+                scheduled: round2(totalScheduled),
+                paid: round2(totalPaid),
+                pending: round2(totalPending)
+            };
+        }
+
+        function getBankSummaryStats() {
+            const bankMap = {};
+            let totalBankScheduled = 0;
+            let totalBankPaid = 0;
+            let totalBankPending = 0;
+            let totalAllPending = 0;
+
+            state.creditSchedules.forEach(cred => {
+                const stats = getCreditTotals(cred);
+                totalAllPending += stats.pending;
+
+                if (cred.isBank) {
+                    const bankKey = (cred.badge || 'OTRO BANCO').toUpperCase();
+                    if (!bankMap[bankKey]) {
+                        bankMap[bankKey] = { bank: bankKey, scheduled: 0, paid: 0, pending: 0, creditsCount: 0 };
+                    }
+                    bankMap[bankKey].scheduled = round2(bankMap[bankKey].scheduled + stats.scheduled);
+                    bankMap[bankKey].paid = round2(bankMap[bankKey].paid + stats.paid);
+                    bankMap[bankKey].pending = round2(bankMap[bankKey].pending + stats.pending);
+                    bankMap[bankKey].creditsCount += 1;
+
+                    totalBankScheduled = round2(totalBankScheduled + stats.scheduled);
+                    totalBankPaid = round2(totalBankPaid + stats.paid);
+                    totalBankPending = round2(totalBankPending + stats.pending);
+                }
+            });
+
+            return {
+                banks: Object.values(bankMap),
+                totalBankScheduled,
+                totalBankPaid,
+                totalBankPending,
+                totalAllPending: round2(totalAllPending)
+            };
+        }
+
         function computeBudgetCalculations() {
             const saldoInicial2026 = new Array(12).fill(0);
             saldoInicial2026[11] = round2(state.budget.initialSaldoDic2026);
@@ -1073,8 +1353,13 @@
             if (!yapeCredit) return;
 
             state.yapeSchedule.forEach(item => {
-                if (item.year === 2026) yapeCredit.y2026[item.monthIdx] = round2(item.quota);
-                else if (item.year === 2027) yapeCredit.y2027[item.monthIdx] = round2(item.quota);
+                if (item.year === 2026) {
+                    yapeCredit.y2026[item.monthIdx] = round2(item.quota);
+                    yapeCredit.paid2026[item.monthIdx] = Boolean(item.paid);
+                } else if (item.year === 2027) {
+                    yapeCredit.y2027[item.monthIdx] = round2(item.quota);
+                    yapeCredit.paid2027[item.monthIdx] = Boolean(item.paid);
+                }
             });
             syncCreditsToBudget();
         }
@@ -1084,26 +1369,27 @@
             updateKPIs(calc);
 
             if (activeTab === 'resumen') renderResumenTab();
+            if (activeTab === 'bancos') renderBancosTab();
             if (activeTab === 'presupuesto') renderPresupuestoTab(calc);
             if (activeTab === 'general') renderGeneralTab(calc);
             if (activeTab === 'cp') renderCPTab();
         }
 
         function updateKPIs(calc) {
-            document.getElementById('kpi-saldo-ini-2026').textContent = formatSoles(state.budget.initialSaldoDic2026);
+            const iniInput = document.getElementById('kpi-saldo-ini-input');
+            if (iniInput && document.activeElement !== iniInput) {
+                iniInput.value = round2(state.budget.initialSaldoDic2026).toFixed(2);
+            }
             document.getElementById('kpi-saldo-fin-2026').textContent = `Cierre Dic 2026: ${formatSoles(calc.y2026.saldoFinal[11])}`;
             document.getElementById('kpi-saldo-fin-2027').textContent = formatSoles(calc.y2027.saldoFinal[11]);
+            document.getElementById('kpi-saldo-ini-2027').textContent = `Inicio Ene 2027: ${formatSoles(calc.y2027.saldoInicial[0])}`;
 
             const totalFijas = state.deudasFijasResumen.reduce((acc, item) => acc + round2(item.amount), 0);
             document.getElementById('kpi-deuda-fija').textContent = formatSoles(totalFijas);
 
-            const totalVarResumen = state.deudasVariablesResumen.reduce((acc, item) => acc + round2(item.amount), 0);
-            let totalCreditos = 0;
-            state.creditSchedules.forEach(c => {
-                totalCreditos += c.y2026.reduce((a, b) => a + round2(b), 0) + c.y2027.reduce((a, b) => a + round2(b), 0);
-            });
-            document.getElementById('kpi-total-creditos').textContent = formatSoles(totalCreditos);
-            document.getElementById('kpi-deudas-var-resumen').textContent = `Deudas Var. Resumen: ${formatSoles(totalVarResumen)}`;
+            const bankStats = getBankSummaryStats();
+            document.getElementById('kpi-total-bancos').textContent = formatSoles(bankStats.totalBankPending);
+            document.getElementById('kpi-total-creditos').textContent = `Total General Pendiente: ${formatSoles(bankStats.totalAllPending)}`;
         }
 
         function switchTab(tabId) {
@@ -1120,6 +1406,99 @@
             activeBtn.classList.add('border-brand-500', 'text-white', 'bg-obsidian-850', 'font-bold');
 
             recalculateAndRenderAll();
+        }
+
+        function buildCreditScheduleCardHtml(cred, cIdx, yearFilter = 'BOTH') {
+            const stats = getCreditTotals(cred);
+            let rowsHtml = '';
+
+            if (yearFilter === 'BOTH' || yearFilter === '2026') {
+                const tot26 = cred.y2026.reduce((a, b) => a + round2(b), 0);
+                rowsHtml += `
+                    <tr class="border-b border-obsidian-700/70 hover:bg-obsidian-800/50">
+                        <td class="py-2 px-2.5 font-bold text-slate-300 bg-obsidian-900 sticky-col border-r border-obsidian-700">2026</td>
+                        ${cred.y2026.map((val, mIdx) => {
+                            const paid = cred.paid2026 && cred.paid2026[mIdx];
+                            return `
+                                <td class="p-1 min-w-[74px]">
+                                    <div class="flex flex-col items-end gap-1">
+                                        <input type="number" step="0.01" value="${val > 0 ? round2(val).toFixed(2) : ''}" placeholder="0.00"
+                                               onchange="updateCreditCell(${cIdx}, 2026, ${mIdx}, this.value)"
+                                               class="excel-input text-xs ${val > 0 ? (paid ? 'line-through text-emerald-400 bg-emerald-500/10' : 'font-bold text-rose-400 bg-rose-500/10') : 'text-slate-500'}">
+                                        ${val > 0 ? `
+                                            <label class="inline-flex items-center gap-1 cursor-pointer text-[10px] ${paid ? 'text-emerald-400 font-bold' : 'text-slate-400'}">
+                                                <input type="checkbox" ${paid ? 'checked' : ''} onchange="toggleCreditPaid(${cIdx}, 2026, ${mIdx}, this.checked)" class="w-3.5 h-3.5 rounded text-emerald-500">
+                                                <span>${paid ? 'Pagado' : 'Pagar'}</span>
+                                            </label>
+                                        ` : ''}
+                                    </div>
+                                </td>
+                            `;
+                        }).join('')}
+                        <td class="py-2 px-2.5 text-right font-extrabold text-slate-200 bg-obsidian-900 border-l border-obsidian-700">${formatSoles(tot26)}</td>
+                    </tr>
+                `;
+            }
+
+            if (yearFilter === 'BOTH' || yearFilter === '2027') {
+                const tot27 = cred.y2027.reduce((a, b) => a + round2(b), 0);
+                rowsHtml += `
+                    <tr class="hover:bg-obsidian-800/50">
+                        <td class="py-2 px-2.5 font-bold text-indigo-400 bg-obsidian-900 sticky-col border-r border-obsidian-700">2027</td>
+                        ${cred.y2027.map((val, mIdx) => {
+                            const paid = cred.paid2027 && cred.paid2027[mIdx];
+                            return `
+                                <td class="p-1 min-w-[74px]">
+                                    <div class="flex flex-col items-end gap-1">
+                                        <input type="number" step="0.01" value="${val > 0 ? round2(val).toFixed(2) : ''}" placeholder="0.00"
+                                               onchange="updateCreditCell(${cIdx}, 2027, ${mIdx}, this.value)"
+                                               class="excel-input text-xs ${val > 0 ? (paid ? 'line-through text-emerald-400 bg-emerald-500/10' : 'font-bold text-rose-400 bg-rose-500/10') : 'text-slate-500'}">
+                                        ${val > 0 ? `
+                                            <label class="inline-flex items-center gap-1 cursor-pointer text-[10px] ${paid ? 'text-emerald-400 font-bold' : 'text-slate-400'}">
+                                                <input type="checkbox" ${paid ? 'checked' : ''} onchange="toggleCreditPaid(${cIdx}, 2027, ${mIdx}, this.checked)" class="w-3.5 h-3.5 rounded text-emerald-500">
+                                                <span>${paid ? 'Pagado' : 'Pagar'}</span>
+                                            </label>
+                                        ` : ''}
+                                    </div>
+                                </td>
+                            `;
+                        }).join('')}
+                        <td class="py-2 px-2.5 text-right font-extrabold text-indigo-300 bg-obsidian-900 border-l border-obsidian-700">${formatSoles(tot27)}</td>
+                    </tr>
+                `;
+            }
+
+            const badgeColor = cred.isBank
+                ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
+                : 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30';
+
+            return `
+                <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 shadow-lg overflow-hidden">
+                    <div class="px-4 py-2.5 bg-obsidian-900 border-b border-obsidian-700 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${badgeColor}">${escapeHtml(cred.badge)}</span>
+                            <h3 class="font-bold text-white text-xs sm:text-sm">${escapeHtml(cred.name)}</h3>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 text-xs">
+                            <span class="text-emerald-400">Pagado: <strong>${formatSoles(stats.paid)}</strong></span>
+                            <span class="text-rose-400">Pendiente: <strong>${formatSoles(stats.pending)}</strong></span>
+                            <span class="text-slate-400">Total: <strong class="text-white">${formatSoles(stats.scheduled)}</strong></span>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-obsidian-950/70 border-b border-obsidian-700 text-[11px] font-bold text-slate-400">
+                                    <th class="py-2 px-2.5 text-left bg-obsidian-900 sticky-col border-r border-obsidian-700 w-16">Año</th>
+                                    ${MONTHS_SHORT.map(m => `<th class="py-2 px-2 text-right min-w-[74px]">${m}</th>`).join('')}
+                                    <th class="py-2 px-2.5 text-right bg-obsidian-900 border-l border-obsidian-700 min-w-[92px]">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
         }
 
         function renderResumenTab() {
@@ -1171,71 +1550,90 @@
 
             const container = document.getElementById('credit-schedules-container');
             const yearFilter = document.getElementById('resumen-year-filter').value;
-            container.innerHTML = '';
+            container.innerHTML = state.creditSchedules
+                .map((cred, cIdx) => buildCreditScheduleCardHtml(cred, cIdx, yearFilter))
+                .join('');
+        }
 
-            state.creditSchedules.forEach((cred, cIdx) => {
-                const tot26 = cred.y2026.reduce((a, b) => a + round2(b), 0);
-                const tot27 = cred.y2027.reduce((a, b) => a + round2(b), 0);
-                const totAll = round2(tot26 + tot27);
+        function renderBancosTab() {
+            const stats = getBankSummaryStats();
+            document.getElementById('bancos-grand-total-pending').textContent = formatSoles(stats.totalBankPending);
+            document.getElementById('bancos-grand-total-paid').textContent = `Pagado: ${formatSoles(stats.totalBankPaid)} de ${formatSoles(stats.totalBankScheduled)}`;
 
-                const card = document.createElement('div');
-                card.className = 'bg-obsidian-850 rounded-2xl border border-obsidian-700 shadow-lg overflow-hidden';
-
-                let rowsHtml = '';
-                if (yearFilter === 'BOTH' || yearFilter === '2026') {
-                    rowsHtml += `
-                        <tr class="border-b border-obsidian-700/70 hover:bg-obsidian-800/50">
-                            <td class="py-2 px-2.5 font-bold text-slate-300 bg-obsidian-900 sticky-col border-r border-obsidian-700">2026</td>
-                            ${cred.y2026.map((val, mIdx) => `
-                                <td class="p-1 min-w-[66px]">
-                                    <input type="number" step="0.01" value="${val > 0 ? round2(val).toFixed(2) : ''}" placeholder="0.00"
-                                           onchange="updateCreditCell(${cIdx}, 2026, ${mIdx}, this.value)"
-                                           class="excel-input text-xs ${val > 0 ? 'font-bold text-rose-400 bg-rose-500/10' : 'text-slate-500'}">
-                                </td>
-                            `).join('')}
-                            <td class="py-2 px-2.5 text-right font-extrabold text-slate-200 bg-obsidian-900 border-l border-obsidian-700">${formatSoles(tot26)}</td>
-                        </tr>
-                    `;
-                }
-                if (yearFilter === 'BOTH' || yearFilter === '2027') {
-                    rowsHtml += `
-                        <tr class="hover:bg-obsidian-800/50">
-                            <td class="py-2 px-2.5 font-bold text-indigo-400 bg-obsidian-900 sticky-col border-r border-obsidian-700">2027</td>
-                            ${cred.y2027.map((val, mIdx) => `
-                                <td class="p-1 min-w-[66px]">
-                                    <input type="number" step="0.01" value="${val > 0 ? round2(val).toFixed(2) : ''}" placeholder="0.00"
-                                           onchange="updateCreditCell(${cIdx}, 2027, ${mIdx}, this.value)"
-                                           class="excel-input text-xs ${val > 0 ? 'font-bold text-rose-400 bg-rose-500/10' : 'text-slate-500'}">
-                                </td>
-                            `).join('')}
-                            <td class="py-2 px-2.5 text-right font-extrabold text-indigo-300 bg-obsidian-900 border-l border-obsidian-700">${formatSoles(tot27)}</td>
-                        </tr>
-                    `;
-                }
-
-                card.innerHTML = `
-                    <div class="px-4 py-2.5 bg-obsidian-900 border-b border-obsidian-700 flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${escapeHtml(cred.badge)}</span>
-                            <h3 class="font-bold text-white text-xs sm:text-sm">${escapeHtml(cred.name)}</h3>
+            const cardsGrid = document.getElementById('bancos-cards-grid');
+            cardsGrid.innerHTML = stats.banks.map(b => {
+                const pctPaid = b.scheduled > 0 ? Math.round((b.paid / b.scheduled) * 100) : 0;
+                const shareTotal = stats.totalBankPending > 0 ? ((b.pending / stats.totalBankPending) * 100).toFixed(1) : '0.0';
+                return `
+                    <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${escapeHtml(b.bank)}</span>
+                            <span class="text-[11px] font-bold text-slate-400">${shareTotal}% del total</span>
                         </div>
-                        <span class="text-xs text-slate-400">Total: <strong class="text-white text-sm">${formatSoles(totAll)}</strong></span>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-xs border-collapse">
-                            <thead>
-                                <tr class="bg-obsidian-950/70 border-b border-obsidian-700 text-[11px] font-bold text-slate-400">
-                                    <th class="py-2 px-2.5 text-left bg-obsidian-900 sticky-col border-r border-obsidian-700 w-16">Año</th>
-                                    ${MONTHS_SHORT.map(m => `<th class="py-2 px-2 text-right min-w-[66px]">${m}</th>`).join('')}
-                                    <th class="py-2 px-2.5 text-right bg-obsidian-900 border-l border-obsidian-700 min-w-[92px]">Total</th>
-                                </tr>
-                            </thead>
-                            <tbody>${rowsHtml}</tbody>
-                        </table>
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">Deuda Pendiente</span>
+                            <div class="text-xl font-extrabold text-rose-400">${formatSoles(b.pending)}</div>
+                        </div>
+                        <div class="w-full bg-obsidian-950 rounded-full h-2 overflow-hidden border border-obsidian-700">
+                            <div class="bg-emerald-500 h-2 transition-all" style="width: ${pctPaid}%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="text-emerald-400 font-semibold">Pagado: ${formatSoles(b.paid)} (${pctPaid}%)</span>
+                            <span class="text-slate-400">Total: ${formatSoles(b.scheduled)}</span>
+                        </div>
                     </div>
                 `;
-                container.appendChild(card);
-            });
+            }).join('');
+
+            const filterSel = document.getElementById('bancos-filter-select');
+            const currentVal = filterSel.value || 'ALL';
+            filterSel.innerHTML = `<option value="ALL">Todos los bancos (${stats.banks.length})</option>` +
+                stats.banks.map(b => `<option value="${escapeHtml(b.bank)}">${escapeHtml(b.bank)} (${formatSoles(b.pending)})</option>`).join('');
+            if ([...filterSel.options].some(o => o.value === currentVal)) {
+                filterSel.value = currentVal;
+            }
+
+            const selectedBank = filterSel.value;
+            const schedContainer = document.getElementById('bancos-schedules-container');
+            const bankCards = state.creditSchedules
+                .map((cred, cIdx) => ({ cred, cIdx }))
+                .filter(({ cred }) => cred.isBank && (selectedBank === 'ALL' || (cred.badge || '').toUpperCase() === selectedBank));
+
+            schedContainer.innerHTML = bankCards
+                .map(({ cred, cIdx }) => buildCreditScheduleCardHtml(cred, cIdx, 'BOTH'))
+                .join('');
+        }
+
+        function toggleCreditPaid(credIdx, year, monthIdx, isChecked) {
+            const cred = state.creditSchedules[credIdx];
+            if (!cred) return;
+            if (year === 2026) cred.paid2026[monthIdx] = Boolean(isChecked);
+            else cred.paid2027[monthIdx] = Boolean(isChecked);
+
+            if (cred.isYapeLinked) {
+                const cpRow = state.yapeSchedule.find(r => r.year === year && r.monthIdx === monthIdx);
+                if (cpRow) cpRow.paid = Boolean(isChecked);
+            }
+
+            syncVariablesFromSchedules(false);
+            recalculateAndRenderAll();
+            saveToSupabaseClean();
+        }
+
+        function updateCreditCell(credIdx, year, monthIdx, val) {
+            const num = round2(val);
+            const cred = state.creditSchedules[credIdx];
+            if (year === 2026) cred.y2026[monthIdx] = num;
+            else cred.y2027[monthIdx] = num;
+
+            if (cred.isYapeLinked) {
+                const cpRow = state.yapeSchedule.find(r => r.year === year && r.monthIdx === monthIdx);
+                if (cpRow) cpRow.quota = num;
+            }
+            syncCreditsToBudget();
+            syncVariablesFromSchedules(false);
+            recalculateAndRenderAll();
+            saveToSupabaseClean();
         }
 
         function applyFixedDebtsToBudget() {
@@ -1263,36 +1661,69 @@
             saveToSupabaseClean();
         }
 
-        function syncVariablesFromSchedules() {
+        function syncVariablesFromSchedules(shouldSave = true) {
             const map = { 'dv_yape': 'cred_yape', 'dv_jose': 'cred_jose', 'dv_rosendo': 'cred_rosendo', 'dv_jhonny': 'cred_jhonny', 'dv_mama': 'cred_mama', 'dv_io': 'cred_io' };
             state.deudasVariablesResumen.forEach(dv => {
                 if (dv.id === 'dv_bbva') {
                     const c1 = state.creditSchedules.find(c => c.id === 'cred_bbva_temu');
                     const c2 = state.creditSchedules.find(c => c.id === 'cred_bbva_izipay');
-                    const sum = [...c1.y2026, ...c1.y2027, ...c2.y2026, ...c2.y2027].reduce((a, b) => a + round2(b), 0);
-                    dv.amount = round2(sum);
+                    const pendingSum = (c1 ? getCreditTotals(c1).pending : 0) + (c2 ? getCreditTotals(c2).pending : 0);
+                    dv.amount = round2(pendingSum);
                 } else if (map[dv.id]) {
                     const cr = state.creditSchedules.find(c => c.id === map[dv.id]);
                     if (cr) {
-                        const sum = [...cr.y2026, ...cr.y2027].reduce((a, b) => a + round2(b), 0);
-                        dv.amount = round2(sum);
+                        dv.amount = getCreditTotals(cr).pending;
                     }
                 }
             });
-            recalculateAndRenderAll();
-            saveToSupabaseClean();
+            if (shouldSave) {
+                recalculateAndRenderAll();
+                saveToSupabaseClean();
+            }
         }
 
-        function updateCreditCell(credIdx, year, monthIdx, val) {
-            const num = round2(val);
-            const cred = state.creditSchedules[credIdx];
-            if (year === 2026) cred.y2026[monthIdx] = num;
-            else cred.y2027[monthIdx] = num;
-            if (cred.isYapeLinked) {
-                const cpRow = state.yapeSchedule.find(r => r.year === year && r.monthIdx === monthIdx);
-                if (cpRow) cpRow.quota = num;
+        function openAddCreditModal() {
+            document.getElementById('add-credit-modal').classList.remove('hidden');
+        }
+
+        function closeAddCreditModal() {
+            document.getElementById('add-credit-modal').classList.add('hidden');
+        }
+
+        function submitNewCredit(event) {
+            event.preventDefault();
+            const bank = document.getElementById('new-cred-bank').value;
+            const name = document.getElementById('new-cred-name').value.trim();
+            const quota = round2(document.getElementById('new-cred-quota').value);
+            const months = parseInt(document.getElementById('new-cred-months').value, 10) || 1;
+            const startMonth = parseInt(document.getElementById('new-cred-start-month').value, 10) || 0;
+
+            const y2027 = new Array(12).fill(0);
+            for (let i = 0; i < months && (startMonth + i) < 12; i++) {
+                y2027[startMonth + i] = quota;
             }
-            syncCreditsToBudget();
+
+            const varRowId = 'var_' + Date.now();
+            state.budget.variableRows.push({
+                id: varRowId,
+                name: name.toUpperCase(),
+                y2026: new Array(12).fill(0),
+                y2027: [...y2027]
+            });
+
+            state.creditSchedules.push({
+                id: 'cred_' + Date.now(),
+                name: name.toUpperCase(),
+                badge: bank,
+                isBank: !['PERSONAL'].includes(bank),
+                linkedBudgetRow: varRowId,
+                y2026: new Array(12).fill(0),
+                y2027,
+                paid2026: new Array(12).fill(false),
+                paid2027: new Array(12).fill(false)
+            });
+
+            closeAddCreditModal();
             recalculateAndRenderAll();
             saveToSupabaseClean();
         }
@@ -1527,8 +1958,13 @@
         }
 
         function renderCharts(calc) {
+            // 1. Evolución de Saldo
             const ctx1 = document.getElementById('saldoEvolutionChart').getContext('2d');
             if (charts.saldo) charts.saldo.destroy();
+            const gradientSaldo = ctx1.createLinearGradient(0, 0, 0, 260);
+            gradientSaldo.addColorStop(0, 'rgba(99, 102, 241, 0.35)');
+            gradientSaldo.addColorStop(1, 'rgba(99, 102, 241, 0.01)');
+
             charts.saldo = new Chart(ctx1, {
                 type: 'line',
                 data: {
@@ -1537,10 +1973,12 @@
                         label: 'Saldo Final (S/)',
                         data: [calc.y2026.saldoFinal[11], ...calc.y2027.saldoFinal],
                         borderColor: '#818cf8',
-                        backgroundColor: 'rgba(99, 102, 241, 0.16)',
+                        backgroundColor: gradientSaldo,
                         borderWidth: 3,
                         pointBackgroundColor: '#10b981',
-                        pointRadius: 4,
+                        pointBorderColor: '#0d111a',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
                         fill: true,
                         tension: 0.35
                     }]
@@ -1548,7 +1986,15 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `Saldo: ${formatSoles(ctx.parsed.y)}`
+                            }
+                        }
+                    },
                     scales: {
                         y: { beginAtZero: true, grid: { color: '#1e2638' }, ticks: { color: '#94a3b8', callback: v => 'S/ ' + v } },
                         x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
@@ -1556,17 +2002,26 @@
                 }
             });
 
+            // 2. Dona Deudas Fijas vs Variables CON PORCENTAJES
             const ctx2 = document.getElementById('debtDoughnutChart').getContext('2d');
             if (charts.doughnut) charts.doughnut.destroy();
-            const sumFijas = state.deudasFijasResumen.reduce((a, b) => a + round2(b.amount), 0);
-            const sumVars = state.deudasVariablesResumen.reduce((a, b) => a + round2(b.amount), 0);
+            const sumFijas = round2(state.deudasFijasResumen.reduce((a, b) => a + round2(b.amount), 0));
+            const sumVars = round2(state.deudasVariablesResumen.reduce((a, b) => a + round2(b.amount), 0));
+            const totalFV = sumFijas + sumVars;
+            const pctFijas = totalFV > 0 ? ((sumFijas / totalFV) * 100).toFixed(1) : '0.0';
+            const pctVars = totalFV > 0 ? ((sumVars / totalFV) * 100).toFixed(1) : '0.0';
+
             charts.doughnut = new Chart(ctx2, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Deudas Fijas', 'Deudas Variables'],
+                    labels: [
+                        `Deudas Fijas (${pctFijas}% — ${formatSoles(sumFijas)})`,
+                        `Deudas Variables (${pctVars}% — ${formatSoles(sumVars)})`
+                    ],
                     datasets: [{
                         data: [sumFijas, sumVars],
                         backgroundColor: ['#f59e0b', '#6366f1'],
+                        hoverOffset: 8,
                         borderWidth: 3,
                         borderColor: '#0d111a'
                     }]
@@ -1574,11 +2029,89 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: '64%',
-                    plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1' } } }
+                    cutout: '58%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#e2e8f0', padding: 14, font: { size: 12, weight: '600' } }
+                        },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: { weight: 'bold', size: 13 },
+                            formatter: (value, ctx) => {
+                                const sum = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                if (!sum) return '0%';
+                                return ((value / sum) * 100).toFixed(1) + '%';
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed;
+                                    const pct = totalFV > 0 ? ((val / totalFV) * 100).toFixed(1) : '0.0';
+                                    return `${formatSoles(val)} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
                 }
             });
 
+            // 3. Dona Participación por Banco CON PORCENTAJES
+            const ctxBank = document.getElementById('bankShareChart').getContext('2d');
+            if (charts.bankShare) charts.bankShare.destroy();
+            const bankStats = getBankSummaryStats();
+            const bankLabels = bankStats.banks.map(b => {
+                const pct = bankStats.totalBankPending > 0 ? ((b.pending / bankStats.totalBankPending) * 100).toFixed(1) : '0.0';
+                return `${b.bank} (${pct}% — ${formatSoles(b.pending)})`;
+            });
+            const bankValues = bankStats.banks.map(b => b.pending);
+
+            charts.bankShare = new Chart(ctxBank, {
+                type: 'doughnut',
+                data: {
+                    labels: bankLabels,
+                    datasets: [{
+                        data: bankValues,
+                        backgroundColor: ['#3b82f6', '#a855f7', '#ef4444', '#14b8a6', '#f97316', '#eab308'],
+                        hoverOffset: 8,
+                        borderWidth: 3,
+                        borderColor: '#0d111a'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '58%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#e2e8f0', padding: 12, font: { size: 11, weight: '600' } }
+                        },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: { weight: 'bold', size: 12 },
+                            formatter: (value, ctx) => {
+                                const sum = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                if (!sum || !value) return '';
+                                const pct = (value / sum) * 100;
+                                return pct >= 4 ? pct.toFixed(1) + '%' : '';
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed;
+                                    const pct = bankStats.totalBankPending > 0 ? ((val / bankStats.totalBankPending) * 100).toFixed(1) : '0.0';
+                                    return `${formatSoles(val)} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 4. Barras + Línea Ingresos vs Egresos vs Saldo Final
             const ctx3 = document.getElementById('incomeVsExpenseChart').getContext('2d');
             if (charts.comp) charts.comp.destroy();
             charts.comp = new Chart(ctx3, {
@@ -1586,14 +2119,33 @@
                 data: {
                     labels: MONTHS_SHORT,
                     datasets: [
-                        { label: 'Ingresos', data: calc.y2027.totalIngresos, backgroundColor: '#10b981', borderRadius: 6 },
-                        { label: 'Egresos', data: calc.y2027.totalEgresos, backgroundColor: '#f43f5e', borderRadius: 6 }
+                        { label: 'Ingresos', data: calc.y2027.totalIngresos, backgroundColor: '#10b981', borderRadius: 6, order: 2 },
+                        { label: 'Egresos', data: calc.y2027.totalEgresos, backgroundColor: '#f43f5e', borderRadius: 6, order: 2 },
+                        {
+                            type: 'line',
+                            label: 'Saldo Final',
+                            data: calc.y2027.saldoFinal,
+                            borderColor: '#818cf8',
+                            backgroundColor: '#818cf8',
+                            borderWidth: 2.5,
+                            pointRadius: 3.5,
+                            tension: 0.3,
+                            order: 1
+                        }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.dataset.label}: ${formatSoles(ctx.parsed.y)}`
+                            }
+                        }
+                    },
                     scales: {
                         y: { beginAtZero: true, grid: { color: '#1e2638' }, ticks: { color: '#94a3b8', callback: v => 'S/ ' + v } },
                         x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
@@ -1655,13 +2207,16 @@
         function updateCPCell(idx, field, val) {
             state.yapeSchedule[idx][field] = round2(val);
             if (field === 'quota') syncYapeCPToAll();
+            syncVariablesFromSchedules(false);
             recalculateAndRenderAll();
             saveToSupabaseClean();
         }
 
         function toggleCPPaid(idx, isChecked) {
             state.yapeSchedule[idx].paid = isChecked;
-            renderCPTab();
+            syncYapeCPToAll();
+            syncVariablesFromSchedules(false);
+            recalculateAndRenderAll();
             saveToSupabaseClean();
         }
 
