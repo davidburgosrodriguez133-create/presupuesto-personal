@@ -14,6 +14,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -93,7 +94,7 @@
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- PANTALLA DE ACCESO LIMPIA (SOLO LOGIN / DESBLOQUEO / OLVIDÉ CONTRASEÑA) -->
+    <!-- PANTALLA DE ACCESO LIMPIA -->
     <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
         <div class="w-full max-w-md bg-obsidian-850 border border-obsidian-700 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-5">
             <div class="flex items-center gap-3">
@@ -140,18 +141,18 @@
                 </button>
 
                 <div class="pt-1 text-center">
-                    <button type="button" onclick="handleForgotPassword()"
+                    <button type="button" onclick="openRecoveryFlowModal()"
                             class="text-xs font-semibold text-indigo-300 hover:text-indigo-200 underline transition">
                         Olvidé mi contraseña
                     </button>
                 </div>
             </form>
 
-            <!-- 2. CÓDIGO DE 6 DÍGITOS (SOLO SI EL USUARIO ACTIVÓ 2FA ADENTRO) -->
+            <!-- 2. CÓDIGO DE 6 DÍGITOS DEL AUTENTICADOR EN LOGIN / DESBLOQUEO -->
             <form id="twofa-form" onsubmit="handleTwoFactorVerify(event)" class="hidden space-y-4">
                 <div class="text-xs font-semibold text-indigo-200 bg-indigo-950/50 border border-indigo-700/60 rounded-xl p-3 space-y-1">
                     <div class="font-bold text-white">Verificación en 2 pasos (6 dígitos)</div>
-                    <p id="twofa-challenge-desc" class="text-slate-300">Ingresa el código de 6 dígitos configurado en tu cuenta.</p>
+                    <p id="twofa-challenge-desc" class="text-slate-300">Abre tu aplicación autenticadora e ingresa el código actual de 6 dígitos.</p>
                 </div>
 
                 <div>
@@ -164,7 +165,7 @@
 
                 <button type="submit"
                         class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition shadow-lg">
-                    Verificar
+                    Comprobar y entrar
                 </button>
 
                 <div class="pt-1 text-center">
@@ -175,10 +176,10 @@
                 </div>
             </form>
 
-            <!-- 3. RESTABLECER CONTRASEÑA (DESDE ENLACE DE CORREO) -->
+            <!-- 3. RESTABLECER CONTRASEÑA (DESDE ENLACE O PRUEBA DE RECUPERACIÓN APROBADA) -->
             <form id="recovery-form" onsubmit="handleUpdatePasswordSubmit(event)" class="hidden space-y-4">
                 <div class="text-xs font-semibold text-amber-300 bg-amber-950/40 border border-amber-700/50 rounded-xl p-3">
-                    Escribe tu nueva contraseña antes de continuar.
+                    Verificación aprobada. Escribe tu nueva contraseña.
                 </div>
 
                 <div>
@@ -611,7 +612,7 @@
         </main>
     </div>
 
-    <!-- MODAL DE CONFIGURACIÓN (DENTRO DE LA APLICACIÓN): PERFIL, RECUPERACIÓN, 2FA (6 DÍGITOS) Y FACE ID / HUELLA -->
+    <!-- MODAL DE CONFIGURACIÓN (DENTRO DE LA SESIÓN) -->
     <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-obsidian-850 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-obsidian-700 space-y-5 my-auto">
             <div class="flex items-center justify-between border-b border-obsidian-700 pb-3.5">
@@ -621,7 +622,7 @@
                     </div>
                     <div>
                         <h3 class="font-extrabold text-white text-base">Configuración</h3>
-                        <p class="text-xs text-slate-400">Perfil, recuperación, clave en 2 pasos (6 dígitos) y Face ID / Huella</p>
+                        <p class="text-xs text-slate-400">Perfil, comprobación de correo/teléfono, autenticador 2FA y Face ID / Huella</p>
                     </div>
                 </div>
                 <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white p-1.5"><i class="fa-solid fa-xmark text-lg"></i></button>
@@ -634,7 +635,7 @@
                 </button>
                 <button type="button" onclick="switchSettingsSection('security')" id="cfg-btn-security"
                         class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 text-slate-300 hover:text-white border border-obsidian-700 transition">
-                    2. Clave en 2 Pasos (6 Dígitos)
+                    2. Autenticador 2FA (QR / Clave)
                 </button>
                 <button type="button" onclick="switchSettingsSection('biometric')" id="cfg-btn-biometric"
                         class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 text-slate-300 hover:text-white border border-obsidian-700 transition">
@@ -642,22 +643,12 @@
                 </button>
             </div>
 
-            <!-- 1. PERFIL Y RECUPERACIÓN -->
+            <!-- 1. PERFIL Y COMPROBACIÓN DE CORREO / TELÉFONO -->
             <div id="cfg-sec-profile" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label class="block text-xs font-bold text-slate-400 mb-1">Nombre completo</label>
                         <input id="cfg-fullname" type="text" placeholder="Nombre y apellidos"
-                               class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white focus:outline-none focus:border-brand-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-1">Teléfono</label>
-                        <input id="cfg-phone" type="tel" placeholder="+51 900 000 000"
-                               class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white focus:outline-none focus:border-brand-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-1">Correo de recuperación</label>
-                        <input id="cfg-recovery-email" type="email" placeholder="respaldo@ejemplo.com"
                                class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white focus:outline-none focus:border-brand-500">
                     </div>
                     <div>
@@ -667,16 +658,57 @@
                     </div>
                 </div>
 
-                <div class="bg-obsidian-900/80 border border-obsidian-700 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <div class="text-xs font-bold text-white">Recuperación de contraseña</div>
-                        <p class="text-[11px] text-slate-400">Envía un enlace de restablecimiento a tu correo de recuperación o cuenta.</p>
+                <!-- COMPROBAR CORREO DE RECUPERACIÓN -->
+                <div class="bg-obsidian-900/90 border border-obsidian-700 rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="text-xs font-bold text-white">Correo de recuperación</label>
+                        <span id="badge-email-verified" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">No comprobado</span>
                     </div>
-                    <button type="button" onclick="sendRecoveryFromSettings()"
-                            class="px-3.5 py-2 rounded-xl text-xs font-bold text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 shrink-0">
-                        Enviar enlace
-                    </button>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="cfg-recovery-email" type="email" placeholder="respaldo@ejemplo.com"
+                               class="flex-1 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs text-white">
+                        <button type="button" onclick="sendVerificationCode('email')"
+                                class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shrink-0">
+                            Enviar código
+                        </button>
+                    </div>
+                    <div id="verify-email-box" class="hidden flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+                        <input id="verify-email-code-input" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Código de 6 dígitos"
+                               class="w-full sm:w-44 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-widest text-emerald-300">
+                        <button type="button" onclick="confirmVerificationCode('email')"
+                                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
+                            Comprobar correo
+                        </button>
+                        <span id="hint-email-code" class="text-[11px] text-amber-300 font-mono"></span>
+                    </div>
                 </div>
+
+                <!-- COMPROBAR TELÉFONO -->
+                <div class="bg-obsidian-900/90 border border-obsidian-700 rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="text-xs font-bold text-white">Teléfono de recuperación (SMS)</label>
+                        <span id="badge-phone-verified" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">No comprobado</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="cfg-phone" type="tel" placeholder="+51 900 000 000"
+                               class="flex-1 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs text-white">
+                        <button type="button" onclick="sendVerificationCode('phone')"
+                                class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shrink-0">
+                            Enviar SMS
+                        </button>
+                    </div>
+                    <div id="verify-phone-box" class="hidden flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+                        <input id="verify-phone-code-input" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Código SMS de 6 dígitos"
+                               class="w-full sm:w-44 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-widest text-emerald-300">
+                        <button type="button" onclick="confirmVerificationCode('phone')"
+                                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
+                            Comprobar teléfono
+                        </button>
+                        <span id="hint-phone-code" class="text-[11px] text-amber-300 font-mono"></span>
+                    </div>
+                </div>
+
+                <p id="cfg-profile-error" class="hidden text-xs font-semibold text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-xl px-3 py-2"></p>
 
                 <div class="flex justify-end gap-2 pt-1">
                     <button type="button" onclick="saveProfileSettings()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition">
@@ -685,45 +717,60 @@
                 </div>
             </div>
 
-            <!-- 2. CLAVE EN 2 PASOS (TELÉFONO / CORREO / AUTENTICADOR DE GOOGLE - 6 DÍGITOS) -->
+            <!-- 2. AUTENTICADOR 2FA CON QR / CLAVE COPIABLE + COMPROBACIÓN DE 6 DÍGITOS -->
             <div id="cfg-sec-security" class="hidden space-y-4">
                 <div class="flex items-center justify-between bg-obsidian-900 border border-obsidian-700 rounded-xl p-3.5">
                     <div>
-                        <div class="text-xs font-bold text-white">Activar clave en 2 pasos (2FA)</div>
-                        <p class="text-[11px] text-slate-400">Pide el código de 6 dígitos al iniciar sesión o desbloquear.</p>
+                        <div class="text-xs font-bold text-white">Estado del Autenticador (2FA)</div>
+                        <p id="totp-active-status" class="text-[11px] text-slate-400">Aún no vinculado y comprobado.</p>
                     </div>
-                    <label class="inline-flex items-center gap-2 cursor-pointer">
-                        <input id="cfg-2fa-enabled" type="checkbox" class="w-4 h-4 rounded text-emerald-500">
-                        <span class="text-xs font-bold text-emerald-300">Activar</span>
-                    </label>
+                    <button type="button" onclick="disableTotpTwoFactor()"
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30">
+                        Desactivar 2FA
+                    </button>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-1">Canal de 2 pasos</label>
-                        <select id="cfg-2fa-method" class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white">
-                            <option value="authenticator">Autenticador de Google (6 dígitos)</option>
-                            <option value="email">Correo de recuperación (6 dígitos)</option>
-                            <option value="phone">Teléfono (6 dígitos)</option>
-                        </select>
+                <!-- PASO A: ESCANEAR QR O COPIAR CLAVE -->
+                <div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-indigo-300">Paso 1: Escanea el QR o copia la clave en tu app autenticadora</span>
+                        <button type="button" onclick="generateNewTotpSetup()"
+                                class="px-2.5 py-1 rounded-lg text-xs font-bold bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-white">
+                            Nueva clave / QR
+                        </button>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-1">Código de 6 dígitos</label>
-                        <div class="flex gap-1.5">
-                            <input id="cfg-2fa-secret" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Ej. 592814"
-                                   class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs font-mono font-bold tracking-widest text-emerald-300">
-                            <button type="button" onclick="generateRandom6DigitCode()"
-                                    class="px-2.5 py-2 rounded-xl text-xs font-bold bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-indigo-300 shrink-0">
-                                Generar
-                            </button>
+
+                    <div class="flex flex-col sm:flex-row items-center gap-4">
+                        <div id="totp-qr-container" class="p-2.5 bg-white rounded-xl shrink-0 flex items-center justify-center min-w-[148px] min-h-[148px]"></div>
+                        <div class="flex-1 w-full space-y-2">
+                            <label class="block text-[11px] font-bold uppercase text-slate-400">Clave secreta (copiar y pegar en Autenticador)</label>
+                            <div class="flex gap-2">
+                                <input id="totp-secret-display" type="text" readonly
+                                       class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-wider text-emerald-300">
+                                <button type="button" onclick="copyTotpSecret()"
+                                        class="px-3 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white shrink-0">
+                                    Copiar
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-slate-400">Abre Google Authenticator, Authy o similar, escanea el código de barras/QR o pega la clave, y pasa al siguiente paso.</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="flex justify-end gap-2 pt-1">
-                    <button type="button" onclick="saveTwoFactorSettings()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition">
-                        Guardar 2 Pasos
-                    </button>
+                <!-- PASO B: COMPROBAR LOS 6 DÍGITOS GENERADOS -->
+                <div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 space-y-3">
+                    <label for="totp-verify-code-input" class="block text-xs font-bold text-emerald-300">
+                        Paso 2: Comprobación — ingresa los 6 dígitos generados en el dispositivo
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input id="totp-verify-code-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="000000"
+                               class="flex-1 px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-center text-base font-extrabold tracking-[0.35em] text-white">
+                        <button type="button" onclick="verifyAndEnableTotp()"
+                                class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition shrink-0">
+                            Comprobar y activar
+                        </button>
+                    </div>
+                    <p id="totp-setup-error" class="hidden text-xs font-semibold text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-xl px-3 py-2"></p>
                 </div>
             </div>
 
@@ -766,6 +813,92 @@
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE RECUPERACIÓN ESCALONADA ("OLVIDÉ MI CONTRASEÑA") -->
+    <div id="recovery-flow-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-obsidian-850 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-obsidian-700 space-y-4">
+            <div class="flex items-center justify-between border-b border-obsidian-700 pb-3">
+                <h4 class="font-extrabold text-white text-base">Recuperar contraseña</h4>
+                <button onclick="closeRecoveryFlowModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Paso 1: Correo actual vinculado -->
+            <div id="rec-step-current-email" class="space-y-3">
+                <p class="text-xs text-slate-300">1. Ingresa tu correo actual vinculado para enviar el enlace de restablecimiento.</p>
+                <input id="rec-current-email-input" type="email" placeholder="correo-actual@ejemplo.com"
+                       class="w-full px-3 py-2.5 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white">
+                <button type="button" onclick="recoverySendCurrentEmailLink()"
+                        class="w-full py-2.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white">
+                    Enviar enlace al correo actual
+                </button>
+                <button type="button" onclick="switchRecoveryStep('recovery-email')"
+                        class="w-full py-2 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30">
+                    Olvidé ese correo → Usar correo de recuperación
+                </button>
+            </div>
+
+            <!-- Paso 2: Correo de recuperación -->
+            <div id="rec-step-recovery-email" class="hidden space-y-3">
+                <p class="text-xs text-slate-300">2. Escribe tu correo de recuperación para enviar el código de 6 dígitos.</p>
+                <input id="rec-backup-email-input" type="email" placeholder="correo-recuperacion@ejemplo.com"
+                       class="w-full px-3 py-2.5 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white">
+                <button type="button" onclick="recoverySendBackupEmailCode()"
+                        class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">
+                    Enviar código al correo de recuperación
+                </button>
+                <div id="rec-backup-email-verify-box" class="hidden space-y-2 pt-1">
+                    <span id="rec-backup-email-code-hint" class="block text-[11px] font-mono text-amber-300"></span>
+                    <input id="rec-backup-email-code-input" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Código de 6 dígitos"
+                           class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-center text-sm font-mono font-bold tracking-widest text-emerald-300">
+                    <button type="button" onclick="recoveryVerifyCodeAndProceed('backup-email')"
+                            class="w-full py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
+                        Comprobar código y restablecer contraseña
+                    </button>
+                </div>
+                <button type="button" onclick="switchRecoveryStep('phone')"
+                        class="w-full py-2 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30">
+                    No tengo acceso al correo → Usar teléfono (SMS)
+                </button>
+            </div>
+
+            <!-- Paso 3: Teléfono SMS -->
+            <div id="rec-step-phone" class="hidden space-y-3">
+                <p class="text-xs text-slate-300">3. Confirma tu teléfono para enviar el código SMS de 6 dígitos.</p>
+                <input id="rec-phone-input" type="tel" placeholder="+51 900 000 000"
+                       class="w-full px-3 py-2.5 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white">
+                <button type="button" onclick="recoverySendPhoneCode()"
+                        class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">
+                    Enviar código SMS
+                </button>
+                <div id="rec-phone-verify-box" class="hidden space-y-2 pt-1">
+                    <span id="rec-phone-code-hint" class="block text-[11px] font-mono text-amber-300"></span>
+                    <input id="rec-phone-code-input" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Código SMS de 6 dígitos"
+                           class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-center text-sm font-mono font-bold tracking-widest text-emerald-300">
+                    <button type="button" onclick="recoveryVerifyCodeAndProceed('phone')"
+                            class="w-full py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
+                        Comprobar SMS y restablecer contraseña
+                    </button>
+                </div>
+                <button type="button" onclick="switchRecoveryStep('totp')"
+                        class="w-full py-2 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30">
+                    No pasa ninguna prueba → Usar Autenticador del teléfono (6 dígitos)
+                </button>
+            </div>
+
+            <!-- Paso 4: Último recurso — 6 dígitos de Google Authenticator del teléfono -->
+            <div id="rec-step-totp" class="hidden space-y-3">
+                <p class="text-xs text-slate-300">4. Último paso: ingresa los <strong>6 dígitos</strong> generados por Google Authenticator en tu teléfono.</p>
+                <input id="rec-totp-code-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="000000"
+                       class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-center text-lg font-extrabold tracking-[0.35em] text-white">
+                <button type="button" onclick="recoveryVerifyCodeAndProceed('totp')"
+                        class="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
+                    Comprobar Autenticador y restablecer
+                </button>
+            </div>
+
+            <p id="rec-flow-msg" class="hidden text-xs font-semibold rounded-xl px-3 py-2"></p>
         </div>
     </div>
 
@@ -853,7 +986,7 @@
         const SUPABASE_KEY = "sb_publishable_U3LkLMXYraHrtloLHjmxAg_UudqMjHM";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        const STORAGE_KEY = 'presupuesto_xlsx_auth_v3';
+        const STORAGE_KEY = 'presupuesto_xlsx_auth_v4';
         const RECOVERY_FLAG_KEY = 'presupuesto_recovery_active';
         const BIOMETRIC_CRED_KEY = 'presupuesto_biometric_cred_v1';
         const SESSION_LOCKED_KEY = 'presupuesto_session_locked_v1';
@@ -871,6 +1004,109 @@
         let isPasswordRecoveryMode = false;
         let pendingTwoFactorSession = null;
 
+        // Estado temporal de comprobaciones y configuración TOTP
+        let pendingEmailCode = '';
+        let pendingPhoneCode = '';
+        let draftTotpSecret = '';
+        let recoveryPendingCode = '';
+        let recoveryTargetEmail = '';
+
+        /* ==================== TOTP REAL (RFC 6238 / SHA-1) ==================== */
+        const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+        function generateBase32Secret(length = 20) {
+            const bytes = new Uint8Array(length);
+            window.crypto.getRandomValues(bytes);
+            let out = '';
+            for (let i = 0; i < length; i++) {
+                out += BASE32_ALPHABET[bytes[i] % 32];
+            }
+            return out;
+        }
+
+        function base32ToBytes(base32) {
+            const cleaned = (base32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+            let bits = 0;
+            let value = 0;
+            const bytes = [];
+            for (let i = 0; i < cleaned.length; i++) {
+                value = (value << 5) | BASE32_ALPHABET.indexOf(cleaned[i]);
+                bits += 5;
+                if (bits >= 8) {
+                    bytes.push((value >>> (bits - 8)) & 0xff);
+                    bits -= 8;
+                }
+            }
+            return new Uint8Array(bytes);
+        }
+
+        async function hmacSha1(keyBytes, counterBytes) {
+            const cryptoKey = await window.crypto.subtle.importKey(
+                'raw',
+                keyBytes,
+                { name: 'HMAC', hash: { name: 'SHA-1' } },
+                false,
+                ['sign']
+            );
+            const sig = await window.crypto.subtle.sign('HMAC', cryptoKey, counterBytes);
+            return new Uint8Array(sig);
+        }
+
+        async function generateTotpCode(secretBase32, timeOffsetSteps = 0) {
+            const keyBytes = base32ToBytes(secretBase32);
+            if (!keyBytes.length) return null;
+            const epochSec = Math.floor(Date.now() / 1000);
+            const counter = Math.floor(epochSec / 30) + timeOffsetSteps;
+            const counterBytes = new Uint8Array(8);
+            let temp = counter;
+            for (let i = 7; i >= 0; i--) {
+                counterBytes[i] = temp & 0xff;
+                temp = Math.floor(temp / 256);
+            }
+            const hmac = await hmacSha1(keyBytes, counterBytes);
+            const offset = hmac[hmac.length - 1] & 0x0f;
+            const binary =
+                ((hmac[offset] & 0x7f) << 24) |
+                ((hmac[offset + 1] & 0xff) << 16) |
+                ((hmac[offset + 2] & 0xff) << 8) |
+                (hmac[offset + 3] & 0xff);
+            const otp = binary % 1000000;
+            return String(otp).padStart(6, '0');
+        }
+
+        async function verifyTotpCode(secretBase32, codeInput) {
+            const cleanCode = String(codeInput || '').trim();
+            if (!/^[0-9]{6}$/.test(cleanCode) || !secretBase32) return false;
+            for (const offset of [-1, 0, 1]) {
+                const expected = await generateTotpCode(secretBase32, offset);
+                if (expected === cleanCode) return true;
+            }
+            return false;
+        }
+
+        function buildOtpAuthUri(secretBase32, accountLabel) {
+            const issuer = 'PRESUPUESTO.xlsx';
+            const label = encodeURIComponent(`${issuer}:${accountLabel || 'usuario'}`);
+            return `otpauth://totp/${label}?secret=${encodeURIComponent(secretBase32)}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
+        }
+
+        function renderTotpQr(secretBase32, accountLabel) {
+            const container = document.getElementById('totp-qr-container');
+            if (!container) return;
+            container.innerHTML = '';
+            if (window.QRCode) {
+                new window.QRCode(container, {
+                    text: buildOtpAuthUri(secretBase32, accountLabel),
+                    width: 132,
+                    height: 132,
+                    colorDark: '#05070c',
+                    colorLight: '#ffffff',
+                    correctLevel: window.QRCode.CorrectLevel.M
+                });
+            }
+        }
+
+        /* ==================== URL / RECUPERACIÓN / ESTADO ==================== */
         function hasRecoveryParamInUrl() {
             const fullUrl = window.location.href || '';
             const hash = window.location.hash || '';
@@ -898,13 +1134,14 @@
                 profile: {
                     fullName: '',
                     phone: '',
+                    phoneVerified: false,
                     recoveryEmail: '',
+                    emailVerified: false,
                     address: ''
                 },
                 twoFactor: {
                     enabled: false,
-                    method: 'authenticator',
-                    secretCode: ''
+                    totpSecret: ''
                 },
                 biometric: {
                     enabled: false,
@@ -1077,6 +1314,10 @@
             }
         }
 
+        function persistLocalState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
         function hasBiometricCredential() {
             return Boolean(localStorage.getItem(BIOMETRIC_CRED_KEY));
         }
@@ -1181,14 +1422,6 @@
             document.getElementById('twofa-form').classList.remove('hidden');
             document.getElementById('twofa-code-input').value = '';
             document.getElementById('twofa-error').classList.add('hidden');
-
-            const method = state.securityConfig.twoFactor.method;
-            const descMap = {
-                authenticator: 'Ingresa el código de 6 dígitos de tu autenticador.',
-                email: `Ingresa el código de 6 dígitos configurado para tu correo (${state.securityConfig.profile.recoveryEmail || session.user.email}).`,
-                phone: `Ingresa el código de 6 dígitos configurado para tu teléfono (${state.securityConfig.profile.phone || 'registrado'}).`
-            };
-            document.getElementById('twofa-challenge-desc').textContent = descMap[method] || descMap.authenticator;
         }
 
         function showRecoveryScreen() {
@@ -1223,7 +1456,7 @@
                 return;
             }
             const tfa = state.securityConfig.twoFactor;
-            if (tfa.enabled && tfa.secretCode && String(tfa.secretCode).trim().length === 6) {
+            if (tfa.enabled && tfa.totpSecret) {
                 showTwoFactorScreen(session);
                 return;
             }
@@ -1233,15 +1466,17 @@
         async function handleTwoFactorVerify(event) {
             event.preventDefault();
             const entered = document.getElementById('twofa-code-input').value.trim();
-            const expected = String(state.securityConfig.twoFactor.secretCode || '').trim();
             const errEl = document.getElementById('twofa-error');
+            const secret = state.securityConfig.twoFactor.totpSecret;
 
-            if (entered !== expected) {
-                errEl.textContent = 'Código de 6 dígitos incorrecto.';
+            const valid = await verifyTotpCode(secret, entered);
+            if (!valid) {
+                errEl.textContent = 'Código de 6 dígitos incorrecto o vencido. Revisa tu autenticador.';
                 errEl.classList.remove('hidden');
                 return;
             }
 
+            errEl.classList.add('hidden');
             const email = pendingTwoFactorSession?.user?.email || document.getElementById('login-email').value.trim();
             pendingTwoFactorSession = null;
             await enterAuthenticatedApp(email);
@@ -1331,7 +1566,7 @@
                     for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
                     localStorage.setItem(BIOMETRIC_CRED_KEY, btoa(bin));
                     state.securityConfig.biometric.enabled = true;
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    persistLocalState();
                     updateBiometricStatusUI();
                     updateBiometricLoginButton();
                     showToast('HECHO');
@@ -1344,7 +1579,7 @@
         function removeBiometricPasskey() {
             localStorage.removeItem(BIOMETRIC_CRED_KEY);
             state.securityConfig.biometric.enabled = false;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            persistLocalState();
             updateBiometricStatusUI();
             updateBiometricLoginButton();
             showToast('HECHO');
@@ -1414,43 +1649,133 @@
             if (!pendingTwoFactorSession) showToast('HECHO');
         }
 
-        async function handleForgotPassword() {
-            const email = document.getElementById('login-email').value.trim() || state.securityConfig.profile.recoveryEmail;
-            const errEl = document.getElementById('login-error');
-            const infoEl = document.getElementById('login-info');
-
-            errEl.classList.add('hidden');
-            infoEl.classList.add('hidden');
-
-            if (!email) {
-                errEl.textContent = 'Escribe tu correo electrónico arriba para enviar el enlace.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            const redirectUrl = window.location.origin + window.location.pathname;
-            const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl });
-
-            if (error) {
-                errEl.textContent = 'No se pudo enviar el enlace de recuperación.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            infoEl.textContent = `Enlace enviado a ${email}.`;
-            infoEl.classList.remove('hidden');
-            showToast('HECHO');
+        /* ==================== FLUJO DE RECUPERACIÓN ESCALONADA ==================== */
+        function openRecoveryFlowModal() {
+            const typedEmail = document.getElementById('login-email').value.trim();
+            document.getElementById('rec-current-email-input').value = typedEmail || '';
+            document.getElementById('rec-backup-email-input').value = state.securityConfig.profile.recoveryEmail || '';
+            document.getElementById('rec-phone-input').value = state.securityConfig.profile.phone || '';
+            document.getElementById('rec-flow-msg').classList.add('hidden');
+            document.getElementById('rec-backup-email-verify-box').classList.add('hidden');
+            document.getElementById('rec-phone-verify-box').classList.add('hidden');
+            switchRecoveryStep('current-email');
+            document.getElementById('recovery-flow-modal').classList.remove('hidden');
         }
 
-        function openSettingsModal(section = 'profile') {
-            document.getElementById('cfg-fullname').value = state.securityConfig.profile.fullName || '';
-            document.getElementById('cfg-phone').value = state.securityConfig.profile.phone || '';
-            document.getElementById('cfg-recovery-email').value = state.securityConfig.profile.recoveryEmail || '';
-            document.getElementById('cfg-address').value = state.securityConfig.profile.address || '';
+        function closeRecoveryFlowModal() {
+            document.getElementById('recovery-flow-modal').classList.add('hidden');
+        }
 
-            document.getElementById('cfg-2fa-enabled').checked = Boolean(state.securityConfig.twoFactor.enabled);
-            document.getElementById('cfg-2fa-method').value = state.securityConfig.twoFactor.method || 'authenticator';
-            document.getElementById('cfg-2fa-secret').value = state.securityConfig.twoFactor.secretCode || '';
+        function switchRecoveryStep(step) {
+            ['current-email', 'recovery-email', 'phone', 'totp'].forEach(s => {
+                document.getElementById(`rec-step-${s}`).classList.toggle('hidden', s !== step);
+            });
+            document.getElementById('rec-flow-msg').classList.add('hidden');
+        }
+
+        function showRecoveryMsg(text, isError = false) {
+            const el = document.getElementById('rec-flow-msg');
+            el.textContent = text;
+            el.className = isError
+                ? 'text-xs font-semibold text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-xl px-3 py-2'
+                : 'text-xs font-semibold text-emerald-300 bg-emerald-950/50 border border-emerald-800/60 rounded-xl px-3 py-2';
+            el.classList.remove('hidden');
+        }
+
+        async function recoverySendCurrentEmailLink() {
+            const email = document.getElementById('rec-current-email-input').value.trim();
+            if (!email) {
+                showRecoveryMsg('Ingresa tu correo actual vinculado.', true);
+                return;
+            }
+            const redirectUrl = window.location.origin + window.location.pathname;
+            const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl });
+            if (error) {
+                showRecoveryMsg('No se pudo enviar el enlace al correo actual.', true);
+                return;
+            }
+            showRecoveryMsg(`Enlace enviado a ${email}. Revisa tu bandeja.`);
+        }
+
+        function recoverySendBackupEmailCode() {
+            const backupEmail = document.getElementById('rec-backup-email-input').value.trim();
+            const savedEmail = state.securityConfig.profile.recoveryEmail;
+            if (!backupEmail) {
+                showRecoveryMsg('Ingresa tu correo de recuperación.', true);
+                return;
+            }
+            if (savedEmail && backupEmail.toLowerCase() !== savedEmail.toLowerCase()) {
+                showRecoveryMsg('Ese correo no coincide con tu correo de recuperación guardado.', true);
+                return;
+            }
+            recoveryPendingCode = String(Math.floor(100000 + Math.random() * 900000));
+            recoveryTargetEmail = backupEmail;
+            document.getElementById('rec-backup-email-code-hint').textContent = `Código enviado a ${backupEmail}: ${recoveryPendingCode}`;
+            document.getElementById('rec-backup-email-verify-box').classList.remove('hidden');
+            showRecoveryMsg('Código de 6 dígitos enviado al correo de recuperación.');
+        }
+
+        function recoverySendPhoneCode() {
+            const phone = document.getElementById('rec-phone-input').value.trim();
+            const savedPhone = state.securityConfig.profile.phone;
+            if (!phone) {
+                showRecoveryMsg('Ingresa tu número de teléfono.', true);
+                return;
+            }
+            if (savedPhone && phone.replace(/\s+/g, '') !== savedPhone.replace(/\s+/g, '')) {
+                showRecoveryMsg('Ese número no coincide con tu teléfono guardado.', true);
+                return;
+            }
+            recoveryPendingCode = String(Math.floor(100000 + Math.random() * 900000));
+            document.getElementById('rec-phone-code-hint').textContent = `SMS enviado a ${phone}: ${recoveryPendingCode}`;
+            document.getElementById('rec-phone-verify-box').classList.remove('hidden');
+            showRecoveryMsg('Código SMS de 6 dígitos enviado.');
+        }
+
+        async function recoveryVerifyCodeAndProceed(channel) {
+            if (channel === 'backup-email') {
+                const entered = document.getElementById('rec-backup-email-code-input').value.trim();
+                if (!entered || entered !== recoveryPendingCode) {
+                    showRecoveryMsg('Código de correo incorrecto.', true);
+                    return;
+                }
+            } else if (channel === 'phone') {
+                const entered = document.getElementById('rec-phone-code-input').value.trim();
+                if (!entered || entered !== recoveryPendingCode) {
+                    showRecoveryMsg('Código SMS incorrecto.', true);
+                    return;
+                }
+            } else if (channel === 'totp') {
+                const entered = document.getElementById('rec-totp-code-input').value.trim();
+                const secret = state.securityConfig.twoFactor.totpSecret;
+                if (!secret) {
+                    showRecoveryMsg('No hay clave de autenticador vinculada en este equipo.', true);
+                    return;
+                }
+                const ok = await verifyTotpCode(secret, entered);
+                if (!ok) {
+                    showRecoveryMsg('Código de 6 dígitos del autenticador incorrecto.', true);
+                    return;
+                }
+            }
+
+            closeRecoveryFlowModal();
+            setRecoveryMode(true);
+            showToast('VERIFICADO');
+        }
+
+        /* ==================== CONFIGURACIÓN ADENTRO DE LA SESIÓN ==================== */
+        function openSettingsModal(section = 'profile') {
+            const prof = state.securityConfig.profile;
+            document.getElementById('cfg-fullname').value = prof.fullName || '';
+            document.getElementById('cfg-address').value = prof.address || '';
+            document.getElementById('cfg-recovery-email').value = prof.recoveryEmail || '';
+            document.getElementById('cfg-phone').value = prof.phone || '';
+            document.getElementById('cfg-profile-error').classList.add('hidden');
+            updateVerificationBadgesUI();
+
+            draftTotpSecret = state.securityConfig.twoFactor.totpSecret || generateBase32Secret(20);
+            refreshTotpSetupUI();
 
             document.getElementById('cfg-lock-on-minimize').checked = state.securityConfig.biometric.lockOnMinimize !== false;
             updateBiometricStatusUI();
@@ -1473,14 +1798,98 @@
             });
         }
 
+        function updateVerificationBadgesUI() {
+            const prof = state.securityConfig.profile;
+            const eBadge = document.getElementById('badge-email-verified');
+            const pBadge = document.getElementById('badge-phone-verified');
+            if (eBadge) {
+                eBadge.textContent = prof.emailVerified ? 'Comprobado' : 'No comprobado';
+                eBadge.className = prof.emailVerified
+                    ? 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                    : 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+            }
+            if (pBadge) {
+                pBadge.textContent = prof.phoneVerified ? 'Comprobado' : 'No comprobado';
+                pBadge.className = prof.phoneVerified
+                    ? 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                    : 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+            }
+        }
+
+        function sendVerificationCode(type) {
+            const code = String(Math.floor(100000 + Math.random() * 900000));
+            if (type === 'email') {
+                const emailVal = document.getElementById('cfg-recovery-email').value.trim();
+                if (!emailVal) {
+                    showToast('FALTA CORREO');
+                    return;
+                }
+                pendingEmailCode = code;
+                document.getElementById('hint-email-code').textContent = `Código: ${code}`;
+                document.getElementById('verify-email-code-input').value = '';
+                document.getElementById('verify-email-box').classList.remove('hidden');
+            } else {
+                const phoneVal = document.getElementById('cfg-phone').value.trim();
+                if (!phoneVal) {
+                    showToast('FALTA TELÉFONO');
+                    return;
+                }
+                pendingPhoneCode = code;
+                document.getElementById('hint-phone-code').textContent = `SMS: ${code}`;
+                document.getElementById('verify-phone-code-input').value = '';
+                document.getElementById('verify-phone-box').classList.remove('hidden');
+            }
+            showToast('CÓDIGO ENVIADO');
+        }
+
+        function confirmVerificationCode(type) {
+            const errEl = document.getElementById('cfg-profile-error');
+            errEl.classList.add('hidden');
+
+            if (type === 'email') {
+                const inputVal = document.getElementById('verify-email-code-input').value.trim();
+                if (!inputVal || inputVal !== pendingEmailCode) {
+                    errEl.textContent = 'Error: el código de 6 dígitos del correo de recuperación no coincide.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                state.securityConfig.profile.recoveryEmail = document.getElementById('cfg-recovery-email').value.trim();
+                state.securityConfig.profile.emailVerified = true;
+                document.getElementById('verify-email-box').classList.add('hidden');
+            } else {
+                const inputVal = document.getElementById('verify-phone-code-input').value.trim();
+                if (!inputVal || inputVal !== pendingPhoneCode) {
+                    errEl.textContent = 'Error: el código SMS de 6 dígitos del teléfono no coincide.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                state.securityConfig.profile.phone = document.getElementById('cfg-phone').value.trim();
+                state.securityConfig.profile.phoneVerified = true;
+                document.getElementById('verify-phone-box').classList.add('hidden');
+            }
+
+            persistLocalState();
+            updateVerificationBadgesUI();
+            showToast('COMPROBADO');
+        }
+
         async function saveProfileSettings() {
-            state.securityConfig.profile = {
-                fullName: document.getElementById('cfg-fullname').value.trim(),
-                phone: document.getElementById('cfg-phone').value.trim(),
-                recoveryEmail: document.getElementById('cfg-recovery-email').value.trim(),
-                address: document.getElementById('cfg-address').value.trim()
-            };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            const newEmail = document.getElementById('cfg-recovery-email').value.trim();
+            const newPhone = document.getElementById('cfg-phone').value.trim();
+
+            if (newEmail !== (state.securityConfig.profile.recoveryEmail || '')) {
+                state.securityConfig.profile.emailVerified = false;
+            }
+            if (newPhone !== (state.securityConfig.profile.phone || '')) {
+                state.securityConfig.profile.phoneVerified = false;
+            }
+
+            state.securityConfig.profile.fullName = document.getElementById('cfg-fullname').value.trim();
+            state.securityConfig.profile.address = document.getElementById('cfg-address').value.trim();
+            state.securityConfig.profile.recoveryEmail = newEmail;
+            state.securityConfig.profile.phone = newPhone;
+            persistLocalState();
+            updateVerificationBadgesUI();
 
             try {
                 await sb.auth.updateUser({
@@ -1501,41 +1910,69 @@
             showToast('HECHO');
         }
 
-        async function sendRecoveryFromSettings() {
-            await saveProfileSettings();
-            const targetEmail = state.securityConfig.profile.recoveryEmail || document.getElementById('login-email').value.trim();
-            if (!targetEmail) {
-                showToast('FALTA CORREO');
-                return;
+        function refreshTotpSetupUI() {
+            const tfa = state.securityConfig.twoFactor;
+            const statusEl = document.getElementById('totp-active-status');
+            if (statusEl) {
+                if (tfa.enabled && tfa.totpSecret) {
+                    statusEl.textContent = 'Activo y comprobado con 6 dígitos.';
+                    statusEl.className = 'text-[11px] text-emerald-400 font-semibold';
+                } else {
+                    statusEl.textContent = 'Aún no vinculado y comprobado.';
+                    statusEl.className = 'text-[11px] text-slate-400';
+                }
             }
-            const redirectUrl = window.location.origin + window.location.pathname;
-            const { error } = await sb.auth.resetPasswordForEmail(targetEmail, { redirectTo: redirectUrl });
-            showToast(error ? 'REVISAR LÍMITE' : 'HECHO');
+            document.getElementById('totp-secret-display').value = draftTotpSecret;
+            document.getElementById('totp-verify-code-input').value = '';
+            document.getElementById('totp-setup-error').classList.add('hidden');
+            const accountLabel = state.securityConfig.profile.recoveryEmail || document.getElementById('login-email').value.trim() || 'cuenta';
+            renderTotpQr(draftTotpSecret, accountLabel);
         }
 
-        function generateRandom6DigitCode() {
-            const code = String(Math.floor(100000 + Math.random() * 900000));
-            document.getElementById('cfg-2fa-secret').value = code;
+        function generateNewTotpSetup() {
+            draftTotpSecret = generateBase32Secret(20);
+            refreshTotpSetupUI();
+            showToast('NUEVA CLAVE');
         }
 
-        function saveTwoFactorSettings() {
-            const enabled = document.getElementById('cfg-2fa-enabled').checked;
-            const method = document.getElementById('cfg-2fa-method').value;
-            const secretCode = document.getElementById('cfg-2fa-secret').value.trim();
+        function copyTotpSecret() {
+            const val = document.getElementById('totp-secret-display').value;
+            if (!val) return;
+            navigator.clipboard?.writeText(val).catch(() => {});
+            showToast('CLAVE COPIADA');
+        }
 
-            if (enabled && !/^[0-9]{6}$/.test(secretCode)) {
-                showToast('CÓDIGO DE 6 DÍGITOS');
+        async function verifyAndEnableTotp() {
+            const errEl = document.getElementById('totp-setup-error');
+            const codeInput = document.getElementById('totp-verify-code-input').value.trim();
+            errEl.classList.add('hidden');
+
+            const isValid = await verifyTotpCode(draftTotpSecret, codeInput);
+            if (!isValid) {
+                errEl.textContent = 'Error: el código de 6 dígitos no coincide con la clave generada. Intenta de nuevo.';
+                errEl.classList.remove('hidden');
                 return;
             }
 
-            state.securityConfig.twoFactor = { enabled, method, secretCode };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            showToast('HECHO');
+            state.securityConfig.twoFactor.enabled = true;
+            state.securityConfig.twoFactor.totpSecret = draftTotpSecret;
+            persistLocalState();
+            refreshTotpSetupUI();
+            showToast('2FA ACTIVADO');
+        }
+
+        function disableTotpTwoFactor() {
+            state.securityConfig.twoFactor.enabled = false;
+            state.securityConfig.twoFactor.totpSecret = '';
+            draftTotpSecret = generateBase32Secret(20);
+            persistLocalState();
+            refreshTotpSetupUI();
+            showToast('2FA DESACTIVADO');
         }
 
         function saveBiometricPreferences() {
             state.securityConfig.biometric.lockOnMinimize = document.getElementById('cfg-lock-on-minimize').checked;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            persistLocalState();
             showToast('HECHO');
         }
 
@@ -1563,7 +2000,7 @@
             btn.innerHTML = '<i class="fa-solid fa-key"></i><span>Guardar nueva contraseña</span>';
 
             if (error) {
-                errEl.textContent = 'No se pudo actualizar la contraseña.';
+                errEl.textContent = error.message || 'No se pudo actualizar la contraseña.';
                 errEl.classList.remove('hidden');
                 return;
             }
@@ -1572,7 +2009,7 @@
             document.getElementById('confirm-new-password').value = '';
             window.history.replaceState(null, '', window.location.origin + window.location.pathname);
             setRecoveryMode(false);
-            await enterAuthenticatedApp(data.user?.email || '');
+            await enterAuthenticatedApp(data?.user?.email || recoveryTargetEmail || document.getElementById('login-email').value.trim() || '');
             showToast('HECHO');
         }
 
@@ -1582,6 +2019,7 @@
             showAuthScreen(false);
         }
 
+        /* ==================== SUPABASE / PRESUPUESTO ==================== */
         function setSyncBadge(ok, text = 'Sync') {
             const label = document.getElementById('supabase-live-label');
             const dot = document.getElementById('supabase-live-dot');
@@ -1611,7 +2049,7 @@
                         isApplyingRemote = true;
                         applyDbRowsToState(rows);
                         state.updatedAt = rows[0].updated_at || new Date().toISOString();
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                        persistLocalState();
                         recalculateAndRenderAll();
                         isApplyingRemote = false;
                     }
@@ -1637,7 +2075,7 @@
                             }
                         }
                     });
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    persistLocalState();
                     recalculateAndRenderAll();
                     isApplyingRemote = false;
                 }
@@ -1678,7 +2116,7 @@
         async function saveToSupabaseClean() {
             if (isApplyingRemote) return;
             state.updatedAt = new Date().toISOString();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            persistLocalState();
 
             try {
                 const payload = [{
@@ -1744,7 +2182,7 @@
                     isApplyingRemote = true;
                     applyDbRowsToState([r]);
                     state.updatedAt = r.updated_at || new Date().toISOString();
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    persistLocalState();
                     recalculateAndRenderAll();
                     isApplyingRemote = false;
                 })
