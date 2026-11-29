@@ -5,24 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PRESUPUESTO.xlsx — Sistema Financiero Personal 2026-2030</title>
     
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Supabase JS v2 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <!-- SheetJS (xlsx.js) para exportar Excel multi-hoja -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    
-    <!-- Chart.js para gráficos interactivos -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
     <script>
@@ -101,334 +90,369 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-brand-500/30 selection:text-indigo-200">
 
-    <!-- Notificación única -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
-    <header class="bg-obsidian-900/95 backdrop-blur-md border-b border-obsidian-700 sticky top-0 z-30">
-        <div class="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-lg shrink-0">
-                    <i class="fa-solid fa-file-excel text-base sm:text-lg"></i>
+    <!-- PANTALLA DE INICIO DE SESIÓN -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-obsidian-850 border border-obsidian-700 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-5">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-lg">
+                    <i class="fa-solid fa-lock text-lg"></i>
                 </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-white text-sm sm:text-base truncate">PRESUPUESTO.xlsx</h1>
-                        <span id="supabase-live-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 shrink-0">
-                            <span id="supabase-live-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                            <span id="supabase-live-label">Sync</span>
-                        </span>
-                    </div>
-                    <p class="text-[11px] text-slate-400 truncate hidden sm:block">Sincronizado entre iPhone, Android y PC</p>
+                <div>
+                    <h1 class="text-lg font-extrabold text-white">PRESUPUESTO.xlsx</h1>
+                    <p class="text-xs text-slate-400">Acceso privado sincronizado con Supabase</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button onclick="refreshFromSupabaseManual()" 
-                        class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 transition"
-                        title="Traer últimos cambios de la nube">
-                    <i class="fa-solid fa-arrows-rotate"></i>
-                    <span class="hidden md:inline">Actualizar</span>
-                </button>
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label for="login-email" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Correo electrónico</label>
+                    <input id="login-email" type="email" required autocomplete="email" placeholder="tu-correo@ejemplo.com"
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-900 border border-obsidian-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500">
+                </div>
 
-                <button onclick="confirmResetOriginal()" 
-                        class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 transition"
-                        title="Restaurar valores originales">
-                    <i class="fa-solid fa-rotate-left"></i>
-                    <span class="hidden lg:inline">Restaurar</span>
-                </button>
+                <div>
+                    <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Contraseña</label>
+                    <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-900 border border-obsidian-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500">
+                </div>
 
-                <button onclick="exportFullWorkbook()" 
-                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 transition shadow-lg">
-                    <i class="fa-solid fa-download"></i>
-                    <span class="hidden sm:inline">Exportar .xlsx</span>
+                <p id="login-error" class="hidden text-xs font-semibold text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-xl px-3 py-2"></p>
+
+                <button id="login-submit-btn" type="submit"
+                        class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-bold transition shadow-lg flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Entrar al Presupuesto</span>
                 </button>
-            </div>
+            </form>
         </div>
+    </div>
 
-        <!-- PESTAÑAS -->
-        <div class="bg-obsidian-950/90 border-t border-obsidian-700/80">
-            <div class="max-w-[1440px] mx-auto px-3 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar">
-                <button onclick="switchTab('resumen')" id="tab-btn-resumen"
-                        class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold border-b-2 border-brand-500 text-white bg-obsidian-850 rounded-t-lg flex items-center gap-2 shrink-0 transition">
-                    <i class="fa-solid fa-list-check text-brand-400"></i>
-                    <span>1. DEUDAS</span>
-                </button>
-                <button onclick="switchTab('presupuesto')" id="tab-btn-presupuesto"
-                        class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 hover:bg-obsidian-850/50 rounded-t-lg flex items-center gap-2 shrink-0 transition">
-                    <i class="fa-solid fa-table-cells"></i>
-                    <span>2. PRESUPUESTO 26-27</span>
-                </button>
-                <button onclick="switchTab('general')" id="tab-btn-general"
-                        class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 hover:bg-obsidian-850/50 rounded-t-lg flex items-center gap-2 shrink-0 transition">
-                    <i class="fa-solid fa-chart-line"></i>
-                    <span>3. GENERAL & GRÁFICOS</span>
-                </button>
-                <button onclick="switchTab('cp')" id="tab-btn-cp"
-                        class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 hover:bg-obsidian-850/50 rounded-t-lg flex items-center gap-2 shrink-0 transition">
-                    <i class="fa-solid fa-calendar-check"></i>
-                    <span>4. YAPE (C.P)</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- CONTENIDO PRINCIPAL -->
-    <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
-
-        <!-- KPIs -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg flex items-center justify-between">
-                <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo Inicial Dic 2026</span>
-                    <div id="kpi-saldo-ini-2026" class="text-xl sm:text-2xl font-extrabold text-white mt-1">S/ 114.01</div>
-                    <span id="kpi-saldo-fin-2026" class="text-xs font-medium text-emerald-400">Cierre Dic 2026: S/ 176.01</span>
-                </div>
-                <div class="w-10 h-10 rounded-2xl bg-obsidian-800 border border-obsidian-700 text-slate-300 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-wallet"></i>
-                </div>
-            </div>
-
-            <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg flex items-center justify-between">
-                <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo Proyectado Dic 2027</span>
-                    <div id="kpi-saldo-fin-2027" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">S/ 6,657.74</div>
-                    <span class="text-xs font-medium text-slate-400">Acumulado neto 12 meses</span>
-                </div>
-                <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-arrow-trend-up"></i>
-                </div>
-            </div>
-
-            <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg flex items-center justify-between">
-                <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Deuda Fija Mensual</span>
-                    <div id="kpi-deuda-fija" class="text-xl sm:text-2xl font-extrabold text-indigo-400 mt-1">S/ 467.80</div>
-                    <span class="text-xs font-medium text-slate-400">Gastos recurrentes base</span>
-                </div>
-                <div class="w-10 h-10 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-thumbtack"></i>
-                </div>
-            </div>
-
-            <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg flex items-center justify-between">
-                <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Créditos (2026-2027)</span>
-                    <div id="kpi-total-creditos" class="text-xl sm:text-2xl font-extrabold text-rose-400 mt-1">S/ 2,696.79</div>
-                    <span id="kpi-deudas-var-resumen" class="text-xs font-medium text-slate-400">Deudas Var. Resumen: S/ 1,815.33</span>
-                </div>
-                <div class="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-credit-card"></i>
-                </div>
-            </div>
-        </section>
-
-        <!-- PESTAÑA 1: RESUMEN DE DEUDAS -->
-        <div id="view-resumen" class="tab-view space-y-6">
-            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                <div class="xl:col-span-4 space-y-5">
-                    <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 shadow-lg overflow-hidden">
-                        <div class="px-4 py-3.5 bg-obsidian-900 border-b border-obsidian-700 text-white flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <i class="fa-solid fa-lock text-amber-400 text-sm"></i>
-                                <h2 class="font-bold text-sm tracking-wide">DEUDAS FIJAS</h2>
-                            </div>
-                            <span id="resumen-fijas-total" class="font-extrabold text-sm bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-lg">S/ 467.80</span>
-                        </div>
-                        <div class="px-4 py-2 bg-obsidian-900/50 border-b border-obsidian-700/70 text-[11px] text-slate-400 flex items-center justify-between">
-                            <span>Actualiza el presupuesto mensual al editar</span>
-                            <button onclick="applyFixedDebtsToBudget()" class="font-bold text-amber-400 hover:text-amber-300 underline">Aplicar a meses</button>
-                        </div>
-                        <div class="p-3">
-                            <table class="w-full text-sm">
-                                <tbody id="resumen-fijas-tbody" class="divide-y divide-obsidian-700/70"></tbody>
-                            </table>
-                        </div>
+    <!-- APLICACIÓN PRINCIPAL (OCULTA HASTA INICIAR SESIÓN) -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col">
+        <header class="bg-obsidian-900/95 backdrop-blur-md border-b border-obsidian-700 sticky top-0 z-30">
+            <div class="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-lg shrink-0">
+                        <i class="fa-solid fa-file-excel text-base sm:text-lg"></i>
                     </div>
-
-                    <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 shadow-lg overflow-hidden">
-                        <div class="px-4 py-3.5 bg-gradient-to-r from-brand-700 to-indigo-800 text-white flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <i class="fa-solid fa-sliders text-indigo-200 text-sm"></i>
-                                <h2 class="font-bold text-sm tracking-wide">DEUDAS VARIABLES</h2>
-                            </div>
-                            <span id="resumen-variables-total" class="font-extrabold text-sm bg-black/25 px-2.5 py-0.5 rounded-lg">S/ 1,815.33</span>
-                        </div>
-                        <div class="px-4 py-2 bg-indigo-950/40 border-b border-obsidian-700 text-[11px] text-indigo-200 flex items-center justify-between">
-                            <span><i class="fa-solid fa-link mr-1"></i> Vinculadas a cronogramas</span>
-                            <button onclick="syncVariablesFromSchedules()" class="font-bold underline hover:text-white">Sincronizar</button>
-                        </div>
-                        <div class="p-3">
-                            <table class="w-full text-sm">
-                                <tbody id="resumen-variables-tbody" class="divide-y divide-obsidian-700/70"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="xl:col-span-8 space-y-4">
-                    <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 p-4 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <h2 class="font-bold text-white text-base">Cronogramas Detallados de Créditos (2026 – 2027)</h2>
-                            <p class="text-xs text-slate-400">Edita cualquier cuota y se sincroniza en todos tus dispositivos.</p>
-                        </div>
+                    <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-semibold text-slate-300">Año:</span>
-                            <select id="resumen-year-filter" onchange="renderResumenTab()" class="text-xs font-bold bg-obsidian-800 text-white border border-obsidian-700 rounded-xl px-3 py-1.5">
-                                <option value="BOTH">2026 y 2027</option>
-                                <option value="2027">Solo 2027</option>
-                                <option value="2026">Solo 2026</option>
-                            </select>
+                            <h1 class="font-extrabold text-white text-sm sm:text-base truncate">PRESUPUESTO.xlsx</h1>
+                            <span id="supabase-live-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 shrink-0">
+                                <span id="supabase-live-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                <span id="supabase-live-label">Sync</span>
+                            </span>
                         </div>
+                        <p id="user-session-email" class="text-[11px] text-slate-400 truncate hidden sm:block">Sesión activa</p>
                     </div>
-                    <div id="credit-schedules-container" class="space-y-4"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- PESTAÑA 2: PRESUPUESTO 2026 - 2027 -->
-        <div id="view-presupuesto" class="tab-view hidden space-y-4">
-            <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 p-4 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-white">Flujo de Caja y Presupuesto Mensual</h2>
-                    <p class="text-xs text-slate-400">El <strong class="text-slate-200">Saldo Inicial</strong> de cada mes arrastra automáticamente el <strong class="text-slate-200">Saldo Final</strong> anterior.</p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
-                    <div class="inline-flex rounded-xl bg-obsidian-900 p-1 border border-obsidian-700">
-                        <button onclick="setBudgetYearView('2026')" id="btn-year-2026" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">2026</button>
-                        <button onclick="setBudgetYearView('2027')" id="btn-year-2027" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-sm transition">2027</button>
-                        <button onclick="setBudgetYearView('ALL')" id="btn-year-ALL" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">26–27</button>
-                    </div>
-
-                    <button onclick="addBudgetRow('income')" class="px-3 py-2 rounded-xl text-xs font-semibold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 transition">
-                        + Ingreso
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button onclick="refreshFromSupabaseManual(true)" 
+                            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 transition"
+                            title="Traer últimos cambios de la nube">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span class="hidden md:inline">Actualizar</span>
                     </button>
-                    <button onclick="addBudgetRow('variable')" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition">
-                        + Gasto
+
+                    <button onclick="confirmResetOriginal()" 
+                            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 transition"
+                            title="Restaurar valores originales">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span class="hidden lg:inline">Restaurar</span>
+                    </button>
+
+                    <button onclick="exportFullWorkbook()" 
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 transition shadow-lg">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden sm:inline">Exportar .xlsx</span>
+                    </button>
+
+                    <button onclick="handleLogout()" 
+                            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition"
+                            title="Cerrar sesión">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden sm:inline">Salir</span>
                     </button>
                 </div>
             </div>
 
-            <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 shadow-lg overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table id="budget-matrix-table" class="w-full text-xs border-collapse"></table>
+            <div class="bg-obsidian-950/90 border-t border-obsidian-700/80">
+                <div class="max-w-[1440px] mx-auto px-3 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar">
+                    <button onclick="switchTab('resumen')" id="tab-btn-resumen"
+                            class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold border-b-2 border-brand-500 text-white bg-obsidian-850 rounded-t-lg flex items-center gap-2 shrink-0 transition">
+                        <i class="fa-solid fa-list-check text-brand-400"></i>
+                        <span>1. DEUDAS</span>
+                    </button>
+                    <button onclick="switchTab('presupuesto')" id="tab-btn-presupuesto"
+                            class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 hover:bg-obsidian-850/50 rounded-t-lg flex items-center gap-2 shrink-0 transition">
+                        <i class="fa-solid fa-table-cells"></i>
+                        <span>2. PRESUPUESTO 26-27</span>
+                    </button>
+                    <button onclick="switchTab('general')" id="tab-btn-general"
+                            class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 hover:bg-obsidian-850/50 rounded-t-lg flex items-center gap-2 shrink-0 transition">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>3. GENERAL & GRÁFICOS</span>
+                    </button>
+                    <button onclick="switchTab('cp')" id="tab-btn-cp"
+                            class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 hover:bg-obsidian-850/50 rounded-t-lg flex items-center gap-2 shrink-0 transition">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span>4. YAPE (C.P)</span>
+                    </button>
                 </div>
             </div>
-        </div>
+        </header>
 
-        <!-- PESTAÑA 3: PRESUPUESTO GENERAL & GRÁFICOS -->
-        <div id="view-general" class="tab-view hidden space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-7 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div>
-                            <h3 class="font-bold text-white text-sm sm:text-base">Evolución del Saldo Final (Dic 2026 – Dic 2027)</h3>
-                            <p class="text-xs text-slate-400">Crecimiento proyectado mes a mes</p>
-                        </div>
-                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold text-xs">Meta Dic 2027: <span id="chart-meta-2027">S/ 6,657.74</span></span>
-                    </div>
-                    <div class="relative flex-1 min-h-[250px]">
-                        <canvas id="saldoEvolutionChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-5 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
-                    <div class="mb-3">
-                        <h3 class="font-bold text-white text-sm sm:text-base">Deudas Fijas vs. Variables</h3>
-                        <p class="text-xs text-slate-400">Proporción del resumen actual</p>
-                    </div>
-                    <div class="relative flex-1 min-h-[250px] flex items-center justify-center">
-                        <canvas id="debtDoughnutChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-12 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                        <div>
-                            <h3 class="font-bold text-white text-sm sm:text-base">Ingresos Totales vs. Egresos Totales (2027)</h3>
-                            <p class="text-xs text-slate-400">Comparativa mensual 2027</p>
-                        </div>
-                        <div class="flex items-center gap-4 text-xs font-semibold">
-                            <span class="flex items-center gap-1.5 text-slate-300"><span class="w-3 h-3 rounded bg-emerald-500"></span> Ingresos</span>
-                            <span class="flex items-center gap-1.5 text-slate-300"><span class="w-3 h-3 rounded bg-rose-500"></span> Egresos</span>
-                        </div>
-                    </div>
-                    <div class="relative flex-1 min-h-[240px]">
-                        <canvas id="incomeVsExpenseChart"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 shadow-lg overflow-hidden">
-                <div class="p-4 sm:p-5 border-b border-obsidian-700 bg-obsidian-900">
-                    <h3 class="font-bold text-white text-sm sm:text-base">PRESUPUESTO GENERAL MULTIANUAL (2026 – 2030)</h3>
-                    <p class="text-xs text-slate-400">2026 y 2027 se calculan solos; 2028–2030 son editables.</p>
-                </div>
-                <div class="overflow-x-auto">
-                    <table id="general-multiannual-table" class="w-full text-xs border-collapse"></table>
-                </div>
-            </div>
-        </div>
-
-        <!-- PESTAÑA 4: CRONOGRAMA YAPE -->
-        <div id="view-cp" class="tab-view hidden space-y-5">
-            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-                <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg">
-                    <span class="text-[11px] font-bold uppercase text-slate-400">Capital</span>
-                    <div class="text-lg sm:text-xl font-extrabold text-white mt-1">S/ 650.00</div>
-                </div>
-                <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg">
-                    <span class="text-[11px] font-bold uppercase text-slate-400">Intereses</span>
-                    <div id="cp-total-interes" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-1">S/ 220.51</div>
-                </div>
-                <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg">
-                    <span class="text-[11px] font-bold uppercase text-slate-400">Total a Pagar</span>
-                    <div id="cp-total-pagar" class="text-lg sm:text-xl font-extrabold text-indigo-400 mt-1">S/ 870.51</div>
-                </div>
-                <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg">
-                    <span class="text-[11px] font-bold uppercase text-slate-400">Pagadas</span>
-                    <div id="cp-cuotas-pagadas" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-1">0 / 12</div>
-                    <span id="cp-monto-pagado" class="text-[11px] text-emerald-400">S/ 0.00</span>
-                </div>
-                <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg col-span-2 lg:col-span-1">
-                    <span class="text-[11px] font-bold uppercase text-slate-400">Pendiente</span>
-                    <div id="cp-saldo-pendiente" class="text-lg sm:text-xl font-extrabold text-rose-400 mt-1">S/ 870.51</div>
-                </div>
-            </div>
-
-            <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 shadow-lg overflow-hidden">
-                <div class="p-4 border-b border-obsidian-700 bg-gradient-to-r from-purple-950/90 to-obsidian-900 text-white flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-purple-600 flex items-center justify-center font-extrabold text-xs">Yape</div>
+        <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg flex items-center justify-between">
                     <div>
-                        <h3 class="font-bold text-sm sm:text-base">CRONOGRAMA PRÉSTAMO YAPE (C.P)</h3>
-                        <p class="text-xs text-purple-200/80">Sincronizado con deudas y presupuesto.</p>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo Inicial Dic 2026</span>
+                        <div id="kpi-saldo-ini-2026" class="text-xl sm:text-2xl font-extrabold text-white mt-1">S/ 114.01</div>
+                        <span id="kpi-saldo-fin-2026" class="text-xs font-medium text-emerald-400">Cierre Dic 2026: S/ 176.01</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-2xl bg-obsidian-800 border border-obsidian-700 text-slate-300 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-wallet"></i>
                     </div>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-xs sm:text-sm border-collapse">
-                        <thead>
-                            <tr class="bg-obsidian-900 border-b border-obsidian-700 text-xs font-bold uppercase text-slate-400">
-                                <th class="py-3 px-3 text-center">#</th>
-                                <th class="py-3 px-3 text-left">Mes</th>
-                                <th class="py-3 px-3 text-center">Vencimiento</th>
-                                <th class="py-3 px-3 text-right">Saldo Capital</th>
-                                <th class="py-3 px-3 text-right">Amortización</th>
-                                <th class="py-3 px-3 text-right">Intereses</th>
-                                <th class="py-3 px-3 text-right">Cuota</th>
-                                <th class="py-3 px-3 text-center">Estado</th>
-                            </tr>
-                        </thead>
-                        <tbody id="cp-schedule-tbody" class="divide-y divide-obsidian-700/70"></tbody>
-                        <tfoot id="cp-schedule-tfoot" class="bg-obsidian-900 font-bold text-white border-t-2 border-obsidian-700"></tfoot>
-                    </table>
+
+                <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo Proyectado Dic 2027</span>
+                        <div id="kpi-saldo-fin-2027" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">S/ 6,657.74</div>
+                        <span class="text-xs font-medium text-slate-400">Acumulado neto 12 meses</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                    </div>
+                </div>
+
+                <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Deuda Fija Mensual</span>
+                        <div id="kpi-deuda-fija" class="text-xl sm:text-2xl font-extrabold text-indigo-400 mt-1">S/ 467.80</div>
+                        <span class="text-xs font-medium text-slate-400">Gastos recurrentes base</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-thumbtack"></i>
+                    </div>
+                </div>
+
+                <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Créditos (2026-2027)</span>
+                        <div id="kpi-total-creditos" class="text-xl sm:text-2xl font-extrabold text-rose-400 mt-1">S/ 2,496.79</div>
+                        <span id="kpi-deudas-var-resumen" class="text-xs font-medium text-slate-400">Deudas Var. Resumen: S/ 1,815.33</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-credit-card"></i>
+                    </div>
+                </div>
+            </section>
+
+            <div id="view-resumen" class="tab-view space-y-6">
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                    <div class="xl:col-span-4 space-y-5">
+                        <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 shadow-lg overflow-hidden">
+                            <div class="px-4 py-3.5 bg-obsidian-900 border-b border-obsidian-700 text-white flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-lock text-amber-400 text-sm"></i>
+                                    <h2 class="font-bold text-sm tracking-wide">DEUDAS FIJAS</h2>
+                                </div>
+                                <span id="resumen-fijas-total" class="font-extrabold text-sm bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-lg">S/ 467.80</span>
+                            </div>
+                            <div class="px-4 py-2 bg-obsidian-900/50 border-b border-obsidian-700/70 text-[11px] text-slate-400 flex items-center justify-between">
+                                <span>Actualiza el presupuesto mensual al editar</span>
+                                <button onclick="applyFixedDebtsToBudget()" class="font-bold text-amber-400 hover:text-amber-300 underline">Aplicar a meses</button>
+                            </div>
+                            <div class="p-3">
+                                <table class="w-full text-sm">
+                                    <tbody id="resumen-fijas-tbody" class="divide-y divide-obsidian-700/70"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 shadow-lg overflow-hidden">
+                            <div class="px-4 py-3.5 bg-gradient-to-r from-brand-700 to-indigo-800 text-white flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-sliders text-indigo-200 text-sm"></i>
+                                    <h2 class="font-bold text-sm tracking-wide">DEUDAS VARIABLES</h2>
+                                </div>
+                                <span id="resumen-variables-total" class="font-extrabold text-sm bg-black/25 px-2.5 py-0.5 rounded-lg">S/ 1,815.33</span>
+                            </div>
+                            <div class="px-4 py-2 bg-indigo-950/40 border-b border-obsidian-700 text-[11px] text-indigo-200 flex items-center justify-between">
+                                <span><i class="fa-solid fa-link mr-1"></i> Vinculadas a cronogramas</span>
+                                <button onclick="syncVariablesFromSchedules()" class="font-bold underline hover:text-white">Sincronizar</button>
+                            </div>
+                            <div class="p-3">
+                                <table class="w-full text-sm">
+                                    <tbody id="resumen-variables-tbody" class="divide-y divide-obsidian-700/70"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="xl:col-span-8 space-y-4">
+                        <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 p-4 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="font-bold text-white text-base">Cronogramas Detallados de Créditos (2026 – 2027)</h2>
+                                <p class="text-xs text-slate-400">Edita cualquier cuota y se sincroniza en todos tus dispositivos.</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-semibold text-slate-300">Año:</span>
+                                <select id="resumen-year-filter" onchange="renderResumenTab()" class="text-xs font-bold bg-obsidian-800 text-white border border-obsidian-700 rounded-xl px-3 py-1.5">
+                                    <option value="BOTH">2026 y 2027</option>
+                                    <option value="2027">Solo 2027</option>
+                                    <option value="2026">Solo 2026</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="credit-schedules-container" class="space-y-4"></div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-    </main>
+            <div id="view-presupuesto" class="tab-view hidden space-y-4">
+                <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 p-4 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Flujo de Caja y Presupuesto Mensual</h2>
+                        <p class="text-xs text-slate-400">El <strong class="text-slate-200">Saldo Inicial</strong> de cada mes arrastra automáticamente el <strong class="text-slate-200">Saldo Final</strong> anterior.</p>
+                    </div>
 
-    <!-- MODAL RESTAURAR -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex rounded-xl bg-obsidian-900 p-1 border border-obsidian-700">
+                            <button onclick="setBudgetYearView('2026')" id="btn-year-2026" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">2026</button>
+                            <button onclick="setBudgetYearView('2027')" id="btn-year-2027" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-sm transition">2027</button>
+                            <button onclick="setBudgetYearView('ALL')" id="btn-year-ALL" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">26–27</button>
+                        </div>
+
+                        <button onclick="addBudgetRow('income')" class="px-3 py-2 rounded-xl text-xs font-semibold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 transition">
+                            + Ingreso
+                        </button>
+                        <button onclick="addBudgetRow('variable')" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition">
+                            + Gasto
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table id="budget-matrix-table" class="w-full text-xs border-collapse"></table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-general" class="tab-view hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="font-bold text-white text-sm sm:text-base">Evolución del Saldo Final (Dic 2026 – Dic 2027)</h3>
+                                <p class="text-xs text-slate-400">Crecimiento proyectado mes a mes</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold text-xs">Meta Dic 2027: <span id="chart-meta-2027">S/ 6,657.74</span></span>
+                        </div>
+                        <div class="relative flex-1 min-h-[250px]">
+                            <canvas id="saldoEvolutionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
+                        <div class="mb-3">
+                            <h3 class="font-bold text-white text-sm sm:text-base">Deudas Fijas vs. Variables</h3>
+                            <p class="text-xs text-slate-400">Proporción del resumen actual</p>
+                        </div>
+                        <div class="relative flex-1 min-h-[250px] flex items-center justify-center">
+                            <canvas id="debtDoughnutChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-12 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="font-bold text-white text-sm sm:text-base">Ingresos Totales vs. Egresos Totales (2027)</h3>
+                                <p class="text-xs text-slate-400">Comparativa mensual 2027</p>
+                            </div>
+                            <div class="flex items-center gap-4 text-xs font-semibold">
+                                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-3 h-3 rounded bg-emerald-500"></span> Ingresos</span>
+                                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-3 h-3 rounded bg-rose-500"></span> Egresos</span>
+                            </div>
+                        </div>
+                        <div class="relative flex-1 min-h-[240px]">
+                            <canvas id="incomeVsExpenseChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 shadow-lg overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-obsidian-700 bg-obsidian-900">
+                        <h3 class="font-bold text-white text-sm sm:text-base">PRESUPUESTO GENERAL MULTIANUAL (2026 – 2030)</h3>
+                        <p class="text-xs text-slate-400">2026 y 2027 se calculan solos; 2028–2030 son editables.</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table id="general-multiannual-table" class="w-full text-xs border-collapse"></table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-cp" class="tab-view hidden space-y-5">
+                <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                    <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg">
+                        <span class="text-[11px] font-bold uppercase text-slate-400">Capital</span>
+                        <div class="text-lg sm:text-xl font-extrabold text-white mt-1">S/ 650.00</div>
+                    </div>
+                    <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg">
+                        <span class="text-[11px] font-bold uppercase text-slate-400">Intereses</span>
+                        <div id="cp-total-interes" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-1">S/ 220.51</div>
+                    </div>
+                    <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg">
+                        <span class="text-[11px] font-bold uppercase text-slate-400">Total a Pagar</span>
+                        <div id="cp-total-pagar" class="text-lg sm:text-xl font-extrabold text-indigo-400 mt-1">S/ 870.51</div>
+                    </div>
+                    <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg">
+                        <span class="text-[11px] font-bold uppercase text-slate-400">Pagadas</span>
+                        <div id="cp-cuotas-pagadas" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-1">0 / 12</div>
+                        <span id="cp-monto-pagado" class="text-[11px] text-emerald-400">S/ 0.00</span>
+                    </div>
+                    <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg col-span-2 lg:col-span-1">
+                        <span class="text-[11px] font-bold uppercase text-slate-400">Pendiente</span>
+                        <div id="cp-saldo-pendiente" class="text-lg sm:text-xl font-extrabold text-rose-400 mt-1">S/ 870.51</div>
+                    </div>
+                </div>
+
+                <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 shadow-lg overflow-hidden">
+                    <div class="p-4 border-b border-obsidian-700 bg-gradient-to-r from-purple-950/90 to-obsidian-900 text-white flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-purple-600 flex items-center justify-center font-extrabold text-xs">Yape</div>
+                        <div>
+                            <h3 class="font-bold text-sm sm:text-base">CRONOGRAMA PRÉSTAMO YAPE (C.P)</h3>
+                            <p class="text-xs text-purple-200/80">Sincronizado con deudas y presupuesto.</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs sm:text-sm border-collapse">
+                            <thead>
+                                <tr class="bg-obsidian-900 border-b border-obsidian-700 text-xs font-bold uppercase text-slate-400">
+                                    <th class="py-3 px-3 text-center">#</th>
+                                    <th class="py-3 px-3 text-left">Mes</th>
+                                    <th class="py-3 px-3 text-center">Vencimiento</th>
+                                    <th class="py-3 px-3 text-right">Saldo Capital</th>
+                                    <th class="py-3 px-3 text-right">Amortización</th>
+                                    <th class="py-3 px-3 text-right">Intereses</th>
+                                    <th class="py-3 px-3 text-right">Cuota</th>
+                                    <th class="py-3 px-3 text-center">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cp-schedule-tbody" class="divide-y divide-obsidian-700/70"></tbody>
+                            <tfoot id="cp-schedule-tfoot" class="bg-obsidian-900 font-bold text-white border-t-2 border-obsidian-700"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-obsidian-850 rounded-2xl max-w-sm w-full p-6 shadow-xl border border-obsidian-700 space-y-4">
             <h4 class="font-bold text-white text-base">¿Restaurar Excel Original?</h4>
@@ -445,7 +469,7 @@
         const SUPABASE_KEY = "sb_publishable_U3LkLMXYraHrtloLHjmxAg_UudqMjHM";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        const STORAGE_KEY = 'presupuesto_xlsx_clean_v2';
+        const STORAGE_KEY = 'presupuesto_xlsx_auth_v1';
         const MONTHS_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
         const MONTHS_FULL = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
@@ -454,6 +478,8 @@
         let charts = { saldo: null, doughnut: null, comp: null };
         let isApplyingRemote = false;
         let lastToastTime = 0;
+        let realtimeChannel = null;
+        let appInitialized = false;
 
         function getOriginalExcelData() {
             return {
@@ -538,25 +564,91 @@
             };
         }
 
-        let state = null;
+        let state = getOriginalExcelData();
 
         window.addEventListener('DOMContentLoaded', async () => {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                try { state = JSON.parse(saved); } catch (e) { state = getOriginalExcelData(); }
+            const { data: { session } } = await sb.auth.getSession();
+            if (session) {
+                await enterAuthenticatedApp(session.user.email);
             } else {
-                state = getOriginalExcelData();
+                showAuthScreen();
             }
-            recalculateAndRenderAll();
-            await refreshFromSupabaseManual(false);
-            subscribeRealtime();
+
+            sb.auth.onAuthStateChange(async (event, session) => {
+                if (session) {
+                    await enterAuthenticatedApp(session.user.email);
+                } else {
+                    showAuthScreen();
+                }
+            });
         });
 
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) {
+            if (!document.hidden && appInitialized) {
                 refreshFromSupabaseManual(false);
             }
         });
+
+        function showAuthScreen() {
+            appInitialized = false;
+            if (realtimeChannel) {
+                sb.removeChannel(realtimeChannel);
+                realtimeChannel = null;
+            }
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        async function enterAuthenticatedApp(email) {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('user-session-email').textContent = email || 'Sesión activa';
+
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try { state = JSON.parse(saved); } catch (e) { state = getOriginalExcelData(); }
+            }
+
+            recalculateAndRenderAll();
+            await refreshFromSupabaseManual(false);
+
+            if (!appInitialized) {
+                appInitialized = true;
+                subscribeRealtime();
+            }
+        }
+
+        async function handleLoginSubmit(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errEl = document.getElementById('login-error');
+            const btn = document.getElementById('login-submit-btn');
+
+            errEl.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Verificando...</span>';
+
+            const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Entrar al Presupuesto</span>';
+
+            if (error || !data.session) {
+                errEl.textContent = 'Correo o contraseña incorrectos.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('login-password').value = '';
+            await enterAuthenticatedApp(data.session.user.email);
+            showToast('HECHO');
+        }
+
+        async function handleLogout() {
+            await sb.auth.signOut();
+            showAuthScreen();
+        }
 
         function setSyncBadge(ok, text = 'Sync') {
             const label = document.getElementById('supabase-live-label');
@@ -566,7 +658,6 @@
             dot.className = ok ? 'w-1.5 h-1.5 rounded-full bg-emerald-400' : 'w-1.5 h-1.5 rounded-full bg-amber-400';
         }
 
-        // Lee los rubros reales desde presupuesto_mensual y cuotas de cronograma_yape
         async function refreshFromSupabaseManual(showDoneToast = true) {
             try {
                 const { data: rows, error } = await sb
@@ -628,13 +719,6 @@
                     return;
                 }
 
-                // Actualizar catálogo Deudas Fijas en Resumen si coincide
-                const dfItem = state.deudasFijasResumen.find(x => x.name.toUpperCase() === rubroUpper);
-                if (dfItem && r.tipo === 'deuda_fija' && mesUpper === 'DICIEMBRE' && r.anio === 2026) {
-                    // Solo si no hay duplicados o es el valor base
-                }
-
-                // Actualizar fila en Presupuesto 2026/2027 si coincide mes y rubro
                 if (mIdx >= 0 && (r.anio === 2026 || r.anio === 2027)) {
                     const targetArr = r.anio === 2026 ? 'y2026' : 'y2027';
                     const incRow = state.budget.incomeRows.find(x => x.name.toUpperCase() === rubroUpper);
@@ -649,88 +733,39 @@
             });
         }
 
-        // Guarda de forma limpia los rubros actuales sin crear filas basura
         async function saveToSupabaseClean() {
             if (isApplyingRemote) return;
             state.updatedAt = new Date().toISOString();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
             try {
-                const payload = [];
-
-                // 1. Saldo inicial Dic 2026
-                payload.push({
+                const payload = [{
                     anio: 2026,
                     mes: 'DICIEMBRE',
                     rubro: 'SALDO INICIAL',
                     tipo: 'saldo',
                     monto: round2(state.budget.initialSaldoDic2026),
                     updated_at: state.updatedAt
-                });
+                }];
 
-                // 2. Ingresos 2026 (Dic) y 2027 (Ene-Dic)
                 state.budget.incomeRows.forEach(row => {
-                    payload.push({
-                        anio: 2026,
-                        mes: 'DICIEMBRE',
-                        rubro: row.name,
-                        tipo: 'ingreso',
-                        monto: round2(row.y2026[11]),
-                        updated_at: state.updatedAt
-                    });
+                    payload.push({ anio: 2026, mes: 'DICIEMBRE', rubro: row.name, tipo: 'ingreso', monto: round2(row.y2026[11]), updated_at: state.updatedAt });
                     for (let m = 0; m < 12; m++) {
-                        payload.push({
-                            anio: 2027,
-                            mes: MONTHS_FULL[m].toUpperCase(),
-                            rubro: row.name,
-                            tipo: 'ingreso',
-                            monto: round2(row.y2027[m]),
-                            updated_at: state.updatedAt
-                        });
+                        payload.push({ anio: 2027, mes: MONTHS_FULL[m].toUpperCase(), rubro: row.name, tipo: 'ingreso', monto: round2(row.y2027[m]), updated_at: state.updatedAt });
                     }
                 });
 
-                // 3. Deudas Fijas 2026 (Dic) y 2027 (Ene-Dic)
                 state.budget.fixedRows.forEach(row => {
-                    payload.push({
-                        anio: 2026,
-                        mes: 'DICIEMBRE',
-                        rubro: row.name,
-                        tipo: 'deuda_fija',
-                        monto: round2(row.y2026[11]),
-                        updated_at: state.updatedAt
-                    });
+                    payload.push({ anio: 2026, mes: 'DICIEMBRE', rubro: row.name, tipo: 'deuda_fija', monto: round2(row.y2026[11]), updated_at: state.updatedAt });
                     for (let m = 0; m < 12; m++) {
-                        payload.push({
-                            anio: 2027,
-                            mes: MONTHS_FULL[m].toUpperCase(),
-                            rubro: row.name,
-                            tipo: 'deuda_fija',
-                            monto: round2(row.y2027[m]),
-                            updated_at: state.updatedAt
-                        });
+                        payload.push({ anio: 2027, mes: MONTHS_FULL[m].toUpperCase(), rubro: row.name, tipo: 'deuda_fija', monto: round2(row.y2027[m]), updated_at: state.updatedAt });
                     }
                 });
 
-                // 4. Deudas Variables 2026 (Dic) y 2027 (Ene-Dic)
                 state.budget.variableRows.forEach(row => {
-                    payload.push({
-                        anio: 2026,
-                        mes: 'DICIEMBRE',
-                        rubro: row.name,
-                        tipo: 'deuda_variable',
-                        monto: round2(row.y2026[11]),
-                        updated_at: state.updatedAt
-                    });
+                    payload.push({ anio: 2026, mes: 'DICIEMBRE', rubro: row.name, tipo: 'deuda_variable', monto: round2(row.y2026[11]), updated_at: state.updatedAt });
                     for (let m = 0; m < 12; m++) {
-                        payload.push({
-                            anio: 2027,
-                            mes: MONTHS_FULL[m].toUpperCase(),
-                            rubro: row.name,
-                            tipo: 'deuda_variable',
-                            monto: round2(row.y2027[m]),
-                            updated_at: state.updatedAt
-                        });
+                        payload.push({ anio: 2027, mes: MONTHS_FULL[m].toUpperCase(), rubro: row.name, tipo: 'deuda_variable', monto: round2(row.y2027[m]), updated_at: state.updatedAt });
                     }
                 });
 
@@ -757,7 +792,8 @@
         }
 
         function subscribeRealtime() {
-            sb.channel('presupuesto-clean-sync')
+            if (realtimeChannel) sb.removeChannel(realtimeChannel);
+            realtimeChannel = sb.channel('presupuesto-auth-sync')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'presupuesto_mensual' }, (payload) => {
                     if (isApplyingRemote) return;
                     const r = payload.new;
@@ -976,7 +1012,6 @@
                 card.className = 'bg-obsidian-850 rounded-2xl border border-obsidian-700 shadow-lg overflow-hidden';
 
                 let rowsHtml = '';
-
                 if (yearFilter === 'BOTH' || yearFilter === '2026') {
                     rowsHtml += `
                         <tr class="border-b border-obsidian-700/70 hover:bg-obsidian-800/50">
@@ -992,7 +1027,6 @@
                         </tr>
                     `;
                 }
-
                 if (yearFilter === 'BOTH' || yearFilter === '2027') {
                     rowsHtml += `
                         <tr class="hover:bg-obsidian-800/50">
@@ -1037,9 +1071,7 @@
         function applyFixedDebtsToBudget() {
             state.deudasFijasResumen.forEach(item => {
                 const targetFixed = state.budget.fixedRows.find(r => r.name.toUpperCase() === item.name.toUpperCase());
-                if (targetFixed) {
-                    targetFixed.y2027 = new Array(12).fill(round2(item.amount));
-                }
+                if (targetFixed) targetFixed.y2027 = new Array(12).fill(round2(item.amount));
             });
             recalculateAndRenderAll();
             saveToSupabaseClean();
@@ -1049,12 +1081,8 @@
             const num = round2(val);
             const item = state.deudasFijasResumen[idx];
             item.amount = num;
-
             const targetFixed = state.budget.fixedRows.find(r => r.name.toUpperCase() === item.name.toUpperCase());
-            if (targetFixed) {
-                targetFixed.y2027 = new Array(12).fill(num);
-            }
-
+            if (targetFixed) targetFixed.y2027 = new Array(12).fill(num);
             recalculateAndRenderAll();
             saveToSupabaseClean();
         }
@@ -1066,14 +1094,7 @@
         }
 
         function syncVariablesFromSchedules() {
-            const map = {
-                'dv_yape': 'cred_yape',
-                'dv_jose': 'cred_jose',
-                'dv_rosendo': 'cred_rosendo',
-                'dv_jhonny': 'cred_jhonny',
-                'dv_mama': 'cred_mama',
-                'dv_io': 'cred_io'
-            };
+            const map = { 'dv_yape': 'cred_yape', 'dv_jose': 'cred_jose', 'dv_rosendo': 'cred_rosendo', 'dv_jhonny': 'cred_jhonny', 'dv_mama': 'cred_mama', 'dv_io': 'cred_io' };
             state.deudasVariablesResumen.forEach(dv => {
                 if (dv.id === 'dv_bbva') {
                     const c1 = state.creditSchedules.find(c => c.id === 'cred_bbva_temu');
@@ -1097,12 +1118,10 @@
             const cred = state.creditSchedules[credIdx];
             if (year === 2026) cred.y2026[monthIdx] = num;
             else cred.y2027[monthIdx] = num;
-
             if (cred.isYapeLinked) {
                 const cpRow = state.yapeSchedule.find(r => r.year === year && r.monthIdx === monthIdx);
                 if (cpRow) cpRow.quota = num;
             }
-
             syncCreditsToBudget();
             recalculateAndRenderAll();
             saveToSupabaseClean();
@@ -1112,11 +1131,9 @@
             budgetYearView = view;
             ['2026', '2027', 'ALL'].forEach(v => {
                 const btn = document.getElementById(`btn-year-${v}`);
-                if (v === view) {
-                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-sm transition';
-                } else {
-                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
-                }
+                btn.className = v === view
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-sm transition'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
             });
             renderPresupuestoTab(computeBudgetCalculations());
         }
@@ -1145,7 +1162,6 @@
             `;
 
             html += `<tr class="bg-emerald-950/40"><td colspan="${cols.length + 2}" class="py-2 px-4 font-extrabold text-emerald-300 text-xs">1. INGRESOS Y SALDO INICIAL</td></tr>`;
-
             html += `<tr class="bg-emerald-950/15">
                 <td class="py-2 px-3 sm:px-4 font-semibold text-slate-200 bg-obsidian-850 sticky-col border-r border-obsidian-700">SALDO INICIAL</td>
                 ${cols.map(c => {
@@ -1272,7 +1288,6 @@
             const list = section === 'income' ? state.budget.incomeRows : (section === 'fixed' ? state.budget.fixedRows : state.budget.variableRows);
             if (year === 2026) list[rowIdx].y2026[monthIdx] = num;
             else list[rowIdx].y2027[monthIdx] = num;
-
             recalculateAndRenderAll();
             saveToSupabaseClean();
         }
@@ -1282,7 +1297,6 @@
             const newRow = { id: 'custom_' + Date.now(), name, y2026: new Array(12).fill(0), y2027: new Array(12).fill(0) };
             if (section === 'income') state.budget.incomeRows.push(newRow);
             else state.budget.variableRows.push(newRow);
-
             recalculateAndRenderAll();
             saveToSupabaseClean();
         }
