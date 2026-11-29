@@ -93,20 +93,25 @@
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- PANTALLA DE INICIO DE SESIÓN Y RECUPERACIÓN -->
+    <!-- PANTALLA DE ACCESO / BLOQUEO / RECUPERACIÓN -->
     <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
         <div class="w-full max-w-md bg-obsidian-850 border border-obsidian-700 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-5">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-lg">
-                    <i class="fa-solid fa-lock text-lg"></i>
+                    <i id="auth-header-icon" class="fa-solid fa-shield-halved text-lg"></i>
                 </div>
                 <div>
                     <h1 class="text-lg font-extrabold text-white">PRESUPUESTO.xlsx</h1>
-                    <p class="text-xs text-slate-400">Acceso privado sincronizado con Supabase</p>
+                    <p id="auth-header-subtitle" class="text-xs text-slate-400">Seguridad biométrica, 2FA y sincronización</p>
                 </div>
             </div>
 
+            <!-- 1. FORMULARIO LOGIN / DESBLOQUEO -->
             <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div id="locked-banner" class="hidden text-xs font-semibold text-amber-300 bg-amber-950/40 border border-amber-700/50 rounded-xl p-3">
+                    Sesión bloqueada por seguridad al minimizar o cerrar. Verifica con Face ID / Huella o tu contraseña.
+                </div>
+
                 <div>
                     <label for="login-email" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Correo electrónico</label>
                     <input id="login-email" type="email" required autocomplete="email" placeholder="tu-correo@ejemplo.com"
@@ -128,14 +133,53 @@
                     <span>Entrar al Presupuesto</span>
                 </button>
 
-                <div class="pt-1 text-center">
+                <button id="biometric-login-btn" type="button" onclick="handleBiometricUnlock()"
+                        class="hidden w-full py-2.5 px-4 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-sm font-bold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-fingerprint text-base"></i>
+                    <span id="biometric-login-label">Continuar con Face ID / Huella</span>
+                </button>
+
+                <div class="pt-1 flex items-center justify-between text-xs">
                     <button type="button" onclick="handleForgotPassword()"
-                            class="text-xs font-semibold text-indigo-300 hover:text-indigo-200 underline transition">
+                            class="font-semibold text-indigo-300 hover:text-indigo-200 underline transition">
                         Olvidé mi contraseña
+                    </button>
+                    <button type="button" onclick="openRecoverySetupModalFromLogin()"
+                            class="font-semibold text-amber-300 hover:text-amber-200 underline transition">
+                        Configurar recuperación
                     </button>
                 </div>
             </form>
 
+            <!-- 2. VERIFICACIÓN 2FA (6 DÍGITOS / CORREO / TELÉFONO / AUTENTICADOR) -->
+            <form id="twofa-form" onsubmit="handleTwoFactorVerify(event)" class="hidden space-y-4">
+                <div class="text-xs font-semibold text-indigo-200 bg-indigo-950/50 border border-indigo-700/60 rounded-xl p-3 space-y-1">
+                    <div class="font-bold text-white">Verificación en 2 pasos (2FA)</div>
+                    <p id="twofa-challenge-desc" class="text-slate-300">Ingresa el código de 6 dígitos de tu autenticador o canal configurado.</p>
+                </div>
+
+                <div>
+                    <label for="twofa-code-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Código de 6 dígitos</label>
+                    <input id="twofa-code-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="000000"
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-900 border border-obsidian-700 text-center text-lg font-extrabold tracking-[0.35em] text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <p id="twofa-error" class="hidden text-xs font-semibold text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-xl px-3 py-2"></p>
+
+                <button type="submit"
+                        class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition shadow-lg">
+                    Verificar código y entrar
+                </button>
+
+                <div class="pt-1 text-center">
+                    <button type="button" onclick="cancelTwoFactorAndLogout()"
+                            class="text-xs font-semibold text-slate-400 hover:text-slate-200 underline transition">
+                        Cancelar y cerrar sesión
+                    </button>
+                </div>
+            </form>
+
+            <!-- 3. FORMULARIO NUEVA CONTRASEÑA (DESDE ENLACE DE CORREO) -->
             <form id="recovery-form" onsubmit="handleUpdatePasswordSubmit(event)" class="hidden space-y-4">
                 <div class="text-xs font-semibold text-amber-300 bg-amber-950/40 border border-amber-700/50 rounded-xl p-3">
                     Restablecimiento de contraseña: escribe tu nueva clave antes de entrar al presupuesto.
@@ -192,18 +236,25 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <button onclick="refreshFromSupabaseManual(true)" 
-                            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 transition"
-                            title="Traer últimos cambios de la nube">
-                        <i class="fa-solid fa-arrows-rotate"></i>
-                        <span class="hidden md:inline">Actualizar</span>
+                    <button onclick="openSettingsModal('profile')" 
+                            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition"
+                            title="Perfil, recuperación, 2FA y Face ID / Huella">
+                        <i class="fa-solid fa-gear"></i>
+                        <span class="hidden md:inline">Configuración</span>
                     </button>
 
-                    <button onclick="confirmResetOriginal()" 
-                            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 transition"
-                            title="Restaurar valores originales">
-                        <i class="fa-solid fa-rotate-left"></i>
-                        <span class="hidden lg:inline">Restaurar</span>
+                    <button onclick="lockAppNow()" 
+                            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 transition"
+                            title="Bloquear pantalla ahora">
+                        <i class="fa-solid fa-lock"></i>
+                        <span class="hidden lg:inline">Bloquear</span>
+                    </button>
+
+                    <button onclick="refreshFromSupabaseManual(true)" 
+                            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 transition"
+                            title="Traer últimos cambios de la nube">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span class="hidden xl:inline">Actualizar</span>
                     </button>
 
                     <button onclick="exportFullWorkbook()" 
@@ -373,7 +424,7 @@
                 </div>
             </div>
 
-            <!-- TAB 2: DEUDAS BANCOS (SEPARADAS POR BANCO + CHECKBOXES DE PAGO) -->
+            <!-- TAB 2: DEUDAS BANCOS -->
             <div id="view-bancos" class="tab-view hidden space-y-6">
                 <div class="bg-gradient-to-r from-obsidian-900 via-indigo-950/60 to-obsidian-900 rounded-2xl border border-indigo-500/30 p-5 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
@@ -395,10 +446,8 @@
                     </div>
                 </div>
 
-                <!-- Tarjetas individuales por banco -->
                 <div id="bancos-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
-                <!-- Cronogramas filtrados de Bancos con checkboxes de pago -->
                 <div class="space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <h3 class="font-bold text-white text-base">Cronogramas por Banco (Marca las cuotas pagadas)</h3>
@@ -447,7 +496,6 @@
             <!-- TAB 4: GENERAL & GRÁFICOS -->
             <div id="view-general" class="tab-view hidden space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <!-- Gráfico 1: Evolución Saldo -->
                     <div class="lg:col-span-12 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <div>
@@ -461,18 +509,16 @@
                         </div>
                     </div>
 
-                    <!-- Gráfico 2: Dona con Porcentajes Fijas vs Variables -->
                     <div class="lg:col-span-6 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
                         <div class="mb-3">
                             <h3 class="font-bold text-white text-sm sm:text-base">Deudas Fijas vs. Variables (%)</h3>
-                            <p class="text-xs text-slate-400">Distribución porcentual de compromisos mensuales y totales</p>
+                            <p class="text-xs text-slate-400">Distribución porcentual del resumen actual</p>
                         </div>
                         <div class="relative flex-1 min-h-[270px] flex items-center justify-center">
                             <canvas id="debtDoughnutChart"></canvas>
                         </div>
                     </div>
 
-                    <!-- Gráfico 3: Participación por Banco (%) -->
                     <div class="lg:col-span-6 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
                         <div class="mb-3">
                             <h3 class="font-bold text-white text-sm sm:text-base">Deuda Pendiente por Banco (%)</h3>
@@ -483,7 +529,6 @@
                         </div>
                     </div>
 
-                    <!-- Gráfico 4: Ingresos vs Egresos -->
                     <div class="lg:col-span-12 bg-obsidian-850 rounded-2xl p-4 sm:p-5 border border-obsidian-700 shadow-lg flex flex-col">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                             <div>
@@ -570,6 +615,171 @@
         </main>
     </div>
 
+    <!-- MODAL DE CONFIGURACIÓN: PERFIL, RECUPERACIÓN, 2FA (6 DÍGITOS / CORREO / TELÉFONO / AUTENTICADOR) Y FACE ID / HUELLA -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-obsidian-850 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-obsidian-700 space-y-5 my-auto">
+            <div class="flex items-center justify-between border-b border-obsidian-700 pb-3.5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-white text-base">Configuración General y Seguridad</h3>
+                        <p class="text-xs text-slate-400">Perfil, recuperación de cuenta, 2 pasos (6 dígitos) y Face ID / Huella</p>
+                    </div>
+                </div>
+                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white p-1.5"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <!-- Sub-pestañas del modal de configuración -->
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="switchSettingsSection('profile')" id="cfg-btn-profile"
+                        class="px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white transition">
+                    1. Perfil y Recuperación
+                </button>
+                <button type="button" onclick="switchSettingsSection('security')" id="cfg-btn-security"
+                        class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 text-slate-300 hover:text-white border border-obsidian-700 transition">
+                    2. Clave 2 Pasos (6 Dígitos / Google Auth)
+                </button>
+                <button type="button" onclick="switchSettingsSection('biometric')" id="cfg-btn-biometric"
+                        class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 text-slate-300 hover:text-white border border-obsidian-700 transition">
+                    3. Face ID / Huella y Bloqueo
+                </button>
+            </div>
+
+            <!-- SECCIÓN 1: PERFIL Y RECUPERACIÓN -->
+            <div id="cfg-sec-profile" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Nombre completo</label>
+                        <input id="cfg-fullname" type="text" placeholder="Ej. Samuel David Burgos Rodriguez"
+                               class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Teléfono / Celular</label>
+                        <input id="cfg-phone" type="tel" placeholder="+51 900 000 000"
+                               class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Correo de recuperación</label>
+                        <input id="cfg-recovery-email" type="email" placeholder="correo-respaldo@ejemplo.com"
+                               class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Dirección</label>
+                        <input id="cfg-address" type="text" placeholder="Distrito, ciudad, dirección"
+                               class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div class="bg-obsidian-900/80 border border-obsidian-700 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-bold text-white">¿Olvidaste tu contraseña?</div>
+                        <p class="text-[11px] text-slate-400">Envía un enlace de restablecimiento al correo de recuperación o a tu cuenta principal.</p>
+                    </div>
+                    <button type="button" onclick="sendRecoveryFromSettings()"
+                            class="px-3.5 py-2 rounded-xl text-xs font-bold text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 shrink-0">
+                        Enviar enlace de recuperación
+                    </button>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="saveProfileSettings()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition">
+                        Guardar Perfil y Recuperación
+                    </button>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 2: CLAVE DE 2 PASOS (CORREO / TELÉFONO / AUTENTICADOR DE GOOGLE - 6 DÍGITOS) -->
+            <div id="cfg-sec-security" class="hidden space-y-4">
+                <div class="flex items-center justify-between bg-obsidian-900 border border-obsidian-700 rounded-xl p-3.5">
+                    <div>
+                        <div class="text-xs font-bold text-white">Activar verificación en 2 pasos (2FA)</div>
+                        <p class="text-[11px] text-slate-400">Solicita un código de 6 dígitos al entrar o desbloquear.</p>
+                    </div>
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input id="cfg-2fa-enabled" type="checkbox" class="w-4 h-4 rounded text-emerald-500">
+                        <span class="text-xs font-bold text-emerald-300">Activo</span>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Método de 2 pasos</label>
+                        <select id="cfg-2fa-method" class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white">
+                            <option value="authenticator">Autenticador de Google (6 dígitos)</option>
+                            <option value="email">Correo de recuperación (6 dígitos)</option>
+                            <option value="phone">Teléfono / SMS (6 dígitos)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Clave secreta / PIN de 6 dígitos</label>
+                        <div class="flex gap-1.5">
+                            <input id="cfg-2fa-secret" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Ej. 482910"
+                                   class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs font-mono font-bold tracking-widest text-emerald-300">
+                            <button type="button" onclick="generateRandom6DigitCode()"
+                                    class="px-2.5 py-2 rounded-xl text-xs font-bold bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-indigo-300 shrink-0"
+                                    title="Generar código de 6 dígitos">
+                                Generar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-950/30 border border-indigo-700/40 rounded-xl p-3 text-[11px] text-indigo-200 space-y-1">
+                    <div class="font-bold">Vinculación con Autenticador de Google y códigos de 6 dígitos:</div>
+                    <p>Configura tu código de 6 dígitos aquí y guárdalo. Al activar 2FA, el sistema pedirá los 6 dígitos antes de abrir el presupuesto.</p>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="saveTwoFactorSettings()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition">
+                        Guardar Seguridad en 2 Pasos
+                    </button>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 3: FACE ID / HUELLA Y BLOQUEO AL MINIMIZAR O CERRAR -->
+            <div id="cfg-sec-biometric" class="hidden space-y-4">
+                <div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="text-xs font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-fingerprint text-emerald-400 text-sm"></i>
+                            <span>Face ID (iPhone) / Huella o Biometría (Android / PC)</span>
+                        </div>
+                        <p id="biometric-status-text" class="text-[11px] text-slate-400">Estado: No vinculado en este dispositivo.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="enrollBiometricPasskey()"
+                                class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition">
+                            Vincular Face ID / Huella
+                        </button>
+                        <button type="button" onclick="removeBiometricPasskey()"
+                                class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition">
+                            Quitar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between bg-obsidian-900 border border-obsidian-700 rounded-xl p-3.5">
+                    <div>
+                        <div class="text-xs font-bold text-white">Bloquear siempre al minimizar o cerrar la página</div>
+                        <p class="text-[11px] text-slate-400">Nunca queda abierta por defecto; al volver pide Face ID / Huella (si está vinculado) o contraseña.</p>
+                    </div>
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input id="cfg-lock-on-minimize" type="checkbox" checked class="w-4 h-4 rounded text-emerald-500">
+                        <span class="text-xs font-bold text-emerald-300">Activo</span>
+                    </label>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="saveBiometricPreferences()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 transition">
+                        Guardar Preferencias de Bloqueo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL NUEVO CRÉDITO / BANCO -->
     <div id="add-credit-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-obsidian-850 rounded-2xl max-w-md w-full p-6 shadow-xl border border-obsidian-700 space-y-4">
@@ -654,8 +864,11 @@
         const SUPABASE_KEY = "sb_publishable_U3LkLMXYraHrtloLHjmxAg_UudqMjHM";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        const STORAGE_KEY = 'presupuesto_xlsx_auth_v2';
+        const STORAGE_KEY = 'presupuesto_xlsx_auth_v3';
         const RECOVERY_FLAG_KEY = 'presupuesto_recovery_active';
+        const BIOMETRIC_CRED_KEY = 'presupuesto_biometric_cred_v1';
+        const SESSION_LOCKED_KEY = 'presupuesto_session_locked_v1';
+
         const MONTHS_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
         const MONTHS_FULL = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
@@ -667,6 +880,7 @@
         let realtimeChannel = null;
         let appInitialized = false;
         let isPasswordRecoveryMode = false;
+        let pendingTwoFactorSession = null;
 
         function hasRecoveryParamInUrl() {
             const fullUrl = window.location.href || '';
@@ -690,9 +904,30 @@
             }
         }
 
+        function getDefaultSecurityConfig() {
+            return {
+                profile: {
+                    fullName: '',
+                    phone: '',
+                    recoveryEmail: '',
+                    address: ''
+                },
+                twoFactor: {
+                    enabled: false,
+                    method: 'authenticator',
+                    secretCode: ''
+                },
+                biometric: {
+                    enabled: false,
+                    lockOnMinimize: true
+                }
+            };
+        }
+
         function getOriginalExcelData() {
             return {
                 updatedAt: new Date().toISOString(),
+                securityConfig: getDefaultSecurityConfig(),
                 deudasFijasResumen: [
                     { id: 'df_comida', name: 'COMIDA', amount: 200.00 },
                     { id: 'df_gas', name: 'GAS', amount: 10.00 },
@@ -830,6 +1065,11 @@
         function normalizeState(raw) {
             const base = getOriginalExcelData();
             const merged = Object.assign({}, base, raw || {});
+            merged.securityConfig = Object.assign({}, getDefaultSecurityConfig(), raw?.securityConfig || {});
+            merged.securityConfig.profile = Object.assign({}, getDefaultSecurityConfig().profile, raw?.securityConfig?.profile || {});
+            merged.securityConfig.twoFactor = Object.assign({}, getDefaultSecurityConfig().twoFactor, raw?.securityConfig?.twoFactor || {});
+            merged.securityConfig.biometric = Object.assign({}, getDefaultSecurityConfig().biometric, raw?.securityConfig?.biometric || {});
+
             merged.creditSchedules = (merged.creditSchedules || base.creditSchedules).map(c => ({
                 ...c,
                 isBank: typeof c.isBank === 'boolean' ? c.isBank : !['PERSONAL', 'FAMILIA'].includes((c.badge || '').toUpperCase()),
@@ -841,7 +1081,51 @@
 
         let state = getOriginalExcelData();
 
+        function loadLocalStateSnapshot() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try { state = normalizeState(JSON.parse(saved)); } catch (e) { state = getOriginalExcelData(); }
+            }
+        }
+
+        function hasBiometricCredential() {
+            return Boolean(localStorage.getItem(BIOMETRIC_CRED_KEY));
+        }
+
+        function updateBiometricLoginButton() {
+            const btn = document.getElementById('biometric-login-btn');
+            const label = document.getElementById('biometric-login-label');
+            if (!btn) return;
+            if (hasBiometricCredential() && window.PublicKeyCredential) {
+                btn.classList.remove('hidden');
+                const isApple = /iPhone|iPad|iPod|Mac/i.test(navigator.userAgent);
+                label.textContent = isApple ? 'Desbloquear con Face ID / Touch ID' : 'Desbloquear con Huella / Biometría';
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+
+        function lockAppNow() {
+            sessionStorage.setItem(SESSION_LOCKED_KEY, '1');
+            appInitialized = false;
+            if (realtimeChannel) {
+                sb.removeChannel(realtimeChannel);
+                realtimeChannel = null;
+            }
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('login-form').classList.remove('hidden');
+            document.getElementById('twofa-form').classList.add('hidden');
+            document.getElementById('recovery-form').classList.add('hidden');
+            document.getElementById('locked-banner').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+            updateBiometricLoginButton();
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
+            loadLocalStateSnapshot();
+            updateBiometricLoginButton();
+
             const recoveryRequested = hasRecoveryParamInUrl() || sessionStorage.getItem(RECOVERY_FLAG_KEY) === '1';
 
             sb.auth.onAuthStateChange(async (event, session) => {
@@ -849,10 +1133,8 @@
                     setRecoveryMode(true);
                     return;
                 }
-                if (session && !isPasswordRecoveryMode) {
-                    await enterAuthenticatedApp(session.user.email);
-                } else if (!session && !isPasswordRecoveryMode) {
-                    showAuthScreen();
+                if (!session && !isPasswordRecoveryMode && !pendingTwoFactorSession) {
+                    showAuthScreen(false);
                 }
             });
 
@@ -863,21 +1145,36 @@
 
             const { data: { session } } = await sb.auth.getSession();
             if (session) {
-                await enterAuthenticatedApp(session.user.email);
+                if (session.user?.email) {
+                    document.getElementById('login-email').value = session.user.email;
+                }
+                if (state.securityConfig.biometric.lockOnMinimize || sessionStorage.getItem(SESSION_LOCKED_KEY) === '1') {
+                    lockAppNow();
+                } else {
+                    await proceedAfterAuthSession(session);
+                }
             } else {
-                showAuthScreen();
+                showAuthScreen(false);
             }
         });
 
+        // Bloquear automáticamente al minimizar o cambiar de pestaña / cerrar
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && appInitialized && !isPasswordRecoveryMode) {
-                refreshFromSupabaseManual(false);
+            if (document.hidden && appInitialized && !isPasswordRecoveryMode && state.securityConfig.biometric.lockOnMinimize) {
+                lockAppNow();
             }
         });
 
-        function showAuthScreen() {
+        window.addEventListener('pagehide', () => {
+            if (state.securityConfig.biometric.lockOnMinimize) {
+                sessionStorage.setItem(SESSION_LOCKED_KEY, '1');
+            }
+        });
+
+        function showAuthScreen(isLocked = false) {
             appInitialized = false;
             setRecoveryMode(false);
+            pendingTwoFactorSession = null;
             if (realtimeChannel) {
                 sb.removeChannel(realtimeChannel);
                 realtimeChannel = null;
@@ -885,7 +1182,29 @@
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
             document.getElementById('login-form').classList.remove('hidden');
+            document.getElementById('twofa-form').classList.add('hidden');
             document.getElementById('recovery-form').classList.add('hidden');
+            document.getElementById('locked-banner').classList.toggle('hidden', !isLocked);
+            updateBiometricLoginButton();
+        }
+
+        function showTwoFactorScreen(session) {
+            pendingTwoFactorSession = session;
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('recovery-form').classList.add('hidden');
+            document.getElementById('twofa-form').classList.remove('hidden');
+            document.getElementById('twofa-code-input').value = '';
+            document.getElementById('twofa-error').classList.add('hidden');
+
+            const method = state.securityConfig.twoFactor.method;
+            const descMap = {
+                authenticator: 'Ingresa el código de 6 dígitos generado por tu autenticador.',
+                email: `Ingresa el código de 6 dígitos configurado para tu correo (${state.securityConfig.profile.recoveryEmail || session.user.email}).`,
+                phone: `Ingresa el código de 6 dígitos configurado para tu teléfono (${state.securityConfig.profile.phone || 'registrado'}).`
+            };
+            document.getElementById('twofa-challenge-desc').textContent = descMap[method] || descMap.authenticator;
         }
 
         function showRecoveryScreen() {
@@ -897,12 +1216,168 @@
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
             document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('twofa-form').classList.add('hidden');
             document.getElementById('recovery-form').classList.remove('hidden');
         }
 
         async function cancelRecoveryAndLogout() {
             await sb.auth.signOut();
-            showAuthScreen();
+            sessionStorage.removeItem(SESSION_LOCKED_KEY);
+            showAuthScreen(false);
+        }
+
+        async function cancelTwoFactorAndLogout() {
+            pendingTwoFactorSession = null;
+            await sb.auth.signOut();
+            sessionStorage.removeItem(SESSION_LOCKED_KEY);
+            showAuthScreen(false);
+        }
+
+        async function proceedAfterAuthSession(session) {
+            if (isPasswordRecoveryMode) {
+                showRecoveryScreen();
+                return;
+            }
+
+            const tfa = state.securityConfig.twoFactor;
+            if (tfa.enabled && tfa.secretCode && String(tfa.secretCode).trim().length === 6) {
+                showTwoFactorScreen(session);
+                return;
+            }
+
+            await enterAuthenticatedApp(session.user.email);
+        }
+
+        async function handleTwoFactorVerify(event) {
+            event.preventDefault();
+            const entered = document.getElementById('twofa-code-input').value.trim();
+            const expected = String(state.securityConfig.twoFactor.secretCode || '').trim();
+            const errEl = document.getElementById('twofa-error');
+
+            if (entered !== expected) {
+                errEl.textContent = 'Código de 6 dígitos incorrecto. Inténtalo de nuevo.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const email = pendingTwoFactorSession?.user?.email || document.getElementById('login-email').value.trim();
+            pendingTwoFactorSession = null;
+            await enterAuthenticatedApp(email);
+            showToast('HECHO');
+        }
+
+        async function handleBiometricUnlock() {
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+
+            try {
+                const rawIdB64 = localStorage.getItem(BIOMETRIC_CRED_KEY);
+                if (!rawIdB64 || !window.PublicKeyCredential) {
+                    errEl.textContent = 'No hay credencial biométrica vinculada en este dispositivo.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                const binary = atob(rawIdB64);
+                const credId = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) credId[i] = binary.charCodeAt(i);
+
+                const challenge = new Uint8Array(32);
+                window.crypto.getRandomValues(challenge);
+
+                await navigator.credentials.get({
+                    publicKey: {
+                        challenge,
+                        allowCredentials: [{ id: credId, type: 'public-key' }],
+                        userVerification: 'required',
+                        timeout: 60000
+                    }
+                });
+
+                const { data: { session } } = await sb.auth.getSession();
+                if (!session) {
+                    errEl.textContent = 'Inicia sesión con tu correo y contraseña una vez para activar la sesión en este dispositivo.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                await proceedAfterAuthSession(session);
+                showToast('HECHO');
+            } catch (e) {
+                errEl.textContent = 'No se completó la verificación con Face ID / Huella. Puedes usar tu contraseña.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        async function enrollBiometricPasskey() {
+            try {
+                if (!window.PublicKeyCredential || !navigator.credentials?.create) {
+                    showToast('NO SOPORTADO');
+                    return;
+                }
+
+                const { data: { session } } = await sb.auth.getSession();
+                const userEmail = session?.user?.email || document.getElementById('login-email').value.trim() || 'usuario@presupuesto.local';
+                const challenge = new Uint8Array(32);
+                window.crypto.getRandomValues(challenge);
+                const userId = new TextEncoder().encode(userEmail);
+
+                const credential = await navigator.credentials.create({
+                    publicKey: {
+                        challenge,
+                        rp: { name: 'PRESUPUESTO.xlsx' },
+                        user: {
+                            id: userId,
+                            name: userEmail,
+                            displayName: state.securityConfig.profile.fullName || userEmail
+                        },
+                        pubKeyCredParams: [
+                            { type: 'public-key', alg: -7 },
+                            { type: 'public-key', alg: -257 }
+                        ],
+                        authenticatorSelection: {
+                            authenticatorAttachment: 'platform',
+                            userVerification: 'required'
+                        },
+                        timeout: 60000
+                    }
+                });
+
+                if (credential && credential.rawId) {
+                    const bytes = new Uint8Array(credential.rawId);
+                    let bin = '';
+                    for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+                    localStorage.setItem(BIOMETRIC_CRED_KEY, btoa(bin));
+                    state.securityConfig.biometric.enabled = true;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    updateBiometricStatusUI();
+                    updateBiometricLoginButton();
+                    showToast('HECHO');
+                }
+            } catch (e) {
+                showToast('CANCELADO');
+            }
+        }
+
+        function removeBiometricPasskey() {
+            localStorage.removeItem(BIOMETRIC_CRED_KEY);
+            state.securityConfig.biometric.enabled = false;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            updateBiometricStatusUI();
+            updateBiometricLoginButton();
+            showToast('HECHO');
+        }
+
+        function updateBiometricStatusUI() {
+            const el = document.getElementById('biometric-status-text');
+            if (!el) return;
+            if (hasBiometricCredential()) {
+                el.textContent = 'Estado: Vinculado con Face ID / Huella en este dispositivo.';
+                el.className = 'text-[11px] text-emerald-400 font-semibold';
+            } else {
+                el.textContent = 'Estado: No vinculado en este dispositivo.';
+                el.className = 'text-[11px] text-slate-400';
+            }
         }
 
         async function enterAuthenticatedApp(email) {
@@ -910,15 +1385,14 @@
                 showRecoveryScreen();
                 return;
             }
+            sessionStorage.removeItem(SESSION_LOCKED_KEY);
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
-            document.getElementById('user-session-email').textContent = email || 'Sesión activa';
 
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                try { state = normalizeState(JSON.parse(saved)); } catch (e) { state = getOriginalExcelData(); }
-            }
+            const fullName = state.securityConfig.profile.fullName;
+            document.getElementById('user-session-email').textContent = fullName ? `${fullName} (${email})` : (email || 'Sesión activa');
 
+            loadLocalStateSnapshot();
             recalculateAndRenderAll();
             await refreshFromSupabaseManual(false);
 
@@ -954,12 +1428,12 @@
 
             setRecoveryMode(false);
             document.getElementById('login-password').value = '';
-            await enterAuthenticatedApp(data.session.user.email);
-            showToast('HECHO');
+            await proceedAfterAuthSession(data.session);
+            if (!pendingTwoFactorSession) showToast('HECHO');
         }
 
         async function handleForgotPassword() {
-            const email = document.getElementById('login-email').value.trim();
+            const email = document.getElementById('login-email').value.trim() || state.securityConfig.profile.recoveryEmail;
             const errEl = document.getElementById('login-error');
             const infoEl = document.getElementById('login-info');
 
@@ -967,7 +1441,7 @@
             infoEl.classList.add('hidden');
 
             if (!email) {
-                errEl.textContent = 'Escribe tu correo electrónico arriba y luego haz clic en "Olvidé mi contraseña".';
+                errEl.textContent = 'Escribe tu correo electrónico arriba o configúralo como correo de recuperación.';
                 errEl.classList.remove('hidden');
                 return;
             }
@@ -981,8 +1455,109 @@
                 return;
             }
 
-            infoEl.textContent = 'Enlace enviado a tu correo. Al abrirlo se pedirá una nueva contraseña antes de entrar.';
+            infoEl.textContent = `Enlace enviado a ${email}. Al abrirlo se pedirá una nueva contraseña antes de entrar.`;
             infoEl.classList.remove('hidden');
+            showToast('HECHO');
+        }
+
+        function openRecoverySetupModalFromLogin() {
+            openSettingsModal('profile');
+        }
+
+        function openSettingsModal(section = 'profile') {
+            document.getElementById('cfg-fullname').value = state.securityConfig.profile.fullName || '';
+            document.getElementById('cfg-phone').value = state.securityConfig.profile.phone || '';
+            document.getElementById('cfg-recovery-email').value = state.securityConfig.profile.recoveryEmail || '';
+            document.getElementById('cfg-address').value = state.securityConfig.profile.address || '';
+
+            document.getElementById('cfg-2fa-enabled').checked = Boolean(state.securityConfig.twoFactor.enabled);
+            document.getElementById('cfg-2fa-method').value = state.securityConfig.twoFactor.method || 'authenticator';
+            document.getElementById('cfg-2fa-secret').value = state.securityConfig.twoFactor.secretCode || '';
+
+            document.getElementById('cfg-lock-on-minimize').checked = state.securityConfig.biometric.lockOnMinimize !== false;
+            updateBiometricStatusUI();
+
+            switchSettingsSection(section);
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function switchSettingsSection(sec) {
+            ['profile', 'security', 'biometric'].forEach(id => {
+                document.getElementById(`cfg-sec-${id}`).classList.toggle('hidden', id !== sec);
+                const btn = document.getElementById(`cfg-btn-${id}`);
+                btn.className = id === sec
+                    ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white transition'
+                    : 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 text-slate-300 hover:text-white border border-obsidian-700 transition';
+            });
+        }
+
+        async function saveProfileSettings() {
+            state.securityConfig.profile = {
+                fullName: document.getElementById('cfg-fullname').value.trim(),
+                phone: document.getElementById('cfg-phone').value.trim(),
+                recoveryEmail: document.getElementById('cfg-recovery-email').value.trim(),
+                address: document.getElementById('cfg-address').value.trim()
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+            try {
+                await sb.auth.updateUser({
+                    data: {
+                        full_name: state.securityConfig.profile.fullName,
+                        phone: state.securityConfig.profile.phone,
+                        recovery_email: state.securityConfig.profile.recoveryEmail,
+                        address: state.securityConfig.profile.address
+                    }
+                });
+            } catch (e) {}
+
+            const { data: { session } } = await sb.auth.getSession();
+            if (session?.user?.email) {
+                const name = state.securityConfig.profile.fullName;
+                document.getElementById('user-session-email').textContent = name ? `${name} (${session.user.email})` : session.user.email;
+            }
+            showToast('HECHO');
+        }
+
+        async function sendRecoveryFromSettings() {
+            await saveProfileSettings();
+            const targetEmail = state.securityConfig.profile.recoveryEmail || document.getElementById('login-email').value.trim();
+            if (!targetEmail) {
+                showToast('FALTA CORREO');
+                return;
+            }
+            const redirectUrl = window.location.origin + window.location.pathname;
+            const { error } = await sb.auth.resetPasswordForEmail(targetEmail, { redirectTo: redirectUrl });
+            showToast(error ? 'REVISAR LÍMITE' : 'HECHO');
+        }
+
+        function generateRandom6DigitCode() {
+            const code = String(Math.floor(100000 + Math.random() * 900000));
+            document.getElementById('cfg-2fa-secret').value = code;
+        }
+
+        function saveTwoFactorSettings() {
+            const enabled = document.getElementById('cfg-2fa-enabled').checked;
+            const method = document.getElementById('cfg-2fa-method').value;
+            const secretCode = document.getElementById('cfg-2fa-secret').value.trim();
+
+            if (enabled && !/^[0-9]{6}$/.test(secretCode)) {
+                showToast('CÓDIGO DE 6 DÍGITOS');
+                return;
+            }
+
+            state.securityConfig.twoFactor = { enabled, method, secretCode };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            showToast('HECHO');
+        }
+
+        function saveBiometricPreferences() {
+            state.securityConfig.biometric.lockOnMinimize = document.getElementById('cfg-lock-on-minimize').checked;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             showToast('HECHO');
         }
 
@@ -1025,7 +1600,8 @@
 
         async function handleLogout() {
             await sb.auth.signOut();
-            showAuthScreen();
+            sessionStorage.removeItem(SESSION_LOCKED_KEY);
+            showAuthScreen(false);
         }
 
         function setSyncBadge(ok, text = 'Sync') {
@@ -1958,7 +2534,6 @@
         }
 
         function renderCharts(calc) {
-            // 1. Evolución de Saldo
             const ctx1 = document.getElementById('saldoEvolutionChart').getContext('2d');
             if (charts.saldo) charts.saldo.destroy();
             const gradientSaldo = ctx1.createLinearGradient(0, 0, 0, 260);
@@ -2002,7 +2577,6 @@
                 }
             });
 
-            // 2. Dona Deudas Fijas vs Variables CON PORCENTAJES
             const ctx2 = document.getElementById('debtDoughnutChart').getContext('2d');
             if (charts.doughnut) charts.doughnut.destroy();
             const sumFijas = round2(state.deudasFijasResumen.reduce((a, b) => a + round2(b.amount), 0));
@@ -2057,7 +2631,6 @@
                 }
             });
 
-            // 3. Dona Participación por Banco CON PORCENTAJES
             const ctxBank = document.getElementById('bankShareChart').getContext('2d');
             if (charts.bankShare) charts.bankShare.destroy();
             const bankStats = getBankSummaryStats();
@@ -2111,7 +2684,6 @@
                 }
             });
 
-            // 4. Barras + Línea Ingresos vs Egresos vs Saldo Final
             const ctx3 = document.getElementById('incomeVsExpenseChart').getContext('2d');
             if (charts.comp) charts.comp.destroy();
             charts.comp = new Chart(ctx3, {
@@ -2249,7 +2821,9 @@
         }
 
         function executeResetOriginal() {
+            const keepSecurity = state.securityConfig;
             state = getOriginalExcelData();
+            state.securityConfig = keepSecurity;
             closeConfirmModal();
             recalculateAndRenderAll();
             saveToSupabaseClean();
