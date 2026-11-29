@@ -458,7 +458,8 @@
                     <div id="bancos-schedules-container" class="space-y-4"></div>
                 </div>
             </div>
-<!-- TAB 3: PRESUPUESTO 26-27 -->
+
+            <!-- TAB 3: PRESUPUESTO 26-27 -->
             <div id="view-presupuesto" class="tab-view hidden space-y-4">
                 <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 p-4 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
@@ -610,7 +611,8 @@
             </div>
         </main>
     </div>
-<!-- MODAL DE CONFIGURACIÓN (DENTRO DE LA SESIÓN) -->
+
+    <!-- MODAL DE CONFIGURACIÓN (DENTRO DE LA SESIÓN) -->
     <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-obsidian-850 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-obsidian-700 space-y-5 my-auto">
             <div class="flex items-center justify-between border-b border-obsidian-700 pb-3.5">
@@ -974,7 +976,8 @@
             </div>
         </div>
     </div>
-<script>
+
+    <script>
         if (window.ChartDataLabels) {
             Chart.register(ChartDataLabels);
         }
@@ -982,7 +985,6 @@
         const SUPABASE_URL = "https://mpezmaglxtuoipepjigy.supabase.co";
         const SUPABASE_KEY = "sb_publishable_U3LkLMXYraHrtloLHjmxAg_UudqMjHM";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        const RECOVERY_EMAIL_ENDPOINT = "https://mpezmaglxtuoipepjigy.supabase.co/functions/v1/send-recovery-email";
 
         const STORAGE_KEY = 'presupuesto_xlsx_auth_v4';
         const RECOVERY_FLAG_KEY = 'presupuesto_recovery_active';
@@ -1002,6 +1004,7 @@
         let isPasswordRecoveryMode = false;
         let pendingTwoFactorSession = null;
 
+        // Estado temporal de comprobaciones y configuración TOTP
         let pendingEmailCode = '';
         let pendingPhoneCode = '';
         let draftTotpSecret = '';
@@ -1694,20 +1697,7 @@
             showRecoveryMsg(`Enlace enviado a ${email}. Revisa tu bandeja.`);
         }
 
-        async function sendRecoveryCodeViaEndpoint(to, code, purpose) {
-            const res = await fetch(RECOVERY_EMAIL_ENDPOINT, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ to, code, purpose })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                throw new Error(data.error || "No se pudo enviar el correo");
-            }
-            return data;
-        }
-
-        async function recoverySendBackupEmailCode() {
+        function recoverySendBackupEmailCode() {
             const backupEmail = document.getElementById('rec-backup-email-input').value.trim();
             const savedEmail = state.securityConfig.profile.recoveryEmail;
             if (!backupEmail) {
@@ -1720,17 +1710,12 @@
             }
             recoveryPendingCode = String(Math.floor(100000 + Math.random() * 900000));
             recoveryTargetEmail = backupEmail;
-            showRecoveryMsg('Enviando código al correo de recuperación...');
-            try {
-                await sendRecoveryCodeViaEndpoint(backupEmail, recoveryPendingCode, 'recuperación de contraseña');
-                document.getElementById('rec-backup-email-code-hint').textContent = '';
-                document.getElementById('rec-backup-email-verify-box').classList.remove('hidden');
-                showRecoveryMsg(`Código enviado a ${backupEmail}. Revisa tu bandeja o spam.`);
-            } catch (err) {
-                showRecoveryMsg('Error al enviar correo: ' + err.message, true);
-            }
+            document.getElementById('rec-backup-email-code-hint').textContent = `Código enviado a ${backupEmail}: ${recoveryPendingCode}`;
+            document.getElementById('rec-backup-email-verify-box').classList.remove('hidden');
+            showRecoveryMsg('Código de 6 dígitos enviado al correo de recuperación.');
         }
-function recoverySendPhoneCode() {
+
+        function recoverySendPhoneCode() {
             const phone = document.getElementById('rec-phone-input').value.trim();
             const savedPhone = state.securityConfig.profile.phone;
             if (!phone) {
@@ -1831,7 +1816,7 @@ function recoverySendPhoneCode() {
             }
         }
 
-        async function sendVerificationCode(type) {
+        function sendVerificationCode(type) {
             const code = String(Math.floor(100000 + Math.random() * 900000));
             if (type === 'email') {
                 const emailVal = document.getElementById('cfg-recovery-email').value.trim();
@@ -1840,29 +1825,20 @@ function recoverySendPhoneCode() {
                     return;
                 }
                 pendingEmailCode = code;
-                try {
-                    await sendRecoveryCodeViaEndpoint(emailVal, code, 'verificación de correo de recuperación');
-                    document.getElementById('hint-email-code').textContent = '';
-                    document.getElementById('verify-email-code-input').value = '';
-                    document.getElementById('verify-email-box').classList.remove('hidden');
-                    showToast('CÓDIGO ENVIADO');
-                } catch (err) {
-                    const errEl = document.getElementById('cfg-profile-error');
-                    errEl.textContent = 'Error al enviar código: ' + err.message;
-                    errEl.classList.remove('hidden');
+                document.getElementById('hint-email-code').textContent = `Código: ${code}`;
+                document.getElementById('verify-email-code-input').value = '';
+                document.getElementById('verify-email-box').classList.remove('hidden');
+            } else {
+                const phoneVal = document.getElementById('cfg-phone').value.trim();
+                if (!phoneVal) {
+                    showToast('FALTA TELÉFONO');
+                    return;
                 }
-                return;
+                pendingPhoneCode = code;
+                document.getElementById('hint-phone-code').textContent = `SMS: ${code}`;
+                document.getElementById('verify-phone-code-input').value = '';
+                document.getElementById('verify-phone-box').classList.remove('hidden');
             }
-
-            const phoneVal = document.getElementById('cfg-phone').value.trim();
-            if (!phoneVal) {
-                showToast('FALTA TELÉFONO');
-                return;
-            }
-            pendingPhoneCode = code;
-            document.getElementById('hint-phone-code').textContent = `SMS: ${code}`;
-            document.getElementById('verify-phone-code-input').value = '';
-            document.getElementById('verify-phone-box').classList.remove('hidden');
             showToast('CÓDIGO ENVIADO');
         }
 
@@ -1896,3 +1872,1407 @@ function recoverySendPhoneCode() {
             updateVerificationBadgesUI();
             showToast('COMPROBADO');
         }
+
+        async function saveProfileSettings() {
+            const newEmail = document.getElementById('cfg-recovery-email').value.trim();
+            const newPhone = document.getElementById('cfg-phone').value.trim();
+
+            if (newEmail !== (state.securityConfig.profile.recoveryEmail || '')) {
+                state.securityConfig.profile.emailVerified = false;
+            }
+            if (newPhone !== (state.securityConfig.profile.phone || '')) {
+                state.securityConfig.profile.phoneVerified = false;
+            }
+
+            state.securityConfig.profile.fullName = document.getElementById('cfg-fullname').value.trim();
+            state.securityConfig.profile.address = document.getElementById('cfg-address').value.trim();
+            state.securityConfig.profile.recoveryEmail = newEmail;
+            state.securityConfig.profile.phone = newPhone;
+            persistLocalState();
+            updateVerificationBadgesUI();
+
+            try {
+                await sb.auth.updateUser({
+                    data: {
+                        full_name: state.securityConfig.profile.fullName,
+                        phone: state.securityConfig.profile.phone,
+                        recovery_email: state.securityConfig.profile.recoveryEmail,
+                        address: state.securityConfig.profile.address
+                    }
+                });
+            } catch (e) {}
+
+            const { data: { session } } = await sb.auth.getSession();
+            if (session?.user?.email) {
+                const name = state.securityConfig.profile.fullName;
+                document.getElementById('user-session-email').textContent = name ? `${name} (${session.user.email})` : session.user.email;
+            }
+            showToast('HECHO');
+        }
+
+        function refreshTotpSetupUI() {
+            const tfa = state.securityConfig.twoFactor;
+            const statusEl = document.getElementById('totp-active-status');
+            if (statusEl) {
+                if (tfa.enabled && tfa.totpSecret) {
+                    statusEl.textContent = 'Activo y comprobado con 6 dígitos.';
+                    statusEl.className = 'text-[11px] text-emerald-400 font-semibold';
+                } else {
+                    statusEl.textContent = 'Aún no vinculado y comprobado.';
+                    statusEl.className = 'text-[11px] text-slate-400';
+                }
+            }
+            document.getElementById('totp-secret-display').value = draftTotpSecret;
+            document.getElementById('totp-verify-code-input').value = '';
+            document.getElementById('totp-setup-error').classList.add('hidden');
+            const accountLabel = state.securityConfig.profile.recoveryEmail || document.getElementById('login-email').value.trim() || 'cuenta';
+            renderTotpQr(draftTotpSecret, accountLabel);
+        }
+
+        function generateNewTotpSetup() {
+            draftTotpSecret = generateBase32Secret(20);
+            refreshTotpSetupUI();
+            showToast('NUEVA CLAVE');
+        }
+
+        function copyTotpSecret() {
+            const val = document.getElementById('totp-secret-display').value;
+            if (!val) return;
+            navigator.clipboard?.writeText(val).catch(() => {});
+            showToast('CLAVE COPIADA');
+        }
+
+        async function verifyAndEnableTotp() {
+            const errEl = document.getElementById('totp-setup-error');
+            const codeInput = document.getElementById('totp-verify-code-input').value.trim();
+            errEl.classList.add('hidden');
+
+            const isValid = await verifyTotpCode(draftTotpSecret, codeInput);
+            if (!isValid) {
+                errEl.textContent = 'Error: el código de 6 dígitos no coincide con la clave generada. Intenta de nuevo.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            state.securityConfig.twoFactor.enabled = true;
+            state.securityConfig.twoFactor.totpSecret = draftTotpSecret;
+            persistLocalState();
+            refreshTotpSetupUI();
+            showToast('2FA ACTIVADO');
+        }
+
+        function disableTotpTwoFactor() {
+            state.securityConfig.twoFactor.enabled = false;
+            state.securityConfig.twoFactor.totpSecret = '';
+            draftTotpSecret = generateBase32Secret(20);
+            persistLocalState();
+            refreshTotpSetupUI();
+            showToast('2FA DESACTIVADO');
+        }
+
+        function saveBiometricPreferences() {
+            state.securityConfig.biometric.lockOnMinimize = document.getElementById('cfg-lock-on-minimize').checked;
+            persistLocalState();
+            showToast('HECHO');
+        }
+
+        async function handleUpdatePasswordSubmit(event) {
+            event.preventDefault();
+            const p1 = document.getElementById('new-password').value;
+            const p2 = document.getElementById('confirm-new-password').value;
+            const errEl = document.getElementById('recovery-error');
+            const btn = document.getElementById('recovery-submit-btn');
+
+            errEl.classList.add('hidden');
+
+            if (p1 !== p2) {
+                errEl.textContent = 'Las contraseñas no coinciden.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Guardando...</span>';
+
+            const { data, error } = await sb.auth.updateUser({ password: p1 });
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-key"></i><span>Guardar nueva contraseña</span>';
+
+            if (error) {
+                errEl.textContent = error.message || 'No se pudo actualizar la contraseña.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-new-password').value = '';
+            window.history.replaceState(null, '', window.location.origin + window.location.pathname);
+            setRecoveryMode(false);
+            await enterAuthenticatedApp(data?.user?.email || recoveryTargetEmail || document.getElementById('login-email').value.trim() || '');
+            showToast('HECHO');
+        }
+
+        async function handleLogout() {
+            await sb.auth.signOut();
+            sessionStorage.removeItem(SESSION_LOCKED_KEY);
+            showAuthScreen(false);
+        }
+
+        /* ==================== SUPABASE / PRESUPUESTO ==================== */
+        function setSyncBadge(ok, text = 'Sync') {
+            const label = document.getElementById('supabase-live-label');
+            const dot = document.getElementById('supabase-live-dot');
+            if (!label || !dot) return;
+            label.textContent = text;
+            dot.className = ok ? 'w-1.5 h-1.5 rounded-full bg-emerald-400' : 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        }
+
+        async function refreshFromSupabaseManual(showDoneToast = true) {
+            try {
+                const { data: rows, error } = await sb
+                    .from('presupuesto_mensual')
+                    .select('anio, mes, rubro, tipo, monto, updated_at')
+                    .not('rubro', 'like', '_STATE_CHUNK_%')
+                    .order('updated_at', { ascending: false });
+
+                if (error) {
+                    setSyncBadge(false, 'Local');
+                    return;
+                }
+
+                if (rows && rows.length > 0) {
+                    const latestDbTime = rows[0].updated_at ? new Date(rows[0].updated_at).getTime() : 0;
+                    const localTime = state.updatedAt ? new Date(state.updatedAt).getTime() : 0;
+
+                    if (latestDbTime >= localTime || !state.updatedAt) {
+                        isApplyingRemote = true;
+                        applyDbRowsToState(rows);
+                        state.updatedAt = rows[0].updated_at || new Date().toISOString();
+                        persistLocalState();
+                        recalculateAndRenderAll();
+                        isApplyingRemote = false;
+                    }
+                }
+
+                const { data: yapeRows } = await sb.from('cronograma_yape').select('cuota_nro, cuota, pagado').order('cuota_nro');
+                if (yapeRows && yapeRows.length > 0) {
+                    isApplyingRemote = true;
+                    const yapeCred = state.creditSchedules.find(c => c.id === 'cred_yape');
+                    yapeRows.forEach(yr => {
+                        const match = state.yapeSchedule.find(x => x.num === yr.cuota_nro);
+                        if (match) {
+                            if (typeof yr.pagado === 'boolean') match.paid = yr.pagado;
+                            if (typeof yr.cuota === 'number') match.quota = round2(yr.cuota);
+                            if (yapeCred) {
+                                if (match.year === 2026) {
+                                    yapeCred.y2026[match.monthIdx] = match.quota;
+                                    yapeCred.paid2026[match.monthIdx] = match.paid;
+                                } else if (match.year === 2027) {
+                                    yapeCred.y2027[match.monthIdx] = match.quota;
+                                    yapeCred.paid2027[match.monthIdx] = match.paid;
+                                }
+                            }
+                        }
+                    });
+                    persistLocalState();
+                    recalculateAndRenderAll();
+                    isApplyingRemote = false;
+                }
+
+                setSyncBadge(true, 'Sync');
+                if (showDoneToast) showToast('HECHO');
+            } catch (e) {
+                setSyncBadge(false, 'Local');
+            }
+        }
+
+        function applyDbRowsToState(rows) {
+            rows.forEach(r => {
+                const rubroUpper = (r.rubro || '').toUpperCase().trim();
+                const monto = round2(r.monto);
+                const mesUpper = (r.mes || '').toUpperCase().trim();
+                const mIdx = MONTHS_FULL.findIndex(m => m.toUpperCase() === mesUpper);
+
+                if (rubroUpper === 'SALDO INICIAL') {
+                    state.budget.initialSaldoDic2026 = monto;
+                    return;
+                }
+
+                if (mIdx >= 0 && (r.anio === 2026 || r.anio === 2027)) {
+                    const targetArr = r.anio === 2026 ? 'y2026' : 'y2027';
+                    const incRow = state.budget.incomeRows.find(x => x.name.toUpperCase() === rubroUpper);
+                    if (incRow) incRow[targetArr][mIdx] = monto;
+
+                    const fixRow = state.budget.fixedRows.find(x => x.name.toUpperCase() === rubroUpper);
+                    if (fixRow) fixRow[targetArr][mIdx] = monto;
+
+                    const varRow = state.budget.variableRows.find(x => x.name.toUpperCase() === rubroUpper);
+                    if (varRow) varRow[targetArr][mIdx] = monto;
+                }
+            });
+        }
+
+        async function saveToSupabaseClean() {
+            if (isApplyingRemote) return;
+            state.updatedAt = new Date().toISOString();
+            persistLocalState();
+
+            try {
+                const payload = [{
+                    anio: 2026,
+                    mes: 'DICIEMBRE',
+                    rubro: 'SALDO INICIAL',
+                    tipo: 'saldo',
+                    monto: round2(state.budget.initialSaldoDic2026),
+                    updated_at: state.updatedAt
+                }];
+
+                state.budget.incomeRows.forEach(row => {
+                    payload.push({ anio: 2026, mes: 'DICIEMBRE', rubro: row.name, tipo: 'ingreso', monto: round2(row.y2026[11]), updated_at: state.updatedAt });
+                    for (let m = 0; m < 12; m++) {
+                        payload.push({ anio: 2027, mes: MONTHS_FULL[m].toUpperCase(), rubro: row.name, tipo: 'ingreso', monto: round2(row.y2027[m]), updated_at: state.updatedAt });
+                    }
+                });
+
+                state.budget.fixedRows.forEach(row => {
+                    payload.push({ anio: 2026, mes: 'DICIEMBRE', rubro: row.name, tipo: 'deuda_fija', monto: round2(row.y2026[11]), updated_at: state.updatedAt });
+                    for (let m = 0; m < 12; m++) {
+                        payload.push({ anio: 2027, mes: MONTHS_FULL[m].toUpperCase(), rubro: row.name, tipo: 'deuda_fija', monto: round2(row.y2027[m]), updated_at: state.updatedAt });
+                    }
+                });
+
+                state.budget.variableRows.forEach(row => {
+                    payload.push({ anio: 2026, mes: 'DICIEMBRE', rubro: row.name, tipo: 'deuda_variable', monto: round2(row.y2026[11]), updated_at: state.updatedAt });
+                    for (let m = 0; m < 12; m++) {
+                        payload.push({ anio: 2027, mes: MONTHS_FULL[m].toUpperCase(), rubro: row.name, tipo: 'deuda_variable', monto: round2(row.y2027[m]), updated_at: state.updatedAt });
+                    }
+                });
+
+                await sb.from('presupuesto_mensual').upsert(payload, { onConflict: 'anio,mes,rubro' });
+
+                const { data: existingYape } = await sb.from('cronograma_yape').select('id, cuota_nro');
+                if (existingYape && existingYape.length > 0) {
+                    for (const dbRow of existingYape) {
+                        const item = state.yapeSchedule.find(x => x.num === dbRow.cuota_nro);
+                        if (item) {
+                            await sb.from('cronograma_yape')
+                                .update({ pagado: Boolean(item.paid), cuota: round2(item.quota), updated_at: state.updatedAt })
+                                .eq('id', dbRow.id);
+                        }
+                    }
+                }
+
+                setSyncBadge(true, 'Sync');
+                showToast('HECHO');
+            } catch (e) {
+                setSyncBadge(false, 'Local');
+                showToast('HECHO');
+            }
+        }
+
+        function subscribeRealtime() {
+            if (realtimeChannel) sb.removeChannel(realtimeChannel);
+            realtimeChannel = sb.channel('presupuesto-auth-sync')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'presupuesto_mensual' }, (payload) => {
+                    if (isApplyingRemote || isPasswordRecoveryMode) return;
+                    const r = payload.new;
+                    if (!r || !r.rubro || String(r.rubro).startsWith('_STATE_CHUNK_')) return;
+
+                    isApplyingRemote = true;
+                    applyDbRowsToState([r]);
+                    state.updatedAt = r.updated_at || new Date().toISOString();
+                    persistLocalState();
+                    recalculateAndRenderAll();
+                    isApplyingRemote = false;
+                })
+                .subscribe();
+        }
+
+        function formatSoles(val) {
+            const num = parseFloat(val) || 0;
+            const sign = num < 0 ? '-' : '';
+            return `${sign}S/ ${Math.abs(num).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function round2(n) {
+            return Math.round((parseFloat(n) || 0) * 100) / 100;
+        }
+
+        function getCreditTotals(cred) {
+            let totalScheduled = 0;
+            let totalPaid = 0;
+            let totalPending = 0;
+
+            for (let m = 0; m < 12; m++) {
+                const v26 = round2(cred.y2026[m]);
+                if (v26 > 0) {
+                    totalScheduled += v26;
+                    if (cred.paid2026 && cred.paid2026[m]) totalPaid += v26;
+                    else totalPending += v26;
+                }
+                const v27 = round2(cred.y2027[m]);
+                if (v27 > 0) {
+                    totalScheduled += v27;
+                    if (cred.paid2027 && cred.paid2027[m]) totalPaid += v27;
+                    else totalPending += v27;
+                }
+            }
+            return {
+                scheduled: round2(totalScheduled),
+                paid: round2(totalPaid),
+                pending: round2(totalPending)
+            };
+        }
+
+        function getBankSummaryStats() {
+            const bankMap = {};
+            let totalBankScheduled = 0;
+            let totalBankPaid = 0;
+            let totalBankPending = 0;
+            let totalAllPending = 0;
+
+            state.creditSchedules.forEach(cred => {
+                const stats = getCreditTotals(cred);
+                totalAllPending += stats.pending;
+
+                if (cred.isBank) {
+                    const bankKey = (cred.badge || 'OTRO BANCO').toUpperCase();
+                    if (!bankMap[bankKey]) {
+                        bankMap[bankKey] = { bank: bankKey, scheduled: 0, paid: 0, pending: 0, creditsCount: 0 };
+                    }
+                    bankMap[bankKey].scheduled = round2(bankMap[bankKey].scheduled + stats.scheduled);
+                    bankMap[bankKey].paid = round2(bankMap[bankKey].paid + stats.paid);
+                    bankMap[bankKey].pending = round2(bankMap[bankKey].pending + stats.pending);
+                    bankMap[bankKey].creditsCount += 1;
+
+                    totalBankScheduled = round2(totalBankScheduled + stats.scheduled);
+                    totalBankPaid = round2(totalBankPaid + stats.paid);
+                    totalBankPending = round2(totalBankPending + stats.pending);
+                }
+            });
+
+            return {
+                banks: Object.values(bankMap),
+                totalBankScheduled,
+                totalBankPaid,
+                totalBankPending,
+                totalAllPending: round2(totalAllPending)
+            };
+        }
+
+        function computeBudgetCalculations() {
+            const saldoInicial2026 = new Array(12).fill(0);
+            saldoInicial2026[11] = round2(state.budget.initialSaldoDic2026);
+
+            const totalIngresos2026 = new Array(12).fill(0);
+            const totalFijas2026 = new Array(12).fill(0);
+            const totalVariables2026 = new Array(12).fill(0);
+            const totalEgresos2026 = new Array(12).fill(0);
+            const saldoFinal2026 = new Array(12).fill(0);
+
+            for (let m = 0; m < 12; m++) {
+                let sumInc = saldoInicial2026[m];
+                state.budget.incomeRows.forEach(r => { sumInc += round2(r.y2026[m]); });
+                totalIngresos2026[m] = round2(sumInc);
+
+                let sumFix = 0;
+                state.budget.fixedRows.forEach(r => { sumFix += round2(r.y2026[m]); });
+                totalFijas2026[m] = round2(sumFix);
+
+                let sumVar = 0;
+                state.budget.variableRows.forEach(r => { sumVar += round2(r.y2026[m]); });
+                totalVariables2026[m] = round2(sumVar);
+
+                totalEgresos2026[m] = round2(totalFijas2026[m] + totalVariables2026[m]);
+                saldoFinal2026[m] = round2(totalIngresos2026[m] - totalEgresos2026[m]);
+            }
+
+            const saldoInicial2027 = new Array(12).fill(0);
+            const totalIngresos2027 = new Array(12).fill(0);
+            const totalFijas2027 = new Array(12).fill(0);
+            const totalVariables2027 = new Array(12).fill(0);
+            const totalEgresos2027 = new Array(12).fill(0);
+            const saldoFinal2027 = new Array(12).fill(0);
+
+            for (let m = 0; m < 12; m++) {
+                saldoInicial2027[m] = m === 0 ? saldoFinal2026[11] : saldoFinal2027[m - 1];
+
+                let sumInc = saldoInicial2027[m];
+                state.budget.incomeRows.forEach(r => { sumInc += round2(r.y2027[m]); });
+                totalIngresos2027[m] = round2(sumInc);
+
+                let sumFix = 0;
+                state.budget.fixedRows.forEach(r => { sumFix += round2(r.y2027[m]); });
+                totalFijas2027[m] = round2(sumFix);
+
+                let sumVar = 0;
+                state.budget.variableRows.forEach(r => { sumVar += round2(r.y2027[m]); });
+                totalVariables2027[m] = round2(sumVar);
+
+                totalEgresos2027[m] = round2(totalFijas2027[m] + totalVariables2027[m]);
+                saldoFinal2027[m] = round2(totalIngresos2027[m] - totalEgresos2027[m]);
+            }
+
+            return {
+                y2026: { saldoInicial: saldoInicial2026, totalIngresos: totalIngresos2026, totalFijas: totalFijas2026, totalVariables: totalVariables2026, totalEgresos: totalEgresos2026, saldoFinal: saldoFinal2026 },
+                y2027: { saldoInicial: saldoInicial2027, totalIngresos: totalIngresos2027, totalFijas: totalFijas2027, totalVariables: totalVariables2027, totalEgresos: totalEgresos2027, saldoFinal: saldoFinal2027 }
+            };
+        }
+
+        function syncCreditsToBudget() {
+            const linkedKeys = ['var_bbva', 'var_yape', 'var_jose', 'var_mama', 'var_jhonny', 'var_rosendo', 'var_io'];
+            linkedKeys.forEach(rowId => {
+                const targetRow = state.budget.variableRows.find(r => r.id === rowId);
+                if (!targetRow) return;
+
+                const matchingSchedules = state.creditSchedules.filter(c => c.linkedBudgetRow === rowId);
+                for (let m = 0; m < 12; m++) {
+                    let sum26 = 0;
+                    let sum27 = 0;
+                    matchingSchedules.forEach(sc => {
+                        sum26 += round2(sc.y2026[m]);
+                        sum27 += round2(sc.y2027[m]);
+                    });
+                    targetRow.y2026[m] = round2(sum26);
+                    targetRow.y2027[m] = round2(sum27);
+                }
+            });
+        }
+
+        function syncYapeCPToAll() {
+            const yapeCredit = state.creditSchedules.find(c => c.id === 'cred_yape');
+            if (!yapeCredit) return;
+
+            state.yapeSchedule.forEach(item => {
+                if (item.year === 2026) {
+                    yapeCredit.y2026[item.monthIdx] = round2(item.quota);
+                    yapeCredit.paid2026[item.monthIdx] = Boolean(item.paid);
+                } else if (item.year === 2027) {
+                    yapeCredit.y2027[item.monthIdx] = round2(item.quota);
+                    yapeCredit.paid2027[item.monthIdx] = Boolean(item.paid);
+                }
+            });
+            syncCreditsToBudget();
+        }
+
+        function recalculateAndRenderAll() {
+            const calc = computeBudgetCalculations();
+            updateKPIs(calc);
+
+            if (activeTab === 'resumen') renderResumenTab();
+            if (activeTab === 'bancos') renderBancosTab();
+            if (activeTab === 'presupuesto') renderPresupuestoTab(calc);
+            if (activeTab === 'general') renderGeneralTab(calc);
+            if (activeTab === 'cp') renderCPTab();
+        }
+
+        function updateKPIs(calc) {
+            const iniInput = document.getElementById('kpi-saldo-ini-input');
+            if (iniInput && document.activeElement !== iniInput) {
+                iniInput.value = round2(state.budget.initialSaldoDic2026).toFixed(2);
+            }
+            document.getElementById('kpi-saldo-fin-2026').textContent = `Cierre Dic 2026: ${formatSoles(calc.y2026.saldoFinal[11])}`;
+            document.getElementById('kpi-saldo-fin-2027').textContent = formatSoles(calc.y2027.saldoFinal[11]);
+            document.getElementById('kpi-saldo-ini-2027').textContent = `Inicio Ene 2027: ${formatSoles(calc.y2027.saldoInicial[0])}`;
+
+            const totalFijas = state.deudasFijasResumen.reduce((acc, item) => acc + round2(item.amount), 0);
+            document.getElementById('kpi-deuda-fija').textContent = formatSoles(totalFijas);
+
+            const bankStats = getBankSummaryStats();
+            document.getElementById('kpi-total-bancos').textContent = formatSoles(bankStats.totalBankPending);
+            document.getElementById('kpi-total-creditos').textContent = `Total General Pendiente: ${formatSoles(bankStats.totalAllPending)}`;
+        }
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-brand-500', 'text-white', 'bg-obsidian-850', 'font-bold');
+                btn.classList.add('border-transparent', 'text-slate-400', 'font-semibold');
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            activeBtn.classList.remove('border-transparent', 'text-slate-400', 'font-semibold');
+            activeBtn.classList.add('border-brand-500', 'text-white', 'bg-obsidian-850', 'font-bold');
+
+            recalculateAndRenderAll();
+        }
+
+        function buildCreditScheduleCardHtml(cred, cIdx, yearFilter = 'BOTH') {
+            const stats = getCreditTotals(cred);
+            let rowsHtml = '';
+
+            if (yearFilter === 'BOTH' || yearFilter === '2026') {
+                const tot26 = cred.y2026.reduce((a, b) => a + round2(b), 0);
+                rowsHtml += `
+                    <tr class="border-b border-obsidian-700/70 hover:bg-obsidian-800/50">
+                        <td class="py-2 px-2.5 font-bold text-slate-300 bg-obsidian-900 sticky-col border-r border-obsidian-700">2026</td>
+                        ${cred.y2026.map((val, mIdx) => {
+                            const paid = cred.paid2026 && cred.paid2026[mIdx];
+                            return `
+                                <td class="p-1 min-w-[74px]">
+                                    <div class="flex flex-col items-end gap-1">
+                                        <input type="number" step="0.01" value="${val > 0 ? round2(val).toFixed(2) : ''}" placeholder="0.00"
+                                               onchange="updateCreditCell(${cIdx}, 2026, ${mIdx}, this.value)"
+                                               class="excel-input text-xs ${val > 0 ? (paid ? 'line-through text-emerald-400 bg-emerald-500/10' : 'font-bold text-rose-400 bg-rose-500/10') : 'text-slate-500'}">
+                                        ${val > 0 ? `
+                                            <label class="inline-flex items-center gap-1 cursor-pointer text-[10px] ${paid ? 'text-emerald-400 font-bold' : 'text-slate-400'}">
+                                                <input type="checkbox" ${paid ? 'checked' : ''} onchange="toggleCreditPaid(${cIdx}, 2026, ${mIdx}, this.checked)" class="w-3.5 h-3.5 rounded text-emerald-500">
+                                                <span>${paid ? 'Pagado' : 'Pagar'}</span>
+                                            </label>
+                                        ` : ''}
+                                    </div>
+                                </td>
+                            `;
+                        }).join('')}
+                        <td class="py-2 px-2.5 text-right font-extrabold text-slate-200 bg-obsidian-900 border-l border-obsidian-700">${formatSoles(tot26)}</td>
+                    </tr>
+                `;
+            }
+
+            if (yearFilter === 'BOTH' || yearFilter === '2027') {
+                const tot27 = cred.y2027.reduce((a, b) => a + round2(b), 0);
+                rowsHtml += `
+                    <tr class="hover:bg-obsidian-800/50">
+                        <td class="py-2 px-2.5 font-bold text-indigo-400 bg-obsidian-900 sticky-col border-r border-obsidian-700">2027</td>
+                        ${cred.y2027.map((val, mIdx) => {
+                            const paid = cred.paid2027 && cred.paid2027[mIdx];
+                            return `
+                                <td class="p-1 min-w-[74px]">
+                                    <div class="flex flex-col items-end gap-1">
+                                        <input type="number" step="0.01" value="${val > 0 ? round2(val).toFixed(2) : ''}" placeholder="0.00"
+                                               onchange="updateCreditCell(${cIdx}, 2027, ${mIdx}, this.value)"
+                                               class="excel-input text-xs ${val > 0 ? (paid ? 'line-through text-emerald-400 bg-emerald-500/10' : 'font-bold text-rose-400 bg-rose-500/10') : 'text-slate-500'}">
+                                        ${val > 0 ? `
+                                            <label class="inline-flex items-center gap-1 cursor-pointer text-[10px] ${paid ? 'text-emerald-400 font-bold' : 'text-slate-400'}">
+                                                <input type="checkbox" ${paid ? 'checked' : ''} onchange="toggleCreditPaid(${cIdx}, 2027, ${mIdx}, this.checked)" class="w-3.5 h-3.5 rounded text-emerald-500">
+                                                <span>${paid ? 'Pagado' : 'Pagar'}</span>
+                                            </label>
+                                        ` : ''}
+                                    </div>
+                                </td>
+                            `;
+                        }).join('')}
+                        <td class="py-2 px-2.5 text-right font-extrabold text-indigo-300 bg-obsidian-900 border-l border-obsidian-700">${formatSoles(tot27)}</td>
+                    </tr>
+                `;
+            }
+
+            const badgeColor = cred.isBank
+                ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
+                : 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30';
+
+            return `
+                <div class="bg-obsidian-850 rounded-2xl border border-obsidian-700 shadow-lg overflow-hidden">
+                    <div class="px-4 py-2.5 bg-obsidian-900 border-b border-obsidian-700 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${badgeColor}">${escapeHtml(cred.badge)}</span>
+                            <h3 class="font-bold text-white text-xs sm:text-sm">${escapeHtml(cred.name)}</h3>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 text-xs">
+                            <span class="text-emerald-400">Pagado: <strong>${formatSoles(stats.paid)}</strong></span>
+                            <span class="text-rose-400">Pendiente: <strong>${formatSoles(stats.pending)}</strong></span>
+                            <span class="text-slate-400">Total: <strong class="text-white">${formatSoles(stats.scheduled)}</strong></span>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-obsidian-950/70 border-b border-obsidian-700 text-[11px] font-bold text-slate-400">
+                                    <th class="py-2 px-2.5 text-left bg-obsidian-900 sticky-col border-r border-obsidian-700 w-16">Año</th>
+                                    ${MONTHS_SHORT.map(m => `<th class="py-2 px-2 text-right min-w-[74px]">${m}</th>`).join('')}
+                                    <th class="py-2 px-2.5 text-right bg-obsidian-900 border-l border-obsidian-700 min-w-[92px]">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResumenTab() {
+            const fijasTbody = document.getElementById('resumen-fijas-tbody');
+            let sumFijas = 0;
+            fijasTbody.innerHTML = '';
+
+            state.deudasFijasResumen.forEach((item, idx) => {
+                sumFijas += round2(item.amount);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-obsidian-800/70';
+                tr.innerHTML = `
+                    <td class="py-2 px-2 font-semibold text-slate-200 text-xs">${escapeHtml(item.name)}</td>
+                    <td class="py-1.5 px-2 w-32">
+                        <div class="flex items-center justify-end gap-1">
+                            <span class="text-xs text-slate-500">S/</span>
+                            <input type="number" step="0.01" value="${round2(item.amount).toFixed(2)}"
+                                   onchange="updateResumenFija(${idx}, this.value)"
+                                   class="excel-input font-bold text-white text-xs">
+                        </div>
+                    </td>
+                `;
+                fijasTbody.appendChild(tr);
+            });
+            document.getElementById('resumen-fijas-total').textContent = formatSoles(sumFijas);
+
+            const varTbody = document.getElementById('resumen-variables-tbody');
+            let sumVar = 0;
+            varTbody.innerHTML = '';
+
+            state.deudasVariablesResumen.forEach((item, idx) => {
+                sumVar += round2(item.amount);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-obsidian-800/70';
+                tr.innerHTML = `
+                    <td class="py-2 px-2 font-semibold text-slate-200 text-xs">${escapeHtml(item.name)}</td>
+                    <td class="py-1.5 px-2 w-32">
+                        <div class="flex items-center justify-end gap-1">
+                            <span class="text-xs text-slate-500">S/</span>
+                            <input type="number" step="0.01" value="${round2(item.amount).toFixed(2)}"
+                                   onchange="updateResumenVariable(${idx}, this.value)"
+                                   class="excel-input font-bold text-indigo-300 text-xs">
+                        </div>
+                    </td>
+                `;
+                varTbody.appendChild(tr);
+            });
+            document.getElementById('resumen-variables-total').textContent = formatSoles(sumVar);
+
+            const container = document.getElementById('credit-schedules-container');
+            const yearFilter = document.getElementById('resumen-year-filter').value;
+            container.innerHTML = state.creditSchedules
+                .map((cred, cIdx) => buildCreditScheduleCardHtml(cred, cIdx, yearFilter))
+                .join('');
+        }
+
+        function renderBancosTab() {
+            const stats = getBankSummaryStats();
+            document.getElementById('bancos-grand-total-pending').textContent = formatSoles(stats.totalBankPending);
+            document.getElementById('bancos-grand-total-paid').textContent = `Pagado: ${formatSoles(stats.totalBankPaid)} de ${formatSoles(stats.totalBankScheduled)}`;
+
+            const cardsGrid = document.getElementById('bancos-cards-grid');
+            cardsGrid.innerHTML = stats.banks.map(b => {
+                const pctPaid = b.scheduled > 0 ? Math.round((b.paid / b.scheduled) * 100) : 0;
+                const shareTotal = stats.totalBankPending > 0 ? ((b.pending / stats.totalBankPending) * 100).toFixed(1) : '0.0';
+                return `
+                    <div class="bg-obsidian-850 rounded-2xl p-4 border border-obsidian-700 shadow-lg space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${escapeHtml(b.bank)}</span>
+                            <span class="text-[11px] font-bold text-slate-400">${shareTotal}% del total</span>
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">Deuda Pendiente</span>
+                            <div class="text-xl font-extrabold text-rose-400">${formatSoles(b.pending)}</div>
+                        </div>
+                        <div class="w-full bg-obsidian-950 rounded-full h-2 overflow-hidden border border-obsidian-700">
+                            <div class="bg-emerald-500 h-2 transition-all" style="width: ${pctPaid}%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="text-emerald-400 font-semibold">Pagado: ${formatSoles(b.paid)} (${pctPaid}%)</span>
+                            <span class="text-slate-400">Total: ${formatSoles(b.scheduled)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const filterSel = document.getElementById('bancos-filter-select');
+            const currentVal = filterSel.value || 'ALL';
+            filterSel.innerHTML = `<option value="ALL">Todos los bancos (${stats.banks.length})</option>` +
+                stats.banks.map(b => `<option value="${escapeHtml(b.bank)}">${escapeHtml(b.bank)} (${formatSoles(b.pending)})</option>`).join('');
+            if ([...filterSel.options].some(o => o.value === currentVal)) {
+                filterSel.value = currentVal;
+            }
+
+            const selectedBank = filterSel.value;
+            const schedContainer = document.getElementById('bancos-schedules-container');
+            const bankCards = state.creditSchedules
+                .map((cred, cIdx) => ({ cred, cIdx }))
+                .filter(({ cred }) => cred.isBank && (selectedBank === 'ALL' || (cred.badge || '').toUpperCase() === selectedBank));
+
+            schedContainer.innerHTML = bankCards
+                .map(({ cred, cIdx }) => buildCreditScheduleCardHtml(cred, cIdx, 'BOTH'))
+                .join('');
+        }
+
+        function toggleCreditPaid(credIdx, year, monthIdx, isChecked) {
+            const cred = state.creditSchedules[credIdx];
+            if (!cred) return;
+            if (year === 2026) cred.paid2026[monthIdx] = Boolean(isChecked);
+            else cred.paid2027[monthIdx] = Boolean(isChecked);
+
+            if (cred.isYapeLinked) {
+                const cpRow = state.yapeSchedule.find(r => r.year === year && r.monthIdx === monthIdx);
+                if (cpRow) cpRow.paid = Boolean(isChecked);
+            }
+
+            syncVariablesFromSchedules(false);
+            recalculateAndRenderAll();
+            saveToSupabaseClean();
+        }
+
+        function updateCreditCell(credIdx, year, monthIdx, val) {
+            const num = round2(val);
+            const cred = state.creditSchedules[credIdx];
+            if (year === 2026) cred.y2026[monthIdx] = num;
+            else cred.y2027[monthIdx] = num;
+
+            if (cred.isYapeLinked) {
+                const cpRow = state.yapeSchedule.find(r => r.year === year && r.monthIdx === monthIdx);
+                if (cpRow) cpRow.quota = num;
+            }
+            syncCreditsToBudget();
+            syncVariablesFromSchedules(false);
+            recalculateAndRenderAll();
+            saveToSupabaseClean();
+        }
+
+        function applyFixedDebtsToBudget() {
+            state.deudasFijasResumen.forEach(item => {
+                const targetFixed = state.budget.fixedRows.find(r => r.name.toUpperCase() === item.name.toUpperCase());
+                if (targetFixed) targetFixed.y2027 = new Array(12).fill(round2(item.amount));
+            });
+            recalculateAndRenderAll();
+            saveToSupabaseClean();
+        }
+
+        function updateResumenFija(idx, val) {
+            const num = round2(val);
+            const item = state.deudasFijasResumen[idx];
+            item.amount = num;
+            const targetFixed = state.budget.fixedRows.find(r => r.name.toUpperCase() === item.name.toUpperCase());
+            if (targetFixed) targetFixed.y2027 = new Array(12).fill(num);
+            recalculateAndRenderAll();
+            saveToSupabaseClean();
+        }
+
+        function updateResumenVariable(idx, val) {
+            state.deudasVariablesResumen[idx].amount = round2(val);
+            recalculateAndRenderAll();
+            saveToSupabaseClean();
+        }
+
+        function syncVariablesFromSchedules(shouldSave = true) {
+            const map = { 'dv_yape': 'cred_yape', 'dv_jose': 'cred_jose', 'dv_rosendo': 'cred_rosendo', 'dv_jhonny': 'cred_jhonny', 'dv_mama': 'cred_mama', 'dv_io': 'cred_io' };
+            state.deudasVariablesResumen.forEach(dv => {
+                if (dv.id === 'dv_bbva') {
+                    const c1 = state.creditSchedules.find(c => c.id === 'cred_bbva_temu');
+                    const c2 = state.creditSchedules.find(c => c.id === 'cred_bbva_izipay');
+                    const pendingSum = (c1 ? getCreditTotals(c1).pending : 0) + (c2 ? getCreditTotals(c2).pending : 0);
+                    dv.amount = round2(pendingSum);
+                } else if (map[dv.id]) {
+                    const cr = state.creditSchedules.find(c => c.id === map[dv.id]);
+                    if (cr) {
+                        dv.amount = getCreditTotals(cr).pending;
+                    }
+                }
+            });
+            if (shouldSave) {
+                recalculateAndRenderAll();
+                saveToSupabaseClean();
+            }
+        }
+
+        function openAddCreditModal() {
+            document.getElementById('add-credit-modal').classList.remove('hidden');
+        }
+
+        function closeAddCreditModal() {
+            document.getElementById('add-credit-modal').classList.add('hidden');
+        }
+
+        function submitNewCredit(event) {
+            event.preventDefault();
+            const bank = document.getElementById('new-cred-bank').value;
+            const name = document.getElementById('new-cred-name').value.trim();
+            const quota = round2(document.getElementById('new-cred-quota').value);
+            const months = parseInt(document.getElementById('new-cred-months').value, 10) || 1;
+            const startMonth = parseInt(document.getElementById('new-cred-start-month').value, 10) || 0;
+
+            const y2027 = new Array(12).fill(0);
+            for (let i = 0; i < months && (startMonth + i) < 12; i++) {
+                y2027[startMonth + i] = quota;
+            }
+
+            const varRowId = 'var_' + Date.now();
+            state.budget.variableRows.push({
+                id: varRowId,
+                name: name.toUpperCase(),
+                y2026: new Array(12).fill(0),
+                y2027: [...y2027]
+            });
+
+            state.creditSchedules.push({
+                id: 'cred_' + Date.now(),
+                name: name.toUpperCase(),
+                badge: bank,
+                isBank: !['PERSONAL'].includes(bank),
+                linkedBudgetRow: varRowId,
+                y2026: new Array(12).fill(0),
+                y2027,
+                paid2026: new Array(12).fill(false),
+                paid2027: new Array(12).fill(false)
+            });
+
+            closeAddCreditModal();
+            recalculateAndRenderAll();
+            saveToSupabaseClean();
+        }
+
+        function setBudgetYearView(view) {
+            budgetYearView = view;
+            ['2026', '2027', 'ALL'].forEach(v => {
+                const btn = document.getElementById(`btn-year-${v}`);
+                btn.className = v === view
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-sm transition'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+            });
+            renderPresupuestoTab(computeBudgetCalculations());
+        }
+
+        function renderPresupuestoTab(calc) {
+            const table = document.getElementById('budget-matrix-table');
+            let cols = [];
+            if (budgetYearView === '2026') {
+                for (let m = 0; m < 12; m++) cols.push({ year: 2026, m, label: `${MONTHS_SHORT[m]} 26` });
+            } else if (budgetYearView === '2027') {
+                for (let m = 0; m < 12; m++) cols.push({ year: 2027, m, label: `${MONTHS_SHORT[m]} 27` });
+            } else {
+                cols.push({ year: 2026, m: 11, label: 'Dic 2026' });
+                for (let m = 0; m < 12; m++) cols.push({ year: 2027, m, label: `${MONTHS_SHORT[m]} 2027` });
+            }
+
+            let html = `
+                <thead>
+                    <tr class="bg-obsidian-950 text-slate-300 text-[11px] font-bold uppercase border-b border-obsidian-700">
+                        <th class="py-3 px-3 sm:px-4 text-left bg-obsidian-950 sticky-col min-w-[160px] sm:min-w-[210px] border-r border-obsidian-700">Concepto</th>
+                        ${cols.map(c => `<th class="py-3 px-2 text-right min-w-[82px] ${c.year === 2026 ? 'bg-obsidian-900 text-amber-300' : ''}">${c.label}</th>`).join('')}
+                        <th class="py-3 px-3 text-right bg-obsidian-950 text-white min-w-[96px] border-l border-obsidian-700">Total</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-obsidian-700/70">
+            `;
+
+            html += `<tr class="bg-emerald-950/40"><td colspan="${cols.length + 2}" class="py-2 px-4 font-extrabold text-emerald-300 text-xs">1. INGRESOS Y SALDO INICIAL</td></tr>`;
+            html += `<tr class="bg-emerald-950/15">
+                <td class="py-2 px-3 sm:px-4 font-semibold text-slate-200 bg-obsidian-850 sticky-col border-r border-obsidian-700">SALDO INICIAL</td>
+                ${cols.map(c => {
+                    if (c.year === 2026 && c.m === 11) {
+                        return `<td class="p-1"><input type="number" step="0.01" value="${state.budget.initialSaldoDic2026.toFixed(2)}" onchange="updateInitialSaldo2026(this.value)" class="excel-input font-bold text-emerald-300 bg-emerald-500/10"></td>`;
+                    }
+                    const val = c.year === 2026 ? calc.y2026.saldoInicial[c.m] : calc.y2027.saldoInicial[c.m];
+                    return `<td class="py-2 px-2 text-right font-medium text-slate-400">${formatSoles(val)}</td>`;
+                }).join('')}
+                <td class="py-2 px-3 text-right font-semibold text-slate-500 bg-obsidian-900 border-l border-obsidian-700">—</td>
+            </tr>`;
+
+            state.budget.incomeRows.forEach((row, rIdx) => {
+                let rowSum = 0;
+                html += `<tr class="hover:bg-obsidian-800/60">
+                    <td class="py-1.5 px-3 sm:px-4 font-medium text-slate-200 bg-obsidian-850 sticky-col border-r border-obsidian-700">${escapeHtml(row.name)}</td>
+                    ${cols.map(c => {
+                        const val = c.year === 2026 ? round2(row.y2026[c.m]) : round2(row.y2027[c.m]);
+                        rowSum += val;
+                        return `<td class="p-1"><input type="number" step="0.01" value="${val > 0 ? val.toFixed(2) : ''}" placeholder="0.00" onchange="updateBudgetCell('income', ${rIdx}, ${c.year}, ${c.m}, this.value)" class="excel-input ${val > 0 ? 'font-bold text-emerald-300' : 'text-slate-500'}"></td>`;
+                    }).join('')}
+                    <td class="py-2 px-3 text-right font-bold text-emerald-300 bg-obsidian-900 border-l border-obsidian-700">${formatSoles(rowSum)}</td>
+                </tr>`;
+            });
+
+            let sumTotInc = 0;
+            html += `<tr class="bg-emerald-950/60 font-extrabold text-emerald-200">
+                <td class="py-2.5 px-3 sm:px-4 bg-emerald-950/90 sticky-col border-r border-emerald-800/60">TOTAL INGRESOS</td>
+                ${cols.map(c => {
+                    const val = c.year === 2026 ? calc.y2026.totalIngresos[c.m] : calc.y2027.totalIngresos[c.m];
+                    sumTotInc += val;
+                    return `<td class="py-2.5 px-2 text-right">${formatSoles(val)}</td>`;
+                }).join('')}
+                <td class="py-2.5 px-3 text-right bg-emerald-900/70 text-white border-l border-emerald-700/60">${formatSoles(sumTotInc)}</td>
+            </tr>`;
+
+            html += `<tr class="bg-obsidian-900"><td colspan="${cols.length + 2}" class="py-2 px-4 font-extrabold text-slate-200 text-xs">2. DEUDAS FIJAS</td></tr>`;
+
+            state.budget.fixedRows.forEach((row, rIdx) => {
+                let rowSum = 0;
+                html += `<tr class="hover:bg-obsidian-800/60">
+                    <td class="py-1.5 px-3 sm:px-4 font-medium text-slate-300 bg-obsidian-850 sticky-col border-r border-obsidian-700">${escapeHtml(row.name)}</td>
+                    ${cols.map(c => {
+                        const val = c.year === 2026 ? round2(row.y2026[c.m]) : round2(row.y2027[c.m]);
+                        rowSum += val;
+                        return `<td class="p-1"><input type="number" step="0.01" value="${val > 0 ? val.toFixed(2) : ''}" placeholder="0.00" onchange="updateBudgetCell('fixed', ${rIdx}, ${c.year}, ${c.m}, this.value)" class="excel-input text-slate-200"></td>`;
+                    }).join('')}
+                    <td class="py-2 px-3 text-right font-semibold text-slate-200 bg-obsidian-900 border-l border-obsidian-700">${formatSoles(rowSum)}</td>
+                </tr>`;
+            });
+
+            let sumTotFix = 0;
+            html += `<tr class="bg-obsidian-800/90 font-bold text-white">
+                <td class="py-2 px-3 sm:px-4 bg-obsidian-800 sticky-col border-r border-obsidian-700">TOTAL DEUDAS FIJAS</td>
+                ${cols.map(c => {
+                    const val = c.year === 2026 ? calc.y2026.totalFijas[c.m] : calc.y2027.totalFijas[c.m];
+                    sumTotFix += val;
+                    return `<td class="py-2 px-2 text-right">${formatSoles(val)}</td>`;
+                }).join('')}
+                <td class="py-2 px-3 text-right bg-obsidian-900 border-l border-obsidian-700">${formatSoles(sumTotFix)}</td>
+            </tr>`;
+
+            html += `<tr class="bg-rose-950/40"><td colspan="${cols.length + 2}" class="py-2 px-4 font-extrabold text-rose-300 text-xs">3. DEUDAS VARIABLES Y CRÉDITOS</td></tr>`;
+
+            state.budget.variableRows.forEach((row, rIdx) => {
+                let rowSum = 0;
+                html += `<tr class="hover:bg-obsidian-800/60">
+                    <td class="py-1.5 px-3 sm:px-4 font-medium text-slate-300 bg-obsidian-850 sticky-col border-r border-obsidian-700">${escapeHtml(row.name)}</td>
+                    ${cols.map(c => {
+                        const val = c.year === 2026 ? round2(row.y2026[c.m]) : round2(row.y2027[c.m]);
+                        rowSum += val;
+                        return `<td class="p-1"><input type="number" step="0.01" value="${val > 0 ? val.toFixed(2) : ''}" placeholder="0.00" onchange="updateBudgetCell('variable', ${rIdx}, ${c.year}, ${c.m}, this.value)" class="excel-input ${val > 0 ? 'font-semibold text-rose-300' : 'text-slate-500'}"></td>`;
+                    }).join('')}
+                    <td class="py-2 px-3 text-right font-semibold text-rose-300 bg-obsidian-900 border-l border-obsidian-700">${formatSoles(rowSum)}</td>
+                </tr>`;
+            });
+
+            let sumTotVar = 0;
+            html += `<tr class="bg-rose-950/60 font-bold text-rose-200">
+                <td class="py-2 px-3 sm:px-4 bg-rose-950/90 sticky-col border-r border-rose-800/60">TOTAL DEUDAS VARIABLES</td>
+                ${cols.map(c => {
+                    const val = c.year === 2026 ? calc.y2026.totalVariables[c.m] : calc.y2027.totalVariables[c.m];
+                    sumTotVar += val;
+                    return `<td class="py-2 px-2 text-right">${formatSoles(val)}</td>`;
+                }).join('')}
+                <td class="py-2 px-3 text-right bg-rose-900/70 text-white border-l border-rose-700/60">${formatSoles(sumTotVar)}</td>
+            </tr>`;
+
+            let sumTotEgr = 0;
+            html += `<tr class="bg-obsidian-950 text-white font-extrabold">
+                <td class="py-2.5 px-3 sm:px-4 bg-obsidian-950 sticky-col border-r border-obsidian-700">TOTAL EGRESOS</td>
+                ${cols.map(c => {
+                    const val = c.year === 2026 ? calc.y2026.totalEgresos[c.m] : calc.y2027.totalEgresos[c.m];
+                    sumTotEgr += val;
+                    return `<td class="py-2.5 px-2 text-right">${formatSoles(val)}</td>`;
+                }).join('')}
+                <td class="py-2.5 px-3 text-right bg-black border-l border-obsidian-700">${formatSoles(sumTotEgr)}</td>
+            </tr>`;
+
+            const lastCol = cols[cols.length - 1];
+            const finalClosingBalance = lastCol.year === 2026 ? calc.y2026.saldoFinal[lastCol.m] : calc.y2027.saldoFinal[lastCol.m];
+
+            html += `<tr class="bg-indigo-950 text-white font-extrabold text-sm">
+                <td class="py-3 px-3 sm:px-4 bg-indigo-950 sticky-col border-r border-indigo-800">SALDO FINAL</td>
+                ${cols.map(c => {
+                    const val = c.year === 2026 ? calc.y2026.saldoFinal[c.m] : calc.y2027.saldoFinal[c.m];
+                    return `<td class="py-3 px-2 text-right ${val >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${formatSoles(val)}</td>`;
+                }).join('')}
+                <td class="py-3 px-3 text-right bg-black text-emerald-300 border-l border-indigo-800">${formatSoles(finalClosingBalance)}</td>
+            </tr>`;
+
+            html += `</tbody>`;
+            table.innerHTML = html;
+        }
+
+        function updateInitialSaldo2026(val) {
+            state.budget.initialSaldoDic2026 = round2(val);
+            recalculateAndRenderAll();
+            saveToSupabaseClean();
+        }
+
+        function updateBudgetCell(section, rowIdx, year, monthIdx, val) {
+            const num = round2(val);
+            const list = section === 'income' ? state.budget.incomeRows : (section === 'fixed' ? state.budget.fixedRows : state.budget.variableRows);
+            if (year === 2026) list[rowIdx].y2026[monthIdx] = num;
+            else list[rowIdx].y2027[monthIdx] = num;
+            recalculateAndRenderAll();
+            saveToSupabaseClean();
+        }
+
+        function addBudgetRow(section) {
+            const name = section === 'income' ? 'Nuevo Ingreso Extra' : 'Nuevo Gasto Adicional';
+            const newRow = { id: 'custom_' + Date.now(), name, y2026: new Array(12).fill(0), y2027: new Array(12).fill(0) };
+            if (section === 'income') state.budget.incomeRows.push(newRow);
+            else state.budget.variableRows.push(newRow);
+            recalculateAndRenderAll();
+            saveToSupabaseClean();
+        }
+
+        function renderGeneralTab(calc) {
+            document.getElementById('chart-meta-2027').textContent = formatSoles(calc.y2027.saldoFinal[11]);
+
+            const table = document.getElementById('general-multiannual-table');
+            const tot26 = calc.y2026.saldoFinal[11];
+            const tot27 = calc.y2027.saldoFinal[11];
+
+            table.innerHTML = `
+                <thead>
+                    <tr class="bg-obsidian-950 text-slate-300 text-[11px] font-bold uppercase border-b border-obsidian-700">
+                        <th class="py-3 px-4 text-left bg-obsidian-950 sticky-col border-r border-obsidian-700 w-24">Año</th>
+                        ${MONTHS_SHORT.map(m => `<th class="py-3 px-2 text-right min-w-[82px]">${m}</th>`).join('')}
+                        <th class="py-3 px-3 text-right bg-black text-white border-l border-obsidian-700 min-w-[105px]">Cierre</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-obsidian-700/70">
+                    <tr class="bg-obsidian-900/40">
+                        <td class="py-2.5 px-4 font-extrabold text-slate-200 bg-obsidian-900 sticky-col border-r border-obsidian-700">2026</td>
+                        ${calc.y2026.saldoFinal.map((v, i) => `<td class="py-2.5 px-2 text-right ${i === 11 ? 'font-bold text-emerald-300 bg-emerald-500/10' : 'text-slate-500'}">${formatSoles(v)}</td>`).join('')}
+                        <td class="py-2.5 px-3 text-right font-extrabold text-emerald-300 bg-emerald-500/10 border-l border-obsidian-700">${formatSoles(tot26)}</td>
+                    </tr>
+                    <tr class="bg-indigo-950/20">
+                        <td class="py-2.5 px-4 font-extrabold text-indigo-300 bg-obsidian-900 sticky-col border-r border-obsidian-700">2027</td>
+                        ${calc.y2027.saldoFinal.map(v => `<td class="py-2.5 px-2 text-right font-bold text-white">${formatSoles(v)}</td>`).join('')}
+                        <td class="py-2.5 px-3 text-right font-extrabold text-indigo-300 bg-indigo-500/15 border-l border-obsidian-700">${formatSoles(tot27)}</td>
+                    </tr>
+                    ${['2028', '2029', '2030'].map(yr => {
+                        const arr = state.generalProjections['y' + yr];
+                        const closing = arr[11] || arr.reduce((a, b) => Math.max(a, round2(b)), 0);
+                        return `
+                            <tr class="hover:bg-obsidian-800/60">
+                                <td class="py-2 px-4 font-bold text-slate-200 bg-obsidian-850 sticky-col border-r border-obsidian-700">${yr}</td>
+                                ${arr.map((v, mIdx) => `
+                                    <td class="p-1">
+                                        <input type="number" step="0.01" value="${v > 0 ? round2(v).toFixed(2) : ''}" placeholder="0.00"
+                                               onchange="updateGeneralProj('${yr}', ${mIdx}, this.value)"
+                                               class="excel-input ${v > 0 ? 'font-bold text-white' : 'text-slate-500'}">
+                                    </td>
+                                `).join('')}
+                                <td class="py-2 px-3 text-right font-extrabold text-white bg-obsidian-900 border-l border-obsidian-700">${formatSoles(closing)}</td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </tbody>
+            `;
+
+            renderCharts(calc);
+        }
+
+        function updateGeneralProj(year, monthIdx, val) {
+            state.generalProjections['y' + year][monthIdx] = round2(val);
+            renderGeneralTab(computeBudgetCalculations());
+            saveToSupabaseClean();
+        }
+
+        function renderCharts(calc) {
+            const ctx1 = document.getElementById('saldoEvolutionChart').getContext('2d');
+            if (charts.saldo) charts.saldo.destroy();
+            const gradientSaldo = ctx1.createLinearGradient(0, 0, 0, 260);
+            gradientSaldo.addColorStop(0, 'rgba(99, 102, 241, 0.35)');
+            gradientSaldo.addColorStop(1, 'rgba(99, 102, 241, 0.01)');
+
+            charts.saldo = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['Dic 26', ...MONTHS_SHORT.map(m => `${m} 27`)],
+                    datasets: [{
+                        label: 'Saldo Final (S/)',
+                        data: [calc.y2026.saldoFinal[11], ...calc.y2027.saldoFinal],
+                        borderColor: '#818cf8',
+                        backgroundColor: gradientSaldo,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#10b981',
+                        pointBorderColor: '#0d111a',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        fill: true,
+                        tension: 0.35
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `Saldo: ${formatSoles(ctx.parsed.y)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#1e2638' }, ticks: { color: '#94a3b8', callback: v => 'S/ ' + v } },
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+
+            const ctx2 = document.getElementById('debtDoughnutChart').getContext('2d');
+            if (charts.doughnut) charts.doughnut.destroy();
+            const sumFijas = round2(state.deudasFijasResumen.reduce((a, b) => a + round2(b.amount), 0));
+            const sumVars = round2(state.deudasVariablesResumen.reduce((a, b) => a + round2(b.amount), 0));
+            const totalFV = sumFijas + sumVars;
+            const pctFijas = totalFV > 0 ? ((sumFijas / totalFV) * 100).toFixed(1) : '0.0';
+            const pctVars = totalFV > 0 ? ((sumVars / totalFV) * 100).toFixed(1) : '0.0';
+
+            charts.doughnut = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        `Deudas Fijas (${pctFijas}% — ${formatSoles(sumFijas)})`,
+                        `Deudas Variables (${pctVars}% — ${formatSoles(sumVars)})`
+                    ],
+                    datasets: [{
+                        data: [sumFijas, sumVars],
+                        backgroundColor: ['#f59e0b', '#6366f1'],
+                        hoverOffset: 8,
+                        borderWidth: 3,
+                        borderColor: '#0d111a'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '58%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#e2e8f0', padding: 14, font: { size: 12, weight: '600' } }
+                        },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: { weight: 'bold', size: 13 },
+                            formatter: (value, ctx) => {
+                                const sum = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                if (!sum) return '0%';
+                                return ((value / sum) * 100).toFixed(1) + '%';
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed;
+                                    const pct = totalFV > 0 ? ((val / totalFV) * 100).toFixed(1) : '0.0';
+                                    return `${formatSoles(val)} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const ctxBank = document.getElementById('bankShareChart').getContext('2d');
+            if (charts.bankShare) charts.bankShare.destroy();
+            const bankStats = getBankSummaryStats();
+            const bankLabels = bankStats.banks.map(b => {
+                const pct = bankStats.totalBankPending > 0 ? ((b.pending / bankStats.totalBankPending) * 100).toFixed(1) : '0.0';
+                return `${b.bank} (${pct}% — ${formatSoles(b.pending)})`;
+            });
+            const bankValues = bankStats.banks.map(b => b.pending);
+
+            charts.bankShare = new Chart(ctxBank, {
+                type: 'doughnut',
+                data: {
+                    labels: bankLabels,
+                    datasets: [{
+                        data: bankValues,
+                        backgroundColor: ['#3b82f6', '#a855f7', '#ef4444', '#14b8a6', '#f97316', '#eab308'],
+                        hoverOffset: 8,
+                        borderWidth: 3,
+                        borderColor: '#0d111a'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '58%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#e2e8f0', padding: 12, font: { size: 11, weight: '600' } }
+                        },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: { weight: 'bold', size: 12 },
+                            formatter: (value, ctx) => {
+                                const sum = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                if (!sum || !value) return '';
+                                const pct = (value / sum) * 100;
+                                return pct >= 4 ? pct.toFixed(1) + '%' : '';
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed;
+                                    const pct = bankStats.totalBankPending > 0 ? ((val / bankStats.totalBankPending) * 100).toFixed(1) : '0.0';
+                                    return `${formatSoles(val)} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const ctx3 = document.getElementById('incomeVsExpenseChart').getContext('2d');
+            if (charts.comp) charts.comp.destroy();
+            charts.comp = new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels: MONTHS_SHORT,
+                    datasets: [
+                        { label: 'Ingresos', data: calc.y2027.totalIngresos, backgroundColor: '#10b981', borderRadius: 6, order: 2 },
+                        { label: 'Egresos', data: calc.y2027.totalEgresos, backgroundColor: '#f43f5e', borderRadius: 6, order: 2 },
+                        {
+                            type: 'line',
+                            label: 'Saldo Final',
+                            data: calc.y2027.saldoFinal,
+                            borderColor: '#818cf8',
+                            backgroundColor: '#818cf8',
+                            borderWidth: 2.5,
+                            pointRadius: 3.5,
+                            tension: 0.3,
+                            order: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.dataset.label}: ${formatSoles(ctx.parsed.y)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#1e2638' }, ticks: { color: '#94a3b8', callback: v => 'S/ ' + v } },
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+        }
+
+        function renderCPTab() {
+            const tbody = document.getElementById('cp-schedule-tbody');
+            const tfoot = document.getElementById('cp-schedule-tfoot');
+            tbody.innerHTML = '';
+
+            let sumAmort = 0, sumInt = 0, sumQuota = 0, paidCount = 0, paidAmount = 0;
+
+            state.yapeSchedule.forEach((row, idx) => {
+                sumAmort += round2(row.amortization);
+                sumInt += round2(row.interest);
+                sumQuota += round2(row.quota);
+                if (row.paid) { paidCount++; paidAmount += round2(row.quota); }
+
+                const tr = document.createElement('tr');
+                tr.className = row.paid ? 'bg-emerald-950/25 text-slate-400' : 'hover:bg-obsidian-800/60';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 text-center font-bold text-slate-200">${row.num}</td>
+                    <td class="py-2.5 px-3 font-semibold text-white">${escapeHtml(row.monthLabel)}</td>
+                    <td class="py-2.5 px-3 text-center text-xs text-slate-400">${escapeHtml(row.dueDate)}</td>
+                    <td class="py-2.5 px-3 text-right font-mono text-xs text-slate-300">${formatSoles(row.capitalBalance)}</td>
+                    <td class="p-1.5 w-28"><input type="number" step="0.01" value="${round2(row.amortization).toFixed(2)}" onchange="updateCPCell(${idx}, 'amortization', this.value)" class="excel-input text-xs"></td>
+                    <td class="p-1.5 w-28"><input type="number" step="0.01" value="${round2(row.interest).toFixed(2)}" onchange="updateCPCell(${idx}, 'interest', this.value)" class="excel-input text-xs text-amber-300"></td>
+                    <td class="p-1.5 w-32"><input type="number" step="0.01" value="${round2(row.quota).toFixed(2)}" onchange="updateCPCell(${idx}, 'quota', this.value)" class="excel-input text-xs font-extrabold text-purple-300 bg-purple-500/10"></td>
+                    <td class="py-2.5 px-3 text-center">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" ${row.paid ? 'checked' : ''} onchange="toggleCPPaid(${idx}, this.checked)" class="w-4 h-4 rounded text-emerald-500">
+                            <span class="text-xs font-bold ${row.paid ? 'text-emerald-400' : 'text-slate-400'}">${row.paid ? 'Pagado' : 'Pendiente'}</span>
+                        </label>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="4" class="py-3 px-3 text-right uppercase text-xs text-slate-400">Totales:</td>
+                    <td class="py-3 px-3 text-right">${formatSoles(sumAmort)}</td>
+                    <td class="py-3 px-3 text-right text-amber-300">${formatSoles(sumInt)}</td>
+                    <td class="py-3 px-3 text-right text-purple-300">${formatSoles(sumQuota)}</td>
+                    <td class="py-3 px-3 text-center text-xs">${paidCount}/12</td>
+                </tr>
+            `;
+
+            document.getElementById('cp-total-interes').textContent = formatSoles(sumInt);
+            document.getElementById('cp-total-pagar').textContent = formatSoles(sumQuota);
+            document.getElementById('cp-cuotas-pagadas').textContent = `${paidCount} / 12`;
+            document.getElementById('cp-monto-pagado').textContent = `${formatSoles(paidAmount)}`;
+            document.getElementById('cp-saldo-pendiente').textContent = formatSoles(Math.max(0, sumQuota - paidAmount));
+        }
+
+        function updateCPCell(idx, field, val) {
+            state.yapeSchedule[idx][field] = round2(val);
+            if (field === 'quota') syncYapeCPToAll();
+            syncVariablesFromSchedules(false);
+            recalculateAndRenderAll();
+            saveToSupabaseClean();
+        }
+
+        function toggleCPPaid(idx, isChecked) {
+            state.yapeSchedule[idx].paid = isChecked;
+            syncYapeCPToAll();
+            syncVariablesFromSchedules(false);
+            recalculateAndRenderAll();
+            saveToSupabaseClean();
+        }
+
+        function exportFullWorkbook() {
+            const calc = computeBudgetCalculations();
+            const wb = XLSX.utils.book_new();
+            const wsPresupuesto = XLSX.utils.aoa_to_sheet([
+                ['CONCEPTO', 'Dic 2026', ...MONTHS_FULL.map(m => `${m} 2027`)],
+                ['SALDO INICIAL', state.budget.initialSaldoDic2026, ...calc.y2027.saldoInicial],
+                ...state.budget.incomeRows.map(r => [r.name, r.y2026[11], ...r.y2027]),
+                ['TOTAL INGRESOS', calc.y2026.totalIngresos[11], ...calc.y2027.totalIngresos],
+                ...state.budget.fixedRows.map(r => [r.name, r.y2026[11], ...r.y2027]),
+                ['TOTAL DEUDAS FIJAS', calc.y2026.totalFijas[11], ...calc.y2027.totalFijas],
+                ...state.budget.variableRows.map(r => [r.name, r.y2026[11], ...r.y2027]),
+                ['TOTAL DEUDAS VARIABLES', calc.y2026.totalVariables[11], ...calc.y2027.totalVariables],
+                ['TOTAL EGRESOS', calc.y2026.totalEgresos[11], ...calc.y2027.totalEgresos],
+                ['SALDO FINAL', calc.y2026.saldoFinal[11], ...calc.y2027.saldoFinal]
+            ]);
+            XLSX.utils.book_append_sheet(wb, wsPresupuesto, 'PRESUPUESTO');
+            XLSX.writeFile(wb, 'PRESUPUESTO_Actualizado.xlsx');
+            showToast('HECHO');
+        }
+
+        function confirmResetOriginal() {
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function executeResetOriginal() {
+            const keepSecurity = state.securityConfig;
+            state = getOriginalExcelData();
+            state.securityConfig = keepSecurity;
+            closeConfirmModal();
+            recalculateAndRenderAll();
+            saveToSupabaseClean();
+        }
+
+        function showToast(msg) {
+            const now = Date.now();
+            if (now - lastToastTime < 400) return;
+            lastToastTime = now;
+
+            const container = document.getElementById('toast-container');
+            container.innerHTML = '';
+
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-2xl border border-emerald-500 bg-obsidian-850 text-emerald-300 text-xs sm:text-sm font-extrabold tracking-wide';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span>${escapeHtml(msg)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 250);
+            }, 1500);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
