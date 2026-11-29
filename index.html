@@ -176,7 +176,7 @@
                 </div>
             </form>
 
-            <!-- 3. RESTABLECER CONTRASEÑA (DESDE ENLACE O PRUEBA DE RECUPERACIÓN APROBADA) -->
+            <!-- 3. RESTABLECER CONTRASEÑA -->
             <form id="recovery-form" onsubmit="handleUpdatePasswordSubmit(event)" class="hidden space-y-4">
                 <div class="text-xs font-semibold text-amber-300 bg-amber-950/40 border border-amber-700/50 rounded-xl p-3">
                     Verificación aprobada. Escribe tu nueva contraseña.
@@ -212,7 +212,7 @@
         </div>
     </div>
 
-    <!-- APLICACIÓN PRINCIPAL (ADENTRO DE LA SESIÓN) -->
+    <!-- APLICACIÓN PRINCIPAL -->
     <div id="app-shell" class="hidden min-h-screen flex flex-col">
         <header class="bg-obsidian-900/95 backdrop-blur-md border-b border-obsidian-700 sticky top-0 z-30">
             <div class="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
@@ -612,7 +612,7 @@
         </main>
     </div>
 
-    <!-- MODAL DE CONFIGURACIÓN (DENTRO DE LA SESIÓN) -->
+    <!-- MODAL DE CONFIGURACIÓN -->
     <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-obsidian-850 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-obsidian-700 space-y-5 my-auto">
             <div class="flex items-center justify-between border-b border-obsidian-700 pb-3.5">
@@ -622,7 +622,7 @@
                     </div>
                     <div>
                         <h3 class="font-extrabold text-white text-base">Configuración</h3>
-                        <p class="text-xs text-slate-400">Perfil, comprobación de correo/teléfono, autenticador 2FA y Face ID / Huella</p>
+                        <p class="text-xs text-slate-400">Perfil, comprobación real por correo/SMS, autenticador 2FA y Face ID / Huella</p>
                     </div>
                 </div>
                 <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white p-1.5"><i class="fa-solid fa-xmark text-lg"></i></button>
@@ -643,7 +643,7 @@
                 </button>
             </div>
 
-            <!-- 1. PERFIL Y COMPROBACIÓN DE CORREO / TELÉFONO -->
+            <!-- 1. PERFIL Y COMPROBACIÓN REAL DE CORREO / TELÉFONO -->
             <div id="cfg-sec-profile" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
@@ -669,17 +669,16 @@
                                class="flex-1 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs text-white">
                         <button type="button" onclick="sendVerificationCode('email')"
                                 class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shrink-0">
-                            Enviar código
+                            Enviar código al correo
                         </button>
                     </div>
                     <div id="verify-email-box" class="hidden flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
-                        <input id="verify-email-code-input" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Código de 6 dígitos"
-                               class="w-full sm:w-44 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-widest text-emerald-300">
+                        <input id="verify-email-code-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Código de 6 dígitos recibido"
+                               class="w-full sm:w-52 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-widest text-emerald-300">
                         <button type="button" onclick="confirmVerificationCode('email')"
                                 class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
                             Comprobar correo
                         </button>
-                        <span id="hint-email-code" class="text-[11px] text-amber-300 font-mono"></span>
                     </div>
                 </div>
 
@@ -698,13 +697,12 @@
                         </button>
                     </div>
                     <div id="verify-phone-box" class="hidden flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
-                        <input id="verify-phone-code-input" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Código SMS de 6 dígitos"
-                               class="w-full sm:w-44 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-widest text-emerald-300">
+                        <input id="verify-phone-code-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Código SMS de 6 dígitos"
+                               class="w-full sm:w-52 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-widest text-emerald-300">
                         <button type="button" onclick="confirmVerificationCode('phone')"
                                 class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
                             Comprobar teléfono
                         </button>
-                        <span id="hint-phone-code" class="text-[11px] text-amber-300 font-mono"></span>
                     </div>
                 </div>
 
@@ -730,7 +728,6 @@
                     </button>
                 </div>
 
-                <!-- PASO A: ESCANEAR QR O COPIAR CLAVE -->
                 <div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-indigo-300">Paso 1: Escanea el QR o copia la clave en tu app autenticadora</span>
@@ -752,12 +749,11 @@
                                     Copiar
                                 </button>
                             </div>
-                            <p class="text-[11px] text-slate-400">Abre Google Authenticator, Authy o similar, escanea el código de barras/QR o pega la clave, y pasa al siguiente paso.</p>
+                            <p class="text-[11px] text-slate-400">Abre Google Authenticator, Authy o similar, escanea el código o pega la clave, y pasa al siguiente paso.</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- PASO B: COMPROBAR LOS 6 DÍGITOS GENERADOS -->
                 <div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 space-y-3">
                     <label for="totp-verify-code-input" class="block text-xs font-bold text-emerald-300">
                         Paso 2: Comprobación — ingresa los 6 dígitos generados en el dispositivo
@@ -849,8 +845,7 @@
                     Enviar código al correo de recuperación
                 </button>
                 <div id="rec-backup-email-verify-box" class="hidden space-y-2 pt-1">
-                    <span id="rec-backup-email-code-hint" class="block text-[11px] font-mono text-amber-300"></span>
-                    <input id="rec-backup-email-code-input" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Código de 6 dígitos"
+                    <input id="rec-backup-email-code-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Código de 6 dígitos recibido en el correo"
                            class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-center text-sm font-mono font-bold tracking-widest text-emerald-300">
                     <button type="button" onclick="recoveryVerifyCodeAndProceed('backup-email')"
                             class="w-full py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
@@ -873,8 +868,7 @@
                     Enviar código SMS
                 </button>
                 <div id="rec-phone-verify-box" class="hidden space-y-2 pt-1">
-                    <span id="rec-phone-code-hint" class="block text-[11px] font-mono text-amber-300"></span>
-                    <input id="rec-phone-code-input" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Código SMS de 6 dígitos"
+                    <input id="rec-phone-code-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Código SMS de 6 dígitos recibido"
                            class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-center text-sm font-mono font-bold tracking-widest text-emerald-300">
                     <button type="button" onclick="recoveryVerifyCodeAndProceed('phone')"
                             class="w-full py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
@@ -986,6 +980,10 @@
         const SUPABASE_KEY = "sb_publishable_U3LkLMXYraHrtloLHjmxAg_UudqMjHM";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+        // Endpoints reales de envío (Supabase Edge Function, Resend/SendGrid proxy, Twilio/SMS webhook, etc.)
+        const RECOVERY_EMAIL_ENDPOINT = ""; // Ej: "https://mpezmaglxtuoipepjigy.supabase.co/functions/v1/send-recovery-email"
+        const RECOVERY_SMS_ENDPOINT = "";   // Ej: "https://mpezmaglxtuoipepjigy.supabase.co/functions/v1/send-recovery-sms"
+
         const STORAGE_KEY = 'presupuesto_xlsx_auth_v4';
         const RECOVERY_FLAG_KEY = 'presupuesto_recovery_active';
         const BIOMETRIC_CRED_KEY = 'presupuesto_biometric_cred_v1';
@@ -1004,11 +1002,13 @@
         let isPasswordRecoveryMode = false;
         let pendingTwoFactorSession = null;
 
-        // Estado temporal de comprobaciones y configuración TOTP
         let pendingEmailCode = '';
+        let pendingEmailExpiresAt = 0;
         let pendingPhoneCode = '';
+        let pendingPhoneExpiresAt = 0;
         let draftTotpSecret = '';
         let recoveryPendingCode = '';
+        let recoveryCodeExpiresAt = 0;
         let recoveryTargetEmail = '';
 
         /* ==================== TOTP REAL (RFC 6238 / SHA-1) ==================== */
@@ -1103,6 +1103,49 @@
                     colorLight: '#ffffff',
                     correctLevel: window.QRCode.CorrectLevel.M
                 });
+            }
+        }
+
+        /* ==================== ENVÍO EXTERNO REAL (CORREO / SMS) ==================== */
+        function generateSixDigitOtp() {
+            const arr = new Uint32Array(1);
+            window.crypto.getRandomValues(arr);
+            return String(100000 + (arr[0] % 900000));
+        }
+
+        async function dispatchRecoveryEmail(toEmail, code, purpose) {
+            if (!RECOVERY_EMAIL_ENDPOINT) {
+                throw new Error('Falta configurar RECOVERY_EMAIL_ENDPOINT (Edge Function / servicio de correo) para enviar códigos reales por correo.');
+            }
+            const res = await fetch(RECOVERY_EMAIL_ENDPOINT, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': `Bearer ${SUPABASE_KEY}`
+                },
+                body: JSON.stringify({ to: toEmail, code, purpose })
+            });
+            if (!res.ok) {
+                throw new Error('El proveedor de correo rechazó el envío del código.');
+            }
+        }
+
+        async function dispatchRecoverySms(toPhone, code, purpose) {
+            if (!RECOVERY_SMS_ENDPOINT) {
+                throw new Error('Falta configurar RECOVERY_SMS_ENDPOINT (pasarela SMS / Edge Function) para enviar códigos SMS reales al teléfono.');
+            }
+            const res = await fetch(RECOVERY_SMS_ENDPOINT, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': `Bearer ${SUPABASE_KEY}`
+                },
+                body: JSON.stringify({ to: toPhone, code, purpose })
+            });
+            if (!res.ok) {
+                throw new Error('El proveedor de SMS rechazó el envío del código.');
             }
         }
 
@@ -1697,7 +1740,7 @@
             showRecoveryMsg(`Enlace enviado a ${email}. Revisa tu bandeja.`);
         }
 
-        function recoverySendBackupEmailCode() {
+        async function recoverySendBackupEmailCode() {
             const backupEmail = document.getElementById('rec-backup-email-input').value.trim();
             const savedEmail = state.securityConfig.profile.recoveryEmail;
             if (!backupEmail) {
@@ -1708,14 +1751,22 @@
                 showRecoveryMsg('Ese correo no coincide con tu correo de recuperación guardado.', true);
                 return;
             }
-            recoveryPendingCode = String(Math.floor(100000 + Math.random() * 900000));
-            recoveryTargetEmail = backupEmail;
-            document.getElementById('rec-backup-email-code-hint').textContent = `Código enviado a ${backupEmail}: ${recoveryPendingCode}`;
-            document.getElementById('rec-backup-email-verify-box').classList.remove('hidden');
-            showRecoveryMsg('Código de 6 dígitos enviado al correo de recuperación.');
+
+            const code = generateSixDigitOtp();
+            try {
+                await dispatchRecoveryEmail(backupEmail, code, 'password_recovery');
+                recoveryPendingCode = code;
+                recoveryCodeExpiresAt = Date.now() + 10 * 60 * 1000;
+                recoveryTargetEmail = backupEmail;
+                document.getElementById('rec-backup-email-code-input').value = '';
+                document.getElementById('rec-backup-email-verify-box').classList.remove('hidden');
+                showRecoveryMsg(`Código enviado a ${backupEmail}. Revisa tu correo.`);
+            } catch (err) {
+                showRecoveryMsg(err.message, true);
+            }
         }
 
-        function recoverySendPhoneCode() {
+        async function recoverySendPhoneCode() {
             const phone = document.getElementById('rec-phone-input').value.trim();
             const savedPhone = state.securityConfig.profile.phone;
             if (!phone) {
@@ -1726,21 +1777,37 @@
                 showRecoveryMsg('Ese número no coincide con tu teléfono guardado.', true);
                 return;
             }
-            recoveryPendingCode = String(Math.floor(100000 + Math.random() * 900000));
-            document.getElementById('rec-phone-code-hint').textContent = `SMS enviado a ${phone}: ${recoveryPendingCode}`;
-            document.getElementById('rec-phone-verify-box').classList.remove('hidden');
-            showRecoveryMsg('Código SMS de 6 dígitos enviado.');
+
+            const code = generateSixDigitOtp();
+            try {
+                await dispatchRecoverySms(phone, code, 'password_recovery');
+                recoveryPendingCode = code;
+                recoveryCodeExpiresAt = Date.now() + 10 * 60 * 1000;
+                document.getElementById('rec-phone-code-input').value = '';
+                document.getElementById('rec-phone-verify-box').classList.remove('hidden');
+                showRecoveryMsg(`SMS enviado a ${phone}. Revisa tus mensajes.`);
+            } catch (err) {
+                showRecoveryMsg(err.message, true);
+            }
         }
 
         async function recoveryVerifyCodeAndProceed(channel) {
             if (channel === 'backup-email') {
                 const entered = document.getElementById('rec-backup-email-code-input').value.trim();
+                if (!recoveryPendingCode || Date.now() > recoveryCodeExpiresAt) {
+                    showRecoveryMsg('El código venció. Solicita uno nuevo.', true);
+                    return;
+                }
                 if (!entered || entered !== recoveryPendingCode) {
                     showRecoveryMsg('Código de correo incorrecto.', true);
                     return;
                 }
             } else if (channel === 'phone') {
                 const entered = document.getElementById('rec-phone-code-input').value.trim();
+                if (!recoveryPendingCode || Date.now() > recoveryCodeExpiresAt) {
+                    showRecoveryMsg('El código SMS venció. Solicita uno nuevo.', true);
+                    return;
+                }
                 if (!entered || entered !== recoveryPendingCode) {
                     showRecoveryMsg('Código SMS incorrecto.', true);
                     return;
@@ -1759,6 +1826,7 @@
                 }
             }
 
+            recoveryPendingCode = '';
             closeRecoveryFlowModal();
             setRecoveryMode(true);
             showToast('VERIFICADO');
@@ -1816,30 +1884,48 @@
             }
         }
 
-        function sendVerificationCode(type) {
-            const code = String(Math.floor(100000 + Math.random() * 900000));
+        async function sendVerificationCode(type) {
+            const errEl = document.getElementById('cfg-profile-error');
+            errEl.classList.add('hidden');
+            const code = generateSixDigitOtp();
+
             if (type === 'email') {
                 const emailVal = document.getElementById('cfg-recovery-email').value.trim();
                 if (!emailVal) {
-                    showToast('FALTA CORREO');
+                    errEl.textContent = 'Ingresa un correo de recuperación antes de enviar el código.';
+                    errEl.classList.remove('hidden');
                     return;
                 }
-                pendingEmailCode = code;
-                document.getElementById('hint-email-code').textContent = `Código: ${code}`;
-                document.getElementById('verify-email-code-input').value = '';
-                document.getElementById('verify-email-box').classList.remove('hidden');
+                try {
+                    await dispatchRecoveryEmail(emailVal, code, 'verify_recovery_email');
+                    pendingEmailCode = code;
+                    pendingEmailExpiresAt = Date.now() + 10 * 60 * 1000;
+                    document.getElementById('verify-email-code-input').value = '';
+                    document.getElementById('verify-email-box').classList.remove('hidden');
+                    showToast('CORREO ENVIADO');
+                } catch (err) {
+                    errEl.textContent = err.message;
+                    errEl.classList.remove('hidden');
+                }
             } else {
                 const phoneVal = document.getElementById('cfg-phone').value.trim();
                 if (!phoneVal) {
-                    showToast('FALTA TELÉFONO');
+                    errEl.textContent = 'Ingresa un número de teléfono antes de enviar el SMS.';
+                    errEl.classList.remove('hidden');
                     return;
                 }
-                pendingPhoneCode = code;
-                document.getElementById('hint-phone-code').textContent = `SMS: ${code}`;
-                document.getElementById('verify-phone-code-input').value = '';
-                document.getElementById('verify-phone-box').classList.remove('hidden');
+                try {
+                    await dispatchRecoverySms(phoneVal, code, 'verify_recovery_phone');
+                    pendingPhoneCode = code;
+                    pendingPhoneExpiresAt = Date.now() + 10 * 60 * 1000;
+                    document.getElementById('verify-phone-code-input').value = '';
+                    document.getElementById('verify-phone-box').classList.remove('hidden');
+                    showToast('SMS ENVIADO');
+                } catch (err) {
+                    errEl.textContent = err.message;
+                    errEl.classList.remove('hidden');
+                }
             }
-            showToast('CÓDIGO ENVIADO');
         }
 
         function confirmVerificationCode(type) {
@@ -1848,6 +1934,11 @@
 
             if (type === 'email') {
                 const inputVal = document.getElementById('verify-email-code-input').value.trim();
+                if (!pendingEmailCode || Date.now() > pendingEmailExpiresAt) {
+                    errEl.textContent = 'El código del correo venció. Solicita uno nuevo.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
                 if (!inputVal || inputVal !== pendingEmailCode) {
                     errEl.textContent = 'Error: el código de 6 dígitos del correo de recuperación no coincide.';
                     errEl.classList.remove('hidden');
@@ -1855,9 +1946,15 @@
                 }
                 state.securityConfig.profile.recoveryEmail = document.getElementById('cfg-recovery-email').value.trim();
                 state.securityConfig.profile.emailVerified = true;
+                pendingEmailCode = '';
                 document.getElementById('verify-email-box').classList.add('hidden');
             } else {
                 const inputVal = document.getElementById('verify-phone-code-input').value.trim();
+                if (!pendingPhoneCode || Date.now() > pendingPhoneExpiresAt) {
+                    errEl.textContent = 'El código SMS venció. Solicita uno nuevo.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
                 if (!inputVal || inputVal !== pendingPhoneCode) {
                     errEl.textContent = 'Error: el código SMS de 6 dígitos del teléfono no coincide.';
                     errEl.classList.remove('hidden');
@@ -1865,6 +1962,7 @@
                 }
                 state.securityConfig.profile.phone = document.getElementById('cfg-phone').value.trim();
                 state.securityConfig.profile.phoneVerified = true;
+                pendingPhoneCode = '';
                 document.getElementById('verify-phone-box').classList.add('hidden');
             }
 
