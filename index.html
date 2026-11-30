@@ -157,10 +157,10 @@ function forceFullUiRefresh() {
     const metaEl = document.getElementById('chart-meta-2027');
     if (metaEl) metaEl.textContent = formatSoles(calc.y2027.saldoFinal[11]);
     renderSmartRecommendations(calc);
-    charts.saldo = null;
-    charts.comp = null;
-    charts.bankShare = null;
-    charts.annual = null;
+    if (charts.saldo) { charts.saldo.destroy(); charts.saldo = null; }
+    if (charts.comp) { charts.comp.destroy(); charts.comp = null; }
+    if (charts.bankShare) { charts.bankShare.destroy(); charts.bankShare = null; }
+    if (charts.annual) { charts.annual.destroy(); charts.annual = null; }
   }
 }
 
@@ -192,6 +192,7 @@ async function refreshFromSupabaseManual(showDoneToast = true) {
     const { data: rows, error } = await sb
       .from('presupuesto_mensual')
       .select('anio, mes, rubro, tipo, monto, updated_at')
+      .not('rubro', 'like', '_STATE_CHUNK_%')
       .order('updated_at', { ascending: false });
 
     if (error) {
@@ -201,7 +202,13 @@ async function refreshFromSupabaseManual(showDoneToast = true) {
 
     if (rows && rows.length > 0) {
       isApplyingRemote = true;
-      applyCloudPayload(rows);
+      const appliedFull = applyCloudPayload(rows);
+      if (!appliedFull) {
+        applyDbRowsToState(rows);
+        state.updatedAt = rows[0].updated_at || new Date().toISOString();
+        persistLocalState();
+        forceFullUiRefresh();
+      }
       isApplyingRemote = false;
     }
 
@@ -244,7 +251,7 @@ async function refreshFromSupabaseManual(showDoneToast = true) {
 function applyDbRowsToState(rows) {
   rows.forEach(r => {
     const rubroUpper = (r.rubro || '').toUpperCase().trim();
-    if (rubroUpper === FULL_STATE_KEY) return;
+    if (!rubroUpper || rubroUpper === FULL_STATE_KEY) return;
     const monto = round2(r.monto);
     const mesUpper = (r.mes || '').toUpperCase().trim();
     const mIdx = MONTHS_FULL.findIndex(m => m.toUpperCase() === mesUpper);
@@ -256,24 +263,11 @@ function applyDbRowsToState(rows) {
 
     if (mIdx >= 0 && (r.anio === 2026 || r.anio === 2027)) {
       const targetArr = r.anio === 2026 ? 'y2026' : 'y2027';
-      let incRow = state.budget.incomeRows.find(x => x.name.toUpperCase() === rubroUpper);
-      let fixRow = state.budget.fixedRows.find(x => x.name.toUpperCase() === rubroUpper);
-      let varRow = state.budget.variableRows.find(x => x.name.toUpperCase() === rubroUpper);
-
-      if (!incRow && !fixRow && !varRow) {
-        const newRow = {
-          id: 'sync_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          name: r.rubro,
-          y2026: new Array(12).fill(0),
-          y2027: new Array(12).fill(0)
-        };
-        if (r.tipo === 'ingreso') { state.budget.incomeRows.push(newRow); incRow = newRow; }
-        else if (r.tipo === 'deuda_fija') { state.budget.fixedRows.push(newRow); fixRow = newRow; }
-        else { state.budget.variableRows.push(newRow); varRow = newRow; }
-      }
-
+      const incRow = state.budget.incomeRows.find(x => x.name.toUpperCase() === rubroUpper);
       if (incRow) incRow[targetArr][mIdx] = monto;
+      const fixRow = state.budget.fixedRows.find(x => x.name.toUpperCase() === rubroUpper);
       if (fixRow) fixRow[targetArr][mIdx] = monto;
+      const varRow = state.budget.variableRows.find(x => x.name.toUpperCase() === rubroUpper);
       if (varRow) varRow[targetArr][mIdx] = monto;
     }
   });
@@ -354,14 +348,47 @@ async function saveToSupabaseClean() {
 function subscribeRealtime() {
   if (realtimeChannel) sb.removeChannel(realtimeChannel);
   realtimeChannel = sb
-    .channel('presupuesto-live-' + Date.now())
+    .channel('presupuesto-auth-sync-' + Date.now())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'presupuesto_mensual' }, (payload) => {
       if (isApplyingRemote || isPasswordRecoveryMode) return;
       if (Date.now() - lastLocalSaveStamp < 1200) return;
       const r = payload.new;
-      if (!r) return;
+      if (!r || !r.rubro || String(r.rubro).startsWith('_STATE_CHUNK_')) return;
       isApplyingRemote = true;
-      applyCloudPayload([r]);
+      if ((r.rubro || '').trim() === FULL_STATE_KEY) {
+        applyCloudPayload([r]);
+      } else {
+        applyDbRowsToState([r]);
+        state.updatedAt = r.updated_at || new Date().toISOString();
+        persistLocalState();
+        forceFullUiRefresh();
+      }
+      isApplyingRemote = false;
+      setSyncBadge(true, 'Sync');
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'cronograma_yape' }, (payload) => {
+      if (isApplyingRemote || isPasswordRecoveryMode) return;
+      if (Date.now() - lastLocalSaveStamp < 1200) return;
+      const yr = payload.new;
+      if (!yr) return;
+      isApplyingRemote = true;
+      const yapeCred = state.creditSchedules.find(c => c.id === 'cred_yape');
+      const match = state.yapeSchedule.find(x => x.num === yr.cuota_nro);
+      if (match) {
+        if (typeof yr.pagado === 'boolean') match.paid = yr.pagado;
+        if (typeof yr.cuota === 'number') match.quota = round2(yr.cuota);
+        if (yapeCred) {
+          if (match.year === 2026) {
+            yapeCred.y2026[match.monthIdx] = match.quota;
+            yapeCred.paid2026[match.monthIdx] = match.paid;
+          } else if (match.year === 2027) {
+            yapeCred.y2027[match.monthIdx] = match.quota;
+            yapeCred.paid2027[match.monthIdx] = match.paid;
+          }
+        }
+      }
+      persistLocalState();
+      forceFullUiRefresh();
       isApplyingRemote = false;
       setSyncBadge(true, 'Sync');
     })
