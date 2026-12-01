@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRESUPUESTO — Control Financiero Personal 2026-2030 · V4</title>
+<title>PRESUPUESTO — Control Financiero Personal 2026-2030 · V5</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -633,7 +633,7 @@ Restaurar
 </div>
 <div class="flex flex-col sm:flex-row gap-2">
 <input id="cfg-recovery-email" type="email" placeholder="respaldo@ejemplo.com" class="flex-1 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs text-white">
-<p class="text-[10px] text-slate-500">Se verifica mediante un código enviado desde el servidor. Este correo queda como contacto alternativo; los enlaces de restablecimiento de contraseña siguen llegando al correo principal de tu cuenta.</p>
+<p class="text-[10px] text-slate-500">Se verifica mediante un código enviado desde el servidor. Este correo se verifica desde el servidor y puede usarse para recuperar tu contraseña. La dirección no se muestra en la pantalla de inicio de sesión.</p>
 <button type="button" onclick="sendVerificationCode('email')" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shrink-0">Enviar código</button>
 </div>
 <div id="verify-email-box" class="hidden flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
@@ -895,40 +895,40 @@ Restaurar
 </div>
 
 <div id="rec-step-current-email" class="space-y-3">
-<p class="text-xs text-slate-300">1. Ingresa tu correo actual vinculado para enviar el enlace de restablecimiento.</p>
-<input id="rec-current-email-input" type="email" placeholder="correo-actual@ejemplo.com" class="w-full px-3 py-2.5 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white">
-<button type="button" onclick="recoverySendCurrentEmailLink()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white">Enviar enlace al correo actual</button>
-<button type="button" onclick="switchRecoveryStep('recovery-email')" class="w-full py-2 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30">Usar correo de recuperación</button>
+<p class="text-xs text-slate-300">Escribe el correo principal de tu cuenta. Por seguridad, no mostramos ni completamos automáticamente ninguna dirección guardada.</p>
+<label for="rec-current-email-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Correo principal</label>
+<input id="rec-current-email-input" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="tu-correo-principal@ejemplo.com" class="w-full px-3 py-2.5 rounded-xl bg-obsidian-900 border border-obsidian-700 text-sm text-white">
+<button type="button" onclick="recoveryShowOptions()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white">Continuar</button>
+</div>
+
+<div id="rec-step-options" class="hidden space-y-3">
+<p class="text-xs text-slate-300">Selecciona cómo deseas recuperar el acceso. No mostraremos tu correo alternativo: el servidor enviará el código al contacto previamente verificado.</p>
+<button type="button" onclick="recoverySendCurrentEmailLink()" class="w-full py-3 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white">Enviar enlace al correo principal</button>
+<button type="button" onclick="recoverySendBackupEmailCode()" class="w-full py-3 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">Enviar código al correo alternativo verificado</button>
+<div class="rounded-xl border border-obsidian-700 bg-obsidian-900/80 p-3 space-y-1">
+<p class="text-[11px] font-semibold text-slate-200">Otros métodos de seguridad</p>
+<p class="text-[10px] text-slate-400">Google Authenticator se utiliza como segundo factor después de validar tu contraseña; no sustituye por sí solo el proceso de recuperación. La recuperación por SMS no está habilitada porque aún no hay un proveedor telefónico conectado.</p>
+</div>
+<button type="button" onclick="switchRecoveryStep('current-email')" class="w-full py-2 text-xs font-semibold text-slate-400 hover:text-white">Cambiar correo principal</button>
 </div>
 
 <div id="rec-step-recovery-email" class="hidden space-y-3">
-<p class="text-xs text-slate-300">2. Escribe tu correo de recuperación para enviar el código de 6 dígitos.</p>
-<input id="rec-backup-email-input" type="email" placeholder="correo-recuperacion@ejemplo.com" class="w-full px-3 py-2.5 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white">
-<button type="button" onclick="recoverySendBackupEmailCode()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">Enviar código</button>
-<div id="rec-backup-email-verify-box" class="hidden space-y-2 pt-1">
-<span id="rec-backup-email-code-hint" class="block text-[11px] font-mono text-amber-300"></span>
-<input id="rec-backup-email-code-input" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Código de 6 dígitos" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-center text-sm font-mono font-bold tracking-widest text-emerald-300">
-<button type="button" onclick="recoveryVerifyCodeAndProceed('backup-email')" class="w-full py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Comprobar código</button>
+<p class="text-xs text-slate-300">Hemos procesado la solicitud. Si tu cuenta tiene un correo alternativo verificado, recibirás allí un código de seis dígitos.</p>
+<div id="rec-backup-email-verify-box" class="space-y-2 pt-1">
+<label for="rec-backup-email-code-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Código de verificación</label>
+<input id="rec-backup-email-code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" class="w-full px-3 py-3 rounded-xl bg-obsidian-950 border border-obsidian-700 text-center text-lg font-mono font-bold tracking-widest text-emerald-300">
+<button type="button" onclick="recoveryVerifyCodeAndProceed('backup-email')" class="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Verificar código</button>
 </div>
-<button type="button" disabled class="w-full py-2 rounded-xl text-xs font-semibold text-slate-500 bg-obsidian-800 border border-obsidian-700 cursor-not-allowed">Recuperación SMS no configurada</button>
+<button type="button" onclick="switchRecoveryStep('options')" class="w-full py-2 text-xs font-semibold text-slate-400 hover:text-white">Volver a opciones</button>
 </div>
 
-<div id="rec-step-phone" class="hidden space-y-3">
-<p class="text-xs text-slate-300">3. Confirma tu teléfono para enviar el código SMS de 6 dígitos.</p>
-<input id="rec-phone-input" type="tel" placeholder="+51 900 000 000" class="w-full px-3 py-2.5 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white">
-<button type="button" onclick="recoverySendPhoneCode()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">Enviar código SMS</button>
-<div id="rec-phone-verify-box" class="hidden space-y-2 pt-1">
-<span id="rec-phone-code-hint" class="block text-[11px] font-mono text-amber-300"></span>
-<input id="rec-phone-code-input" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Código SMS de 6 dígitos" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-center text-sm font-mono font-bold tracking-widest text-emerald-300">
-<button type="button" onclick="recoveryVerifyCodeAndProceed('phone')" class="w-full py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Comprobar SMS</button>
-</div>
-<button type="button" onclick="switchRecoveryStep('totp')" class="w-full py-2 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30">Usar Autenticador (6 dígitos)</button>
-</div>
-
-<div id="rec-step-totp" class="hidden space-y-3">
-<p class="text-xs text-slate-300">4. Ingresa los <strong>6 dígitos</strong> de tu aplicación autenticadora.</p>
-<input id="rec-totp-code-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="000000" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-center text-lg font-extrabold tracking-[0.35em] text-white">
-<button type="button" onclick="recoveryVerifyCodeAndProceed('totp')" class="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Comprobar Autenticador</button>
+<div id="rec-step-new-password" class="hidden space-y-3">
+<p class="text-xs text-emerald-300 font-semibold">Correo alternativo verificado. Ahora crea una contraseña nueva.</p>
+<label for="rec-new-password" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Nueva contraseña</label>
+<input id="rec-new-password" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="Mínimo 10 caracteres" class="w-full px-3 py-2.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white">
+<label for="rec-confirm-password" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Confirmar contraseña</label>
+<input id="rec-confirm-password" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="Repite la nueva contraseña" class="w-full px-3 py-2.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white">
+<button type="button" onclick="recoveryCompletePasswordReset()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Guardar nueva contraseña</button>
 </div>
 
 <p id="rec-flow-msg" class="hidden text-xs font-semibold rounded-xl px-3 py-2"></p>
@@ -1012,7 +1012,7 @@ Restaurar
 </div>
 </div>
 </div>
-<script>(()=>{window.ChartDataLabels&&Chart.register(ChartDataLabels),window.pdfjsLib&&window.pdfjsLib.GlobalWorkerOptions&&(window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js");const fe="davidburgosrodriguez133@gmail.com",V="presupuesto_dirty_at_v1";let Q=Promise.resolve(),T=null,q=null,k="yape",z="income",syncBusy=false,activeUserId=null;const _=[],ee=[],ot=40,E=window.supabase.createClient("https://mpezmaglxtuoipepjigy.supabase.co","sb_publishable_U3LkLMXYraHrtloLHjmxAg_UudqMjHM"),ge="presupuesto_xlsx_auth_v4",be="presupuesto_recovery_active",ie="presupuesto_biometric_cred_v1",P="presupuesto_session_locked_v1",O=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Set","Oct","Nov","Dic"],R=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Setiembre","Octubre","Noviembre","Diciembre"];let D="resumen",ye="2027",L={saldo:null,doughnut:null,bankShare:null,comp:null},j=!1,Oe=0,Y=null,M=!1,G=!1,J=null,_e="",Pe="",F="",N="",De="",pendingMfaFactorId=null,pendingMfaEnrollmentId=null;const je="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";function he(e=32){const t=new Uint8Array(e);window.crypto.getRandomValues(t);let n="";for(let a=0;a<e;a++)n+=je[t[a]%32];return n}function it(e){const t=(e||"").toUpperCase().replace(/[^A-Z2-7]/g,"");let n=0,a=0;const o=[];for(let d=0;d<t.length;d++){const i=je.indexOf(t[d]);i<0||(a=a<<5|i,n+=5,n>=8&&(o.push(a>>>n-8&255),n-=8))}return new Uint8Array(o)}async function st(e,t){const n=await window.crypto.subtle.importKey("raw",e,{name:"HMAC",hash:{name:"SHA-1"}},!1,["sign"]),a=await window.crypto.subtle.sign("HMAC",n,t);return new Uint8Array(a)}async function dt(e,t=0){const n=it(e);if(!n.length)return null;const a=Math.floor(Date.now()/1e3);let o=Math.floor(a/30)+t;const d=new Uint8Array(8);for(let f=7;f>=0;f--)d[f]=o&255,o=Math.floor(o/256);const i=await st(n,d),r=i[i.length-1]&15,m=(i[r]&127)<<24|(i[r+1]&255)<<16|(i[r+2]&255)<<8|i[r+3]&255;return String(m%1e6).padStart(6,"0")}async function xe(e,t){const n=String(t||"").trim();if(!/^[0-9]{6}$/.test(n)||!e)return!1;for(const a of[-1,0,1])if(await dt(e,a)===n)return!0;return!1}function rt(e,t){const n="PresupuestoPersonal",a=(t||"usuario").trim().replace(/\s+/g,"_")||"usuario",o=(e||"").toUpperCase().replace(/[^A-Z2-7]/g,"");return`otpauth://totp/${n}:${encodeURIComponent(a)}?secret=${o}&issuer=${n}&algorithm=SHA1&digits=6&period=30`}function lt(e,t){const n=document.getElementById("totp-qr-container");if(!n)return;n.innerHTML="";const a=rt(e,t);if(typeof window.qrcode=="function"){const o=window.qrcode(0,"M");o.addData(a),o.make(),n.innerHTML=o.createSvgTag(6,4);const d=n.querySelector("svg");d&&(d.style.width="180px",d.style.height="180px",d.style.display="block")}}async function Me(email){
+<script>(()=>{window.ChartDataLabels&&Chart.register(ChartDataLabels),window.pdfjsLib&&window.pdfjsLib.GlobalWorkerOptions&&(window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js");const V="presupuesto_dirty_at_v1";let Q=Promise.resolve(),T=null,q=null,k="yape",z="income",syncBusy=false,activeUserId=null;const _=[],ee=[],ot=40,E=window.supabase.createClient("https://mpezmaglxtuoipepjigy.supabase.co","sb_publishable_U3LkLMXYraHrtloLHjmxAg_UudqMjHM"),ge="presupuesto_xlsx_auth_v4",be="presupuesto_recovery_active",ie="presupuesto_biometric_cred_v1",P="presupuesto_session_locked_v1",O=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Set","Oct","Nov","Dic"],R=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Setiembre","Octubre","Noviembre","Diciembre"];let D="resumen",ye="2027",L={saldo:null,doughnut:null,bankShare:null,comp:null},j=!1,Oe=0,Y=null,M=!1,G=!1,J=null,_e="",Pe="",F="",N="",De="",pendingMfaFactorId=null,pendingMfaEnrollmentId=null;const je="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";function he(e=32){const t=new Uint8Array(e);window.crypto.getRandomValues(t);let n="";for(let a=0;a<e;a++)n+=je[t[a]%32];return n}function it(e){const t=(e||"").toUpperCase().replace(/[^A-Z2-7]/g,"");let n=0,a=0;const o=[];for(let d=0;d<t.length;d++){const i=je.indexOf(t[d]);i<0||(a=a<<5|i,n+=5,n>=8&&(o.push(a>>>n-8&255),n-=8))}return new Uint8Array(o)}async function st(e,t){const n=await window.crypto.subtle.importKey("raw",e,{name:"HMAC",hash:{name:"SHA-1"}},!1,["sign"]),a=await window.crypto.subtle.sign("HMAC",n,t);return new Uint8Array(a)}async function dt(e,t=0){const n=it(e);if(!n.length)return null;const a=Math.floor(Date.now()/1e3);let o=Math.floor(a/30)+t;const d=new Uint8Array(8);for(let f=7;f>=0;f--)d[f]=o&255,o=Math.floor(o/256);const i=await st(n,d),r=i[i.length-1]&15,m=(i[r]&127)<<24|(i[r+1]&255)<<16|(i[r+2]&255)<<8|i[r+3]&255;return String(m%1e6).padStart(6,"0")}async function xe(e,t){const n=String(t||"").trim();if(!/^[0-9]{6}$/.test(n)||!e)return!1;for(const a of[-1,0,1])if(await dt(e,a)===n)return!0;return!1}function rt(e,t){const n="PresupuestoPersonal",a=(t||"usuario").trim().replace(/\s+/g,"_")||"usuario",o=(e||"").toUpperCase().replace(/[^A-Z2-7]/g,"");return`otpauth://totp/${n}:${encodeURIComponent(a)}?secret=${o}&issuer=${n}&algorithm=SHA1&digits=6&period=30`}function lt(e,t){const n=document.getElementById("totp-qr-container");if(!n)return;n.innerHTML="";const a=rt(e,t);if(typeof window.qrcode=="function"){const o=window.qrcode(0,"M");o.addData(a),o.make(),n.innerHTML=o.createSvgTag(6,4);const d=n.querySelector("svg");d&&(d.style.width="180px",d.style.height="180px",d.style.display="block")}}async function Me(email){
  try{
   const clean=String(email||"").trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean))return{ok:false,errorMsg:"Ingresa un correo válido."};
@@ -1075,23 +1075,107 @@ async function Ce(session){
   const email=J?.user?.email||document.getElementById("login-email").value.trim();
   J=null;await Be(email);v("VERIFICACIÓN COMPLETADA");
  }catch(err){errorBox.textContent=err?.message||"No se pudo verificar el código.";errorBox.classList.remove("hidden")}
-}async function yt(){const e=document.getElementById("login-error");e.classList.add("hidden");try{const t=localStorage.getItem(ie);if(!t||!window.PublicKeyCredential){e.textContent="No hay Face ID / Huella vinculado en este dispositivo.",e.classList.remove("hidden");return}const n=atob(t),a=new Uint8Array(n.length);for(let i=0;i<n.length;i++)a[i]=n.charCodeAt(i);const o=new Uint8Array(32);window.crypto.getRandomValues(o),await navigator.credentials.get({publicKey:{challenge:o,allowCredentials:[{id:a,type:"public-key"}],userVerification:"required",timeout:6e4}});const{data:{session:d}}=await E.auth.getSession();if(!d){e.textContent="Inicia sesión con tu correo y contraseña una vez para activar el desbloqueo aquí.",e.classList.remove("hidden");return}await Ce(d),v("HECHO")}catch{e.textContent="Verificación biométrica cancelada o no disponible.",e.classList.remove("hidden")}}async function ht(){try{if(!window.PublicKeyCredential||!navigator.credentials?.create){v("NO SOPORTADO");return}const{data:{session:e}}=await E.auth.getSession(),t=e?.user?.email||document.getElementById("login-email").value.trim()||"usuario@presupuesto.local",n=new Uint8Array(32);window.crypto.getRandomValues(n);const a=new TextEncoder().encode(t),o=await navigator.credentials.create({publicKey:{challenge:n,rp:{name:"PRESUPUESTO"},user:{id:a,name:t,displayName:s.securityConfig.profile.fullName||t},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},timeout:6e4}});if(o&&o.rawId){const d=new Uint8Array(o.rawId);let i="";for(let r=0;r<d.byteLength;r++)i+=String.fromCharCode(d[r]);localStorage.setItem(ie,btoa(i)),s.securityConfig.biometric.enabled=!0,B(),Se(),ne(),v("HECHO")}}catch{v("CANCELADO")}}function xt(){localStorage.removeItem(ie),s.securityConfig.biometric.enabled=!1,B(),Se(),ne(),v("HECHO")}function Se(){const e=document.getElementById("biometric-status-text");e&&(Ue()?(e.textContent="Estado: Vinculado con Face ID / Huella en este dispositivo.",e.className="text-[11px] text-emerald-400 font-semibold mt-0.5"):(e.textContent="Estado: No vinculado en este dispositivo.",e.className="text-[11px] text-slate-400 mt-0.5"))}async function Be(e){if(G){we();return}sessionStorage.removeItem(P),ae(!1),Fe();const t=s.securityConfig.profile.fullName,n=document.getElementById("user-session-email");n&&(n.textContent=t?`${t} (${e})`:e||"Sesión activa"),K(),re(),w();const{data:a}=await E.auth.getUser();activeUserId=a?.user?.id||null;await ue(!1);if(localStorage.getItem(V))await I(!0);M||(M=!0,Ut(),Ht())}async function vt(e){e.preventDefault();const t=document.getElementById("login-email").value.trim(),n=document.getElementById("login-password").value,a=document.getElementById("login-error"),o=document.getElementById("login-info"),d=document.getElementById("login-submit-btn");a.classList.add("hidden"),o.classList.add("hidden"),d.disabled=!0,d.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i><span>Verificando...</span>';const{data:i,error:r}=await E.auth.signInWithPassword({email:t,password:n});if(d.disabled=!1,d.innerHTML='<i class="fa-solid fa-right-to-bracket"></i><span>Iniciar Sesión</span>',r||!i.session){a.textContent="Correo o contraseña incorrectos.",a.classList.remove("hidden");return}X(!1),document.getElementById("login-password").value="",await Ce(i.session),J||v("HECHO")}function Et(){const e=document.getElementById("login-email").value.trim();document.getElementById("rec-current-email-input").value=e||"",document.getElementById("rec-backup-email-input").value=s.securityConfig.profile.recoveryEmail||"",document.getElementById("rec-phone-input").value=s.securityConfig.profile.phone||"",document.getElementById("rec-flow-msg").classList.add("hidden"),document.getElementById("rec-backup-email-verify-box").classList.add("hidden"),document.getElementById("rec-phone-verify-box").classList.add("hidden"),Ve("current-email"),document.getElementById("recovery-flow-modal").classList.remove("hidden")}function He(){document.getElementById("recovery-flow-modal").classList.add("hidden")}function Ve(e){["current-email","recovery-email","phone","totp"].forEach(t=>{document.getElementById(`rec-step-${t}`).classList.toggle("hidden",t!==e)}),document.getElementById("rec-flow-msg").classList.add("hidden")}function A(e,t=!1){const n=document.getElementById("rec-flow-msg");n.textContent=e,n.className=t?"text-xs font-semibold text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-xl px-3 py-2":"text-xs font-semibold text-emerald-300 bg-emerald-950/50 border border-emerald-800/60 rounded-xl px-3 py-2",n.classList.remove("hidden")}async function It(){const e=document.getElementById("rec-current-email-input").value.trim();if(!e){A("Ingresa tu correo actual vinculado.",!0);return}const{error:t}=await E.auth.resetPasswordForEmail(e,{redirectTo:window.location.origin+window.location.pathname});if(t){A("No se pudo enviar el enlace al correo actual.",!0);return}A(`Enlace enviado a ${e}. Revisa tu bandeja.`)}async function wt(){
- A("El correo alternativo se verifica desde Configuración después de iniciar sesión. Para recuperar el acceso, utiliza el enlace oficial enviado al correo principal de tu cuenta.",true);
-}async function Ct(){
- A("La recuperación por SMS todavía no está disponible: no hay un proveedor SMS conectado. Utiliza el correo principal de tu cuenta.",true);
-}async function St(type){
- if(type==="totp"){
-  const code=document.getElementById("rec-totp-code-input").value.trim();
-  try{
-   const {data,error}=await E.auth.mfa.listFactors();if(error)throw error;
-   const factor=mfaTotpList(data).find(f=>f.status==="verified");
-   if(!factor)throw new Error("No hay un autenticador verificado en Supabase.");
-   const result=await E.auth.mfa.challengeAndVerify({factorId:factor.id,code});
-   if(result.error)throw result.error;
-   He();X(true);v("VERIFICACIÓN COMPLETADA");return;
-  }catch(err){A(err?.message||"No se pudo verificar el autenticador.",true);return}
- }
- A("Este método no está habilitado. Recupera la contraseña desde el enlace oficial enviado a tu correo principal.",true);
+}async function yt(){const e=document.getElementById("login-error");e.classList.add("hidden");try{const t=localStorage.getItem(ie);if(!t||!window.PublicKeyCredential){e.textContent="No hay Face ID / Huella vinculado en este dispositivo.",e.classList.remove("hidden");return}const n=atob(t),a=new Uint8Array(n.length);for(let i=0;i<n.length;i++)a[i]=n.charCodeAt(i);const o=new Uint8Array(32);window.crypto.getRandomValues(o),await navigator.credentials.get({publicKey:{challenge:o,allowCredentials:[{id:a,type:"public-key"}],userVerification:"required",timeout:6e4}});const{data:{session:d}}=await E.auth.getSession();if(!d){e.textContent="Inicia sesión con tu correo y contraseña una vez para activar el desbloqueo aquí.",e.classList.remove("hidden");return}await Ce(d),v("HECHO")}catch{e.textContent="Verificación biométrica cancelada o no disponible.",e.classList.remove("hidden")}}async function ht(){try{if(!window.PublicKeyCredential||!navigator.credentials?.create){v("NO SOPORTADO");return}const{data:{session:e}}=await E.auth.getSession(),t=e?.user?.email||document.getElementById("login-email").value.trim()||"usuario@presupuesto.local",n=new Uint8Array(32);window.crypto.getRandomValues(n);const a=new TextEncoder().encode(t),o=await navigator.credentials.create({publicKey:{challenge:n,rp:{name:"PRESUPUESTO"},user:{id:a,name:t,displayName:s.securityConfig.profile.fullName||t},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},timeout:6e4}});if(o&&o.rawId){const d=new Uint8Array(o.rawId);let i="";for(let r=0;r<d.byteLength;r++)i+=String.fromCharCode(d[r]);localStorage.setItem(ie,btoa(i)),s.securityConfig.biometric.enabled=!0,B(),Se(),ne(),v("HECHO")}}catch{v("CANCELADO")}}function xt(){localStorage.removeItem(ie),s.securityConfig.biometric.enabled=!1,B(),Se(),ne(),v("HECHO")}function Se(){const e=document.getElementById("biometric-status-text");e&&(Ue()?(e.textContent="Estado: Vinculado con Face ID / Huella en este dispositivo.",e.className="text-[11px] text-emerald-400 font-semibold mt-0.5"):(e.textContent="Estado: No vinculado en este dispositivo.",e.className="text-[11px] text-slate-400 mt-0.5"))}async function Be(e){if(G){we();return}sessionStorage.removeItem(P),ae(!1),Fe();const t=s.securityConfig.profile.fullName,n=document.getElementById("user-session-email");n&&(n.textContent=t?`${t} (${e})`:e||"Sesión activa"),K(),re(),w();const{data:a}=await E.auth.getUser();activeUserId=a?.user?.id||null;await ue(!1);if(localStorage.getItem(V))await I(!0);M||(M=!0,Ut(),Ht())}async function vt(e){e.preventDefault();const t=document.getElementById("login-email").value.trim(),n=document.getElementById("login-password").value,a=document.getElementById("login-error"),o=document.getElementById("login-info"),d=document.getElementById("login-submit-btn");a.classList.add("hidden"),o.classList.add("hidden"),d.disabled=!0,d.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i><span>Verificando...</span>';const{data:i,error:r}=await E.auth.signInWithPassword({email:t,password:n});if(d.disabled=!1,d.innerHTML='<i class="fa-solid fa-right-to-bracket"></i><span>Iniciar Sesión</span>',r||!i.session){a.textContent="Correo o contraseña incorrectos.",a.classList.remove("hidden");return}X(!1),document.getElementById("login-password").value="",await Ce(i.session),J||v("HECHO")}function Et(){
+ window.__presupuestoRecoveryPrimaryEmail="";
+ window.__presupuestoRecoveryResetToken="";
+ ["rec-current-email-input","rec-backup-email-code-input","rec-new-password","rec-confirm-password"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=""});
+ ["rec-backup-email-verify-box"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add("hidden")});
+ document.getElementById("rec-flow-msg").classList.add("hidden");
+ Ve("current-email");
+ document.getElementById("recovery-flow-modal").classList.remove("hidden");
+}
+function He(){
+ window.__presupuestoRecoveryResetToken="";
+ document.getElementById("recovery-flow-modal").classList.add("hidden");
+}
+function Ve(step){
+ ["current-email","options","recovery-email","new-password"].forEach(id=>{const el=document.getElementById(`rec-step-${id}`);if(el)el.classList.toggle("hidden",id!==step)});
+ document.getElementById("rec-flow-msg").classList.add("hidden");
+}
+function A(message,isError=false){
+ const el=document.getElementById("rec-flow-msg");
+ el.textContent=message;
+ el.className=isError?"text-xs font-semibold text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-xl px-3 py-2":"text-xs font-semibold text-emerald-300 bg-emerald-950/50 border border-emerald-800/60 rounded-xl px-3 py-2";
+ el.classList.remove("hidden");
+}
+function recoveryPrimaryEmail(){
+ const email=String(window.__presupuestoRecoveryPrimaryEmail||document.getElementById("rec-current-email-input").value||"").trim().toLowerCase();
+ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?email:"";
+}
+function recoveryShowOptions(){
+ const email=document.getElementById("rec-current-email-input").value.trim().toLowerCase();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){A("Escribe un correo principal válido.",true);return}
+ window.__presupuestoRecoveryPrimaryEmail=email;
+ Ve("options");
+}
+async function It(){
+ const email=recoveryPrimaryEmail();
+ if(!email){A("Vuelve e ingresa tu correo principal.",true);Ve("current-email");return}
+ const button=document.activeElement instanceof HTMLButtonElement?document.activeElement:null; if(button)button.disabled=true;
+ try{
+  const {error}=await E.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+  if(error)throw error;
+  A("Si la cuenta existe, Supabase enviará las instrucciones al correo principal registrado. Por privacidad, no mostramos la dirección de destino ni confirmamos si la cuenta existe.");
+ }catch(err){A("No se pudo procesar la solicitud. Revisa el correo escrito e inténtalo más tarde.",true)}
+ finally{if(button)button.disabled=false}
+}
+async function wt(){
+ const email=recoveryPrimaryEmail();
+ if(!email){A("Vuelve e ingresa tu correo principal.",true);Ve("current-email");return}
+ const button=document.activeElement instanceof HTMLButtonElement?document.activeElement:null;if(button)button.disabled=true;
+ try{
+  const {data,error}=await E.functions.invoke("recovery-email",{body:{action:"start_recovery",primaryEmail:email}});
+  if(error||data?.error)throw new Error(data?.error||error?.message||"No se pudo enviar la solicitud.");
+  document.getElementById("rec-backup-email-code-input").value="";
+  document.getElementById("rec-backup-email-verify-box").classList.remove("hidden");
+  Ve("recovery-email");
+  A(data?.message||"Si tu cuenta tiene un correo alternativo verificado, recibirás allí un código. No mostramos esa dirección por privacidad.");
+ }catch(err){A(err?.message||"No se pudo procesar la solicitud. Inténtalo más tarde.",true)}
+ finally{if(button)button.disabled=false}
+}
+async function Ct(){A("La recuperación por SMS aún no está disponible porque no hay un proveedor telefónico conectado.",true)}
+async function St(type){
+ if(type!=="backup-email"){A("Este método no está habilitado para restablecer contraseñas. Usa el enlace principal o tu correo alternativo verificado.",true);return}
+ const email=recoveryPrimaryEmail();
+ const code=document.getElementById("rec-backup-email-code-input").value.trim();
+ if(!email||!/^\d{6}$/.test(code)){A("Escribe el código de seis dígitos recibido.",true);return}
+ const button=document.activeElement instanceof HTMLButtonElement?document.activeElement:null;if(button)button.disabled=true;
+ try{
+  const {data,error}=await E.functions.invoke("recovery-email",{body:{action:"verify_recovery",primaryEmail:email,code}});
+  if(error||data?.error)throw new Error(data?.error||error?.message||"No se pudo verificar el código.");
+  if(!data?.verified||!data?.resetToken)throw new Error("El servidor no emitió una autorización de recuperación válida.");
+  window.__presupuestoRecoveryResetToken=data.resetToken;
+  document.getElementById("rec-backup-email-code-input").value="";
+  Ve("new-password");
+  A("Código correcto. La autorización es temporal y de un solo uso.");
+ }catch(err){A(err?.message||"Código incorrecto o vencido. Solicita uno nuevo.",true)}
+ finally{if(button)button.disabled=false}
+}
+async function recoveryCompletePasswordReset(){
+ const email=recoveryPrimaryEmail(),token=String(window.__presupuestoRecoveryResetToken||"");
+ const password=document.getElementById("rec-new-password").value;
+ const confirm=document.getElementById("rec-confirm-password").value;
+ if(!email||!token){A("La autorización venció. Inicia nuevamente la recuperación.",true);return}
+ if(password.length<10||password.length>128||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){A("Usa al menos 10 caracteres, incluyendo mayúscula, minúscula y número.",true);return}
+ if(password!==confirm){A("Las contraseñas no coinciden.",true);return}
+ const button=document.activeElement instanceof HTMLButtonElement?document.activeElement:null;if(button)button.disabled=true;
+ try{
+  const {data,error}=await E.functions.invoke("recovery-email",{body:{action:"complete_recovery",primaryEmail:email,resetToken:token,newPassword:password}});
+  if(error||data?.error)throw new Error(data?.error||error?.message||"No se pudo cambiar la contraseña.");
+  window.__presupuestoRecoveryResetToken="";
+  try{const {data:{session}}=await E.auth.getSession();if(session)await E.auth.signOut({scope:"local"})}catch{}
+  document.getElementById("rec-new-password").value="";
+  document.getElementById("rec-confirm-password").value="";
+  He();
+  document.getElementById("login-form").classList.remove("hidden");
+  document.getElementById("twofa-form").classList.add("hidden");
+  document.getElementById("recovery-form").classList.add("hidden");
+  document.getElementById("login-email").value="";
+  document.getElementById("login-password").value="";
+  const info=document.getElementById("login-info");info.textContent="Contraseña actualizada. Inicia sesión con tu correo principal y tu nueva contraseña.";info.classList.remove("hidden");
+  v("CONTRASEÑA ACTUALIZADA");
+ }catch(err){A(err?.message||"No se pudo actualizar la contraseña. Solicita un nuevo código.",true)}
+ finally{if(button)button.disabled=false}
 }async function Bt(e="security"){
  const profile=s.securityConfig.profile;
  document.getElementById("cfg-fullname").value=profile.fullName||"";
@@ -1537,4 +1621,4 @@ async function exportBudgetPdf(){
   v("INFORME PDF GENERADO");
  }catch(err){console.error("Error al generar PDF:",err);alert(err?.message||"No se pudo generar el informe PDF.")}
  finally{if(button){button.disabled=false;button.classList.remove("opacity-60")}}
-}function Bn(){document.getElementById("confirm-modal").classList.remove("hidden")}function at(){document.getElementById("confirm-modal").classList.add("hidden")}function An(){S();const e=s.securityConfig;s=se(),s.securityConfig=e,at(),w(),I()}Object.assign(window,{handleLoginSubmit:vt,handleBiometricUnlock:yt,openRecoveryFlowModal:Et,closeRecoveryFlowModal:He,switchRecoveryStep:Ve,recoverySendCurrentEmailLink:It,recoverySendBackupEmailCode:wt,recoverySendPhoneCode:Ct,recoveryVerifyCodeAndProceed:St,handleTwoFactorVerify:bt,cancelTwoFactorAndLogout:gt,handleUpdatePasswordSubmit:Dt,cancelRecoveryAndLogout:ft,openSettingsModal:Bt,closeSettingsModal:At,switchSettingsSection:qe,sendVerificationCode:$t,confirmVerificationCode:Lt,saveProfileSettings:kt,enrollBiometricPasskey:ht,removeBiometricPasskey:xt,saveBiometricPreferences:Pt,generateNewTotpSetup:Rt,copyTotpSecret:Tt,verifyAndEnableTotp:Ot,disableTotpTwoFactor:_t,handleAvatarFileChange:ct,removeProfileAvatar:ut,lockAppNow:Ie,handleLogout:jt,refreshFromSupabaseManual:ue,exportBudgetPdf,switchTab:zt,undoLastChange:Ne,redoLastChange:ve,applyFixedDebtsToBudget:Zt,syncVariablesFromSchedules:oe,updateResumenFija:Qt,updateResumenVariable:en,toggleResumenFijaPaid:Gt,toggleResumenVariableActive:Jt,openAddCreditModal:tn,closeAddCreditModal:Je,submitNewCredit:nn,renderBancosTab:Ge,toggleCreditPaid:Xt,updateCreditCell:Wt,setBudgetYearView:an,updateInitialSaldo2026:sn,updateBudgetCell:dn,updateGeneralProj:rn,openBudgetEntryModal:ln,closeBudgetEntryModal:Xe,setEntryType:We,selectEntryPreset:cn,toggleEntryMonthPicker:Ze,updateEntryPreview:pe,submitBudgetEntryModal:un,openManageBudgetRowsModal:mn,closeManageBudgetRowsModal:pn,deleteBudgetRowItem:fn,selectCPViewSchedule:hn,openScheduleImportModal:En,closeScheduleImportModal:nt,handleScheduleFileSelect:In,processAndAddImportedSchedule:Cn,updateCPCell:xn,toggleCPPaid:vn,confirmResetOriginal:Bn,closeConfirmModal:at,executeResetOriginal:An})})();</script></body></html>
+}function Bn(){document.getElementById("confirm-modal").classList.remove("hidden")}function at(){document.getElementById("confirm-modal").classList.add("hidden")}function An(){S();const e=s.securityConfig;s=se(),s.securityConfig=e,at(),w(),I()}Object.assign(window,{handleLoginSubmit:vt,handleBiometricUnlock:yt,openRecoveryFlowModal:Et,closeRecoveryFlowModal:He,switchRecoveryStep:Ve,recoveryShowOptions,recoverySendCurrentEmailLink:It,recoverySendBackupEmailCode:wt,recoveryCompletePasswordReset,recoverySendPhoneCode:Ct,recoveryVerifyCodeAndProceed:St,handleTwoFactorVerify:bt,cancelTwoFactorAndLogout:gt,handleUpdatePasswordSubmit:Dt,cancelRecoveryAndLogout:ft,openSettingsModal:Bt,closeSettingsModal:At,switchSettingsSection:qe,sendVerificationCode:$t,confirmVerificationCode:Lt,saveProfileSettings:kt,enrollBiometricPasskey:ht,removeBiometricPasskey:xt,saveBiometricPreferences:Pt,generateNewTotpSetup:Rt,copyTotpSecret:Tt,verifyAndEnableTotp:Ot,disableTotpTwoFactor:_t,handleAvatarFileChange:ct,removeProfileAvatar:ut,lockAppNow:Ie,handleLogout:jt,refreshFromSupabaseManual:ue,exportBudgetPdf,switchTab:zt,undoLastChange:Ne,redoLastChange:ve,applyFixedDebtsToBudget:Zt,syncVariablesFromSchedules:oe,updateResumenFija:Qt,updateResumenVariable:en,toggleResumenFijaPaid:Gt,toggleResumenVariableActive:Jt,openAddCreditModal:tn,closeAddCreditModal:Je,submitNewCredit:nn,renderBancosTab:Ge,toggleCreditPaid:Xt,updateCreditCell:Wt,setBudgetYearView:an,updateInitialSaldo2026:sn,updateBudgetCell:dn,updateGeneralProj:rn,openBudgetEntryModal:ln,closeBudgetEntryModal:Xe,setEntryType:We,selectEntryPreset:cn,toggleEntryMonthPicker:Ze,updateEntryPreview:pe,submitBudgetEntryModal:un,openManageBudgetRowsModal:mn,closeManageBudgetRowsModal:pn,deleteBudgetRowItem:fn,selectCPViewSchedule:hn,openScheduleImportModal:En,closeScheduleImportModal:nt,handleScheduleFileSelect:In,processAndAddImportedSchedule:Cn,updateCPCell:xn,toggleCPPaid:vn,confirmResetOriginal:Bn,closeConfirmModal:at,executeResetOriginal:An})})();</script></body></html>
