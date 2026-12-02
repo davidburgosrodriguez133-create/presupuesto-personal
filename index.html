@@ -1061,7 +1061,7 @@ Restaurar
  try{
   const clean=String(email||"").trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean))return{ok:false,errorMsg:"Ingresa un correo válido."};
-  const {data,error}=await E.functions.invoke("recovery-email",{body:{action:"send",email:clean}});
+  const {data,error}=await E.functions.invoke("send-recovery-email",{body:{action:"send",email:clean}});
   if(error||data?.error)return{ok:false,errorMsg:data?.error||error?.message||"No se pudo enviar el código."};
   return{ok:true,sentTo:clean};
  }catch(err){return{ok:false,errorMsg:err?.message||"No se pudo conectar con el servicio de verificación."}}
@@ -1207,7 +1207,7 @@ async function wt(){
  if(!email){A("Vuelve e ingresa tu correo principal.",true);Ve("current-email");return}
  const button=document.activeElement instanceof HTMLButtonElement?document.activeElement:null;if(button)button.disabled=true;
  try{
-  const {data,error}=await E.functions.invoke("recovery-email",{body:{action:"start_recovery",primaryEmail:email}});
+  const {data,error}=await E.functions.invoke("send-recovery-email",{body:{action:"start_recovery",primaryEmail:email}});
   if(error||data?.error)throw new Error(data?.error||error?.message||"No se pudo enviar la solicitud.");
   document.getElementById("rec-backup-email-code-input").value="";
   document.getElementById("rec-backup-email-verify-box").classList.remove("hidden");
@@ -1224,7 +1224,7 @@ async function St(type){
  if(!email||!/^\d{6}$/.test(code)){A("Escribe el código de seis dígitos recibido.",true);return}
  const button=document.activeElement instanceof HTMLButtonElement?document.activeElement:null;if(button)button.disabled=true;
  try{
-  const {data,error}=await E.functions.invoke("recovery-email",{body:{action:"verify_recovery",primaryEmail:email,code}});
+  const {data,error}=await E.functions.invoke("send-recovery-email",{body:{action:"verify_recovery",primaryEmail:email,code}});
   if(error||data?.error)throw new Error(data?.error||error?.message||"No se pudo verificar el código.");
   if(!data?.verified||!data?.resetToken)throw new Error("El servidor no emitió una autorización de recuperación válida.");
   window.__presupuestoRecoveryResetToken=data.resetToken;
@@ -1243,7 +1243,7 @@ async function recoveryCompletePasswordReset(){
  if(password!==confirm){A("Las contraseñas no coinciden.",true);return}
  const button=document.activeElement instanceof HTMLButtonElement?document.activeElement:null;if(button)button.disabled=true;
  try{
-  const {data,error}=await E.functions.invoke("recovery-email",{body:{action:"complete_recovery",primaryEmail:email,resetToken:token,newPassword:password}});
+  const {data,error}=await E.functions.invoke("send-recovery-email",{body:{action:"complete_recovery",primaryEmail:email,resetToken:token,newPassword:password}});
   if(error||data?.error)throw new Error(data?.error||error?.message||"No se pudo cambiar la contraseña.");
   window.__presupuestoRecoveryResetToken="";
   try{const {data:{session}}=await E.auth.getSession();if(session)await E.auth.signOut({scope:"local"})}catch{}
@@ -1271,7 +1271,7 @@ async function recoveryCompletePasswordReset(){
  document.getElementById("cfg-lock-on-minimize").checked=s.securityConfig.biometric.lockOnMinimize!==!1;
  Se();qe(["profile","backup"].includes(e)?e:"security");document.getElementById("settings-modal").classList.remove("hidden");
 }function At(){if(!v14Loading){v14Job++;v14Candidate=null;document.getElementById("v14-preview").replaceChildren();v14Status("")}document.getElementById("settings-modal").classList.add("hidden");v11Mfa(false);document.getElementById("totp-secret-display").value="";document.getElementById("totp-qr-container").replaceChildren();F="";pendingMfaEnrollmentId=null;}function qe(e){["security","profile","backup"].forEach(t=>{document.getElementById(`cfg-sec-${t}`).classList.toggle("hidden",t!==e);const n=document.getElementById(`cfg-btn-${t}`);n.className=t===e?"px-3.5 py-2 rounded-lg text-xs font-bold bg-brand-600 text-white transition flex items-center justify-center gap-2":"px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-2"})}function Ae(){const e=s.securityConfig.profile,t=document.getElementById("badge-email-verified"),n=document.getElementById("badge-phone-verified");t&&(t.textContent=e.emailVerified?"Comprobado":"No comprobado",t.className=e.emailVerified?"text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30":"text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700"),n&&(n.textContent=e.phoneVerified?"Comprobado":"No comprobado",n.className=e.phoneVerified?"text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30":"text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700")}let v19Contact=null,v19Busy=false;
-async function v19Call(body){const {data,error}=await E.functions.invoke("recovery-email",{body});if(error){let msg=error.message;try{const detail=await error.context.json();msg=detail.error||msg}catch{}throw new Error(msg)}if(data?.error)throw new Error(data.error);return data;}
+async function v19Call(body){const {data,error}=await E.functions.invoke("send-recovery-email",{body});if(error){let msg=error.message;try{const detail=await error.context.json();msg=detail.error||msg}catch{}throw new Error(msg)}if(data?.error)throw new Error(data.error);return data;}
 function v19Message(msg,bad=false){const el=document.getElementById("v19-contact-message");el.textContent=msg;el.className=bad?"text-xs text-red-300":"text-xs text-emerald-300";}
 function v19Reset(){v19Contact=null;document.getElementById("verify-email-box").classList.add("hidden");document.getElementById("verify-email-code-input").value="";document.getElementById("cfg-recovery-email").readOnly=false;}
 async function $t(type){if(type!=="email"||v19Busy)return;const el=document.getElementById("cfg-recovery-email"),email=el.value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){v19Message("Introduce un correo alternativo válido.",true);return;}v19Busy=true;v19Reset();v19Message("Enviando código al correo alternativo…");try{const data=await v19Call({action:"send",email});if(data?.stage!==1||!data.challengeId)throw new Error("Actualiza primero la Edge Function V19.");v19Contact={email,id:data.challengeId,stage:1};el.readOnly=true;document.getElementById("verify-email-box").classList.remove("hidden");document.getElementById("v19-step-label").textContent="1 de 2 · Código del nuevo correo";v19Message("Código enviado al nuevo correo. Vence en 10 minutos.");}catch(e){v19Message(e.message||"No se pudo enviar el código.",true)}finally{v19Busy=false;}}
