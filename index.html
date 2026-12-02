@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRESUPUESTO — Control Financiero Personal · V18.2</title>
+<title>PRESUPUESTO — Control Financiero Personal · V19</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -678,12 +678,13 @@ Restaurar
 </div>
 <div class="flex flex-col sm:flex-row gap-2">
 <input id="cfg-recovery-email" type="email" placeholder="respaldo@ejemplo.com" class="flex-1 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs text-white">
-<p class="text-[10px] text-slate-500">Se verifica mediante un código enviado desde el servidor. Este correo se verifica desde el servidor y puede usarse para recuperar tu contraseña. La dirección no se muestra en la pantalla de inicio de sesión.</p>
+<p class="text-[10px] text-slate-500">Se requieren dos códigos: primero del nuevo correo y después del correo principal. El correo anterior seguirá vigente hasta confirmar ambos.</p>
 <button type="button" onclick="sendVerificationCode('email')" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shrink-0">Enviar código</button>
 </div>
+<p id="v19-contact-message" role="status" class="text-xs text-slate-400"></p>
 <div id="verify-email-box" class="hidden flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
-<input id="verify-email-code-input" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Código de 6 dígitos" class="w-full sm:w-44 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-widest text-emerald-300" inputmode="numeric" autocomplete="one-time-code">
-<button type="button" onclick="confirmVerificationCode('email')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Comprobar correo</button>
+<span id="v19-step-label" class="text-xs font-bold text-white"></span><input id="verify-email-code-input" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Código de 6 dígitos" class="w-full sm:w-44 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-widest text-emerald-300" inputmode="numeric" autocomplete="one-time-code">
+<button type="button" onclick="confirmVerificationCode('email')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Verificar código</button>
 <span id="hint-email-code" class="text-[11px] text-amber-300"></span>
 </div>
 </div>
@@ -1262,53 +1263,29 @@ async function recoveryCompletePasswordReset(){
  const profile=s.securityConfig.profile;
  document.getElementById("cfg-fullname").value=profile.fullName||"";
  document.getElementById("cfg-address").value=profile.address||"";
- document.getElementById("cfg-recovery-email").value=profile.recoveryEmail||"";
+ document.getElementById("cfg-recovery-email").value=profile.recoveryEmail||"";v19Reset();v19Message("Consultando correo registrado…");try{const contact=await v19Call({action:"contact_status"});if(contact?.ok){profile.recoveryEmail=contact.email||"";profile.emailVerified=contact.verified===true;document.getElementById("cfg-recovery-email").value=profile.recoveryEmail;v19Message(profile.emailVerified?"Correo de recuperación verificado.":"No hay correo de recuperación verificado.");}}catch(e){v19Message("No se pudo consultar el correo registrado: "+e.message,true);}
  document.getElementById("cfg-phone").value=profile.phone||"";
  document.getElementById("cfg-profile-error").classList.add("hidden");
  try{const {data:{session}}=await E.auth.getSession();document.getElementById("cfg-primary-email").textContent=session?.user?.email||document.getElementById("login-email").value.trim()||"—"}catch{}
  K();Ae();F="";await ce();
  document.getElementById("cfg-lock-on-minimize").checked=s.securityConfig.biometric.lockOnMinimize!==!1;
  Se();qe(["profile","backup"].includes(e)?e:"security");document.getElementById("settings-modal").classList.remove("hidden");
-}function At(){if(!v14Loading){v14Job++;v14Candidate=null;document.getElementById("v14-preview").replaceChildren();v14Status("")}document.getElementById("settings-modal").classList.add("hidden");v11Mfa(false);document.getElementById("totp-secret-display").value="";document.getElementById("totp-qr-container").replaceChildren();F="";pendingMfaEnrollmentId=null;}function qe(e){["security","profile","backup"].forEach(t=>{document.getElementById(`cfg-sec-${t}`).classList.toggle("hidden",t!==e);const n=document.getElementById(`cfg-btn-${t}`);n.className=t===e?"px-3.5 py-2 rounded-lg text-xs font-bold bg-brand-600 text-white transition flex items-center justify-center gap-2":"px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-2"})}function Ae(){const e=s.securityConfig.profile,t=document.getElementById("badge-email-verified"),n=document.getElementById("badge-phone-verified");t&&(t.textContent=e.emailVerified?"Comprobado":"No comprobado",t.className=e.emailVerified?"text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30":"text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700"),n&&(n.textContent=e.phoneVerified?"Comprobado":"No comprobado",n.className=e.phoneVerified?"text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30":"text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700")}async function $t(type){
- const error=document.getElementById("cfg-profile-error");error.classList.add("hidden");
- if(type!=="email"){error.textContent="La verificación SMS aún no está configurada. El teléfono se guardará solo como contacto.";error.classList.remove("hidden");return}
- const email=document.getElementById("cfg-recovery-email").value.trim().toLowerCase();
- if(!email){error.textContent="Ingresa el correo alternativo.";error.classList.remove("hidden");return}
- const {data:{user}}=await E.auth.getUser();
- if(!user){error.textContent="Inicia sesión para verificar un correo alternativo.";error.classList.remove("hidden");return}
- const hint=document.getElementById("hint-email-code");hint.textContent="Enviando código seguro...";
- const result=await Me(email);
- if(!result.ok){hint.textContent="";error.textContent=result.errorMsg||"No se pudo enviar el código. Revisa la configuración del servidor.";error.classList.remove("hidden");return}
- document.getElementById("verify-email-code-input").value="";
- document.getElementById("verify-email-box").classList.remove("hidden");
- hint.textContent=`Código enviado a ${result.sentTo}. Vence en 10 minutos.`;
- v("CÓDIGO ENVIADO");
-}async function Lt(type){
- const error=document.getElementById("cfg-profile-error");error.classList.add("hidden");
- if(type!=="email"){error.textContent="No se puede marcar como verificado sin un proveedor SMS conectado.";error.classList.remove("hidden");return}
- const email=document.getElementById("cfg-recovery-email").value.trim().toLowerCase();
- const code=document.getElementById("verify-email-code-input").value.trim();
- if(!email||!/^[0-9]{6}$/.test(code)){error.textContent="Ingresa el correo y el código de 6 dígitos.";error.classList.remove("hidden");return}
- try{
-  const {data,error:invokeError}=await E.functions.invoke("recovery-email",{body:{action:"verify",email,code}});
-  if(invokeError||data?.error)throw new Error(data?.error||invokeError?.message||"No se pudo comprobar el correo.");
-  if(data?.verified!==true)throw new Error("El servidor no confirmó el correo alternativo.");
-  s.securityConfig.profile.recoveryEmail=email;
-  s.securityConfig.profile.emailVerified=true;
-  s.updatedAt=new Date().toISOString();B(true);document.getElementById("verify-email-box").classList.add("hidden");
-  Ae();await I(true);v("CORREO VERIFICADO EN SUPABASE");
- }catch(err){error.textContent=err?.message||"No se pudo verificar el correo.";error.classList.remove("hidden")}
-}async function kt(){
+}function At(){if(!v14Loading){v14Job++;v14Candidate=null;document.getElementById("v14-preview").replaceChildren();v14Status("")}document.getElementById("settings-modal").classList.add("hidden");v11Mfa(false);document.getElementById("totp-secret-display").value="";document.getElementById("totp-qr-container").replaceChildren();F="";pendingMfaEnrollmentId=null;}function qe(e){["security","profile","backup"].forEach(t=>{document.getElementById(`cfg-sec-${t}`).classList.toggle("hidden",t!==e);const n=document.getElementById(`cfg-btn-${t}`);n.className=t===e?"px-3.5 py-2 rounded-lg text-xs font-bold bg-brand-600 text-white transition flex items-center justify-center gap-2":"px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-2"})}function Ae(){const e=s.securityConfig.profile,t=document.getElementById("badge-email-verified"),n=document.getElementById("badge-phone-verified");t&&(t.textContent=e.emailVerified?"Comprobado":"No comprobado",t.className=e.emailVerified?"text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30":"text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700"),n&&(n.textContent=e.phoneVerified?"Comprobado":"No comprobado",n.className=e.phoneVerified?"text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30":"text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700")}let v19Contact=null,v19Busy=false;
+async function v19Call(body){const {data,error}=await E.functions.invoke("recovery-email",{body});if(error){let msg=error.message;try{const detail=await error.context.json();msg=detail.error||msg}catch{}throw new Error(msg)}if(data?.error)throw new Error(data.error);return data;}
+function v19Message(msg,bad=false){const el=document.getElementById("v19-contact-message");el.textContent=msg;el.className=bad?"text-xs text-red-300":"text-xs text-emerald-300";}
+function v19Reset(){v19Contact=null;document.getElementById("verify-email-box").classList.add("hidden");document.getElementById("verify-email-code-input").value="";document.getElementById("cfg-recovery-email").readOnly=false;}
+async function $t(type){if(type!=="email"||v19Busy)return;const el=document.getElementById("cfg-recovery-email"),email=el.value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){v19Message("Introduce un correo alternativo válido.",true);return;}v19Busy=true;v19Reset();v19Message("Enviando código al correo alternativo…");try{const data=await v19Call({action:"send",email});if(data?.stage!==1||!data.challengeId)throw new Error("Actualiza primero la Edge Function V19.");v19Contact={email,id:data.challengeId,stage:1};el.readOnly=true;document.getElementById("verify-email-box").classList.remove("hidden");document.getElementById("v19-step-label").textContent="1 de 2 · Código del nuevo correo";v19Message("Código enviado al nuevo correo. Vence en 10 minutos.");}catch(e){v19Message(e.message||"No se pudo enviar el código.",true)}finally{v19Busy=false;}}
+async function Lt(type){if(type!=="email"||v19Busy||!v19Contact)return;const code=document.getElementById("verify-email-code-input").value.trim();if(!/^\d{6}$/.test(code)){v19Message("Introduce los seis dígitos.",true);return;}const c=v19Contact;v19Busy=true;v19Message("Comprobando código…");try{const data=await v19Call({action:c.stage===1?"verify":"verify_primary",email:c.email,challengeId:c.id,code});if(c.stage===1){if(data?.stage!==2||!data.primarySent)throw new Error("El servidor no confirmó el segundo envío. Actualiza la función V19.");c.stage=2;document.getElementById("verify-email-code-input").value="";document.getElementById("v19-step-label").textContent="2 de 2 · Código del correo principal";v19Message("Nuevo correo comprobado. Se envió otro código a tu correo principal. Aún no se ha guardado el cambio.");}else{if(data?.verified!==true||data.email!==c.email)throw new Error("No se confirmó el cambio.");s.securityConfig.profile.recoveryEmail=c.email;s.securityConfig.profile.emailVerified=true;s.updatedAt=new Date().toISOString();v19Reset();Ae();B(true);v19Message("Correo de recuperación vinculado con ambas verificaciones.");try{await I(true)}catch{}v("CORREO VERIFICADO");}}catch(e){v19Message(e.message||"No se pudo comprobar el código.",true)}finally{v19Busy=false;}}
+async function kt(){
  const email=document.getElementById("cfg-recovery-email").value.trim().toLowerCase();
  const phone=document.getElementById("cfg-phone").value.trim();
- if(email!==(s.securityConfig.profile.recoveryEmail||"")&&s.securityConfig.profile.emailVerified)s.securityConfig.profile.emailVerified=false;
+
  s.securityConfig.profile.fullName=document.getElementById("cfg-fullname").value.trim();
  s.securityConfig.profile.address=document.getElementById("cfg-address").value.trim();
- s.securityConfig.profile.recoveryEmail=email;
  if(phone!==(s.securityConfig.profile.phone||""))s.securityConfig.profile.phoneVerified=false;
  s.securityConfig.profile.phone=phone;
  s.updatedAt=new Date().toISOString();B(true);Ae();K();
- try{const {error}=await E.auth.updateUser({data:{full_name:s.securityConfig.profile.fullName,phone,recovery_email:email,address:s.securityConfig.profile.address}});if(error)console.warn("No se pudo actualizar metadata de cuenta:",error.message)}catch(error){console.warn(error)}
+ try{const {error}=await E.auth.updateUser({data:{full_name:s.securityConfig.profile.fullName,phone,address:s.securityConfig.profile.address}});if(error)console.warn("No se pudo actualizar metadata de cuenta:",error.message)}catch(error){console.warn(error)}
  const {data:{session}}=await E.auth.getSession();
  if(session?.user?.email){const name=s.securityConfig.profile.fullName;document.getElementById("user-session-email").textContent=name?`${name} (${session.user.email})`:session.user.email}
  await I(true);v("PERFIL GUARDADO Y SINCRONIZADO");
