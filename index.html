@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRESUPUESTO — Control Financiero Personal · V12</title>
+<title>PRESUPUESTO — Control Financiero Personal · V12.1</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -603,10 +603,10 @@ Restaurar
 
 <section id="view-movimientos" class="tab-view hidden space-y-4">
 <div class="bg-obsidian-850 border border-obsidian-700 rounded-2xl p-5 space-y-4">
-<div class="flex flex-wrap justify-between gap-3 items-center"><div><p class="text-emerald-300 text-xs font-bold tracking-widest">TESORERÍA PERSONAL</p><h2 class="text-xl font-bold text-white">Estado de cuenta mensual</h2><p class="text-xs text-slate-400">Registro exclusivo de Atajos del iPhone · vinculado al presupuesto.</p></div><div class="flex flex-wrap gap-2"><button onclick="v7Statement()" class="rounded-xl border border-slate-600 px-4 py-2 text-sm text-white">Descargar PDF</button></div></div>
+<div class="flex flex-wrap justify-between gap-3 items-center"><div><p class="text-emerald-300 text-xs font-bold tracking-widest">TESORERÍA PERSONAL</p><h2 class="text-xl font-bold text-white">Estado de cuenta mensual</h2><p class="text-xs text-slate-400">Registro de ingresos y gastos · sincronizado con tu presupuesto.</p></div><div class="flex flex-wrap gap-2"><button onclick="v7Statement()" class="rounded-xl border border-slate-600 px-4 py-2 text-sm text-white">Descargar PDF</button></div></div>
 <label class="text-xs text-slate-300">Periodo <input id="v7-month" type="month" onchange="v7RenderMovements()" class="bg-obsidian-900 text-white rounded-lg border border-slate-600 p-2 ml-2"></label>
 <div id="v7-totals" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-obsidian-950 text-slate-300"><tr><th class="p-3">N.º</th><th class="p-3">Fecha</th><th class="p-3">Descripción</th><th class="p-3 text-right">Ingreso</th><th class="p-3 text-right">Gasto</th><th class="p-3 text-right">Saldo</th><th class="p-3">Acciones</th></tr></thead><tbody id="v7-movement-rows"></tbody></table></div>
-</div><div class="bg-obsidian-850 border border-obsidian-700 rounded-2xl p-5 space-y-3"><h3 class="font-bold text-white">Atajos de iPhone</h3><p class="text-sm text-slate-300">El atajo directo de iPhone registra mediante Supabase. El enlace siguiente corresponde al método manual anterior.</p><button onclick="v7CopyShortcut()" class="border border-slate-600 rounded-xl px-3 py-2 text-sm text-white">Copiar URL del método manual</button><p class="text-xs text-slate-400">No uses tu contraseña ni claves privadas en Atajos.</p></div></section>
+</div></section>
 <section id="view-v7custom" class="tab-view hidden bg-obsidian-850 border border-obsidian-700 rounded-2xl p-5 space-y-3"><h2 id="v7-custom-title" class="text-xl font-bold text-white"></h2><p class="text-sm text-slate-400">Notas de esta pestaña, sincronizadas con tu cuenta.</p><textarea id="v7-custom-note" rows="8" class="w-full bg-obsidian-900 border border-slate-600 rounded-xl p-3 text-white" placeholder="Escribe aquí..."></textarea><button onclick="v7SaveNote()" class="bg-emerald-700 text-white rounded-xl px-4 py-2">Guardar notas</button></section>
 <dialog id="v7-dialog" style="color:#e2e8f0;background:#142030;border:1px solid #475569;border-radius:18px;padding:22px;width:min(92vw,420px);max-height:90vh;overflow:auto"><div id="v7-dialog-body"></div></dialog><style>#v7-dialog::backdrop{background:rgba(0,0,0,.75)} #v7-dialog input,#v7-dialog select{width:100%;background:#0d1521;color:white;border:1px solid #475569;border-radius:8px;padding:10px;font-size:16px;margin:6px 0 12px} #v7-dialog button{padding:9px 14px;border-radius:9px;background:#334155;color:white;margin:4px} #v7-dialog button.v7-primary{background:#047857} .tab-btn{ -webkit-touch-callout:none;user-select:none; }</style>
 </main>
