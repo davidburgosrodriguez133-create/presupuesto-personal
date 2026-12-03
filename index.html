@@ -870,7 +870,7 @@ Verificación aprobada. Escribe tu nueva contraseña.
 <!-- RESUMEN GENERAL GLOBAL EN VIVO (PIE DE PÁGINA) -->
 
 
-<section id="view-movimientos" class="tab-view hidden space-y-4">
+<section id="view-movimientos" class="tab-view hidden space-y-4"><section class="v9-panel space-y-3"><div class="flex flex-wrap items-center justify-between gap-3"><div><p class="text-xs font-bold text-indigo-300">BALANZA · INTEGRACIONES</p><h2 class="text-lg font-bold"><i class="fa-solid fa-mobile-screen-button"></i> Atajos del iPhone</h2><p class="text-xs text-slate-400">Registra ingresos y gastos desde tu iPhone.</p></div><button type="button" class="v7-primary rounded-xl px-4 py-3 border border-indigo-500" onclick="bal37Open()"><i class="fa-solid fa-link"></i> Vincular con Atajos del iPhone</button></div></section>
 <div class="bg-obsidian-850 border border-obsidian-700 rounded-2xl p-5 space-y-4">
 <div class="flex flex-wrap justify-between gap-3 items-center"><div><p class="text-emerald-300 text-xs font-bold tracking-widest">TESORERÍA PERSONAL</p><h2 class="text-xl font-bold text-white">Registro de ingresos y gastos</h2><p class="text-xs text-slate-400">Registro de ingresos y gastos · sincronizado con tu presupuesto.</p></div><div class="flex flex-wrap gap-2"><button onclick="v7Statement()" class="rounded-xl border border-slate-600 px-4 py-2 text-sm text-white">Descargar PDF</button></div></div>
 <label class="text-xs text-slate-300">Periodo <input id="v7-month" type="month" onchange="v7RenderMovements()" class="bg-obsidian-900 text-white rounded-lg border border-slate-600 p-2 ml-2"></label>
@@ -1373,7 +1373,7 @@ function v26PdfFooter(doc){const pages=doc.internal.getNumberOfPages(),w=doc.int
 function v7MonthRows(){const month=document.getElementById("v7-month").value;return s.v7Movements.filter(x=>x.date.slice(0,7)===month).sort((a,b)=>a.date.localeCompare(b.date)||String(a.created||"").localeCompare(String(b.created||""))||String(a.id||"").localeCompare(String(b.id||"")))}
 function v7Totals(rows){return rows.reduce((a,x)=>{a[x.kind]=c(a[x.kind]+x.amount);return a},{income:0,expense:0})}
 function v181MovementTime(x){const raw=x?.created;if(typeof raw!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw))return "—";const dt=new Date(raw);if(!Number.isFinite(dt.getTime()))return "—";return new Intl.DateTimeFormat("en-US",{timeZone:"America/Lima",hour:"2-digit",minute:"2-digit",hourCycle:"h12"}).format(dt)}
-function v7RenderMovements(){const month=document.getElementById("v7-month");if(!month.value)month.value=v7Today().slice(0,7);const rows=v7MonthRows(),t=v7Totals(rows);v263Markup(document.getElementById("v7-totals"),[["Ingresos",t.income,"text-emerald-300"],["Gastos",t.expense,"text-rose-300"],["Saldo neto",t.income-t.expense,"text-white"]].map(([label,value,color])=>`<div class="rounded-xl bg-obsidian-900 border border-slate-700 p-4"><p class="text-xs text-slate-400">${label}</p><p class="text-xl font-bold ${color}">${g(value)}</p></div>`).join(""));let balance=0;v263Markup(document.getElementById("v7-movement-rows"),rows.map((x,i)=>{balance=c(balance+(x.kind==="income"?x.amount:-x.amount));return `<tr class="border-b border-slate-700 text-slate-200"><td class="p-3">${i+1}</td><td class="p-3 whitespace-nowrap">${C(x.date)}</td><td class="p-3 whitespace-nowrap tabular-nums text-slate-300">${C(v181MovementTime(x))}</td><td class="p-3">${C(x.description)}${bal33FxNote(x)}</td><td class="p-3 whitespace-nowrap"><i class="fa-solid ${v26Category(x)[1]} text-indigo-300 mr-2"></i>${C(v26Category(x)[0])}</td><td class="p-3 text-right text-emerald-300">${x.kind==="income"?g(x.amount):"—"}</td><td class="p-3 text-right text-rose-300">${x.kind==="expense"?g(x.amount):"—"}</td><td class="p-3 text-right">${g(balance)}</td><td class="p-3"><button type="button" data-movement-index="${i}" class="v8-action border border-slate-600 rounded-lg px-3 py-2" aria-label="Administrar movimiento">⋯ Opciones</button></td></tr>`}).join("")||'<tr><td colspan="9" class="p-5 text-center text-slate-400">Sin movimientos en este periodo.</td></tr>')}
+function v7RenderMovements(){const bal37El=document.getElementById('bal37-content');if(bal37El&&(!M||G))bal37El.replaceChildren();const month=document.getElementById("v7-month");if(!month.value)month.value=v7Today().slice(0,7);const rows=v7MonthRows(),t=v7Totals(rows);v263Markup(document.getElementById("v7-totals"),[["Ingresos",t.income,"text-emerald-300"],["Gastos",t.expense,"text-rose-300"],["Saldo neto",t.income-t.expense,"text-white"]].map(([label,value,color])=>`<div class="rounded-xl bg-obsidian-900 border border-slate-700 p-4"><p class="text-xs text-slate-400">${label}</p><p class="text-xl font-bold ${color}">${g(value)}</p></div>`).join(""));let balance=0;v263Markup(document.getElementById("v7-movement-rows"),rows.map((x,i)=>{balance=c(balance+(x.kind==="income"?x.amount:-x.amount));return `<tr class="border-b border-slate-700 text-slate-200"><td class="p-3">${i+1}</td><td class="p-3 whitespace-nowrap">${C(x.date)}</td><td class="p-3 whitespace-nowrap tabular-nums text-slate-300">${C(v181MovementTime(x))}</td><td class="p-3">${C(x.description)}${bal33FxNote(x)}</td><td class="p-3 whitespace-nowrap"><i class="fa-solid ${v26Category(x)[1]} text-indigo-300 mr-2"></i>${C(v26Category(x)[0])}</td><td class="p-3 text-right text-emerald-300">${x.kind==="income"?g(x.amount):"—"}</td><td class="p-3 text-right text-rose-300">${x.kind==="expense"?g(x.amount):"—"}</td><td class="p-3 text-right">${g(balance)}</td><td class="p-3"><button type="button" data-movement-index="${i}" class="v8-action border border-slate-600 rounded-lg px-3 py-2" aria-label="Administrar movimiento">⋯ Opciones</button></td></tr>`}).join("")||'<tr><td colspan="9" class="p-5 text-center text-slate-400">Sin movimientos en este periodo.</td></tr>')}
 let v7DraftId=null,v7Saving=false,v8Editing=false,v8Target=null;
 function v8Delta(state,x,sign){const [year,month]=x.date.split('-').map(Number);if(!(year>=2026&&year<=2099)||month<1||month>12||!['income','expense'].includes(x.kind)||!Number.isFinite(x.amount)||x.amount<=0)throw new Error('Movimiento inválido.');const rows=x.kind==='income'?state.budget.incomeRows:state.budget.variableRows,id=x.kind==='income'?'inc_otros':'var_otros';let row=rows.find(r=>r.id===id);if(!row){if(sign<0)throw new Error('No existe la partida original; revisa el presupuesto antes de continuar.');row={id,name:x.kind==='income'?'OTROS INGRESOS':'OTROS GASTOS',y2026:Array(12).fill(0),y2027:Array(12).fill(0)};rows.push(row)}if(!Array.isArray(row["y"+year]))row["y"+year]=Array(12).fill(0);const current=Number(row['y'+year][month-1]);if(!Number.isFinite(current))throw new Error('Importe presupuestal inválido.');row['y'+year][month-1]=c(current+sign*x.amount)}
 function v8Menu(id){const x=s.v7Movements.find(m=>m.id===id);if(!x)return;v8Target=id;v7Modal(`<h3 class="font-bold text-lg">${C(x.description)}</h3><p>${C(x.date)} · ${C(v181MovementTime(x))} · ${g(x.amount)}</p><button onclick="v8Edit()">Editar movimiento</button><button onclick="v8AskDelete()">Eliminar movimiento</button><button onclick="v7Close()">Cancelar</button>`)}
@@ -2362,6 +2362,40 @@ Object.assign(window,{bal35Restore,bal35Company});
 
 
 
+
+
+let bal37Busy=false;
+function bal37Valid(el,uid,epoch){return !!el&&el.isConnected&&document.getElementById('v7-dialog').open&&M&&!G&&bal34Session(uid,epoch)}
+async function bal37Open(action='status'){
+ if(bal37Busy||!M||G||!activeUserId)return;
+ const uid=activeUserId,epoch=bal34Epoch;
+ if(action==='issue'||action==='revoke'){
+  if(!await v24Confirm(action==='issue'?'¿Generar credencial? Si ya tienes una vinculación universal, dejará de funcionar. Tu Atajo personal anterior no se modifica.':'¿Revocar la credencial universal? El Atajo vinculado dejará de registrar movimientos.'))return;
+  if(!M||G||!bal34Session(uid,epoch)||bal37Busy)return;
+ }
+ bal37Busy=true;
+ v7Modal('<h3 class="font-bold text-lg"><i class="fa-solid fa-mobile-screen-button"></i> Vinculación con Atajos</h3><p class="bal28-note">Una credencial por cuenta. No la compartas ni la incluyas en un Atajo público.</p><div id="bal37-content" role="status">Consultando…</div><button onclick="v7Close()">Cerrar</button>');
+ const el=document.getElementById('bal37-content');
+ try{
+  const {data,error}=await E.rpc('bal37_manage',{p_action:action});
+  if(error||typeof data?.linked!=='boolean')throw Error('No se pudo consultar la vinculación.');
+  if(!bal37Valid(el,uid,epoch))return;
+  el.replaceChildren();
+  const info=document.createElement('p');info.textContent=data.linked?'Credencial universal activa.':'Sin credencial universal activa.';el.append(info);
+  if(data.last_used){const last=document.createElement('p');last.textContent='Último registro: '+bal31Date(data.last_used);el.append(last);}
+  if(action==='issue'&&/^[a-f0-9]{64}$/.test(data.token||'')){
+   const msg=document.createElement('p');msg.textContent='Copia esta credencial ahora. No se volverá a mostrar. Úsala únicamente en tu Atajo privado.';el.append(msg);
+   const field=document.createElement('input');field.type='password';field.readOnly=true;field.autocomplete='off';field.value=data.token;field.setAttribute('aria-label','Credencial privada');el.append(field);
+   const copy=document.createElement('button');copy.textContent='Copiar credencial';copy.onclick=async()=>{if(!bal37Valid(el,uid,epoch))return;try{await navigator.clipboard.writeText(field.value);copy.textContent='Credencial copiada';}catch{field.type='text';field.select();copy.textContent='Copia manualmente la credencial';}};el.append(copy);
+  }
+  const issue=document.createElement('button');issue.className='v7-primary';issue.textContent=data.linked?'Generar nueva credencial':'Generar credencial';issue.onclick=()=>bal37Open('issue');el.append(issue);
+  if(data.linked){const revoke=document.createElement('button');revoke.textContent='Desvincular Atajos';revoke.onclick=()=>bal37Open('revoke');el.append(revoke);}
+  const note=document.createElement('p');note.className='bal28-note';note.textContent='La instalación mediante enlace de iCloud estará disponible cuando se publique la plantilla oficial. Por ahora, configura la copia privada del Atajo.';el.append(note);
+ }catch{if(bal37Valid(el,uid,epoch))el.textContent='No se pudo completar la operación. Verifica SQL V37, tu sesión y el segundo factor. Si generaste una credencial y no la recibiste, vuelve a generarla.';}
+ finally{bal37Busy=false;}
+}
+Object.assign(window,{bal37Open});
+document.getElementById('v7-dialog').addEventListener('close',()=>{const el=document.getElementById('bal37-content');if(el)el.replaceChildren()});
 
 Object.assign(window,{balAddYear,balPreferences,balSavePrefs,balQuick:()=>{if(M&&!G)v7MovementDialog({kind:'expense'})}});matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',balAppearance);
 Object.assign(window,{v16Calendar,v16Select,v16Sim});
