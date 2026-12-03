@@ -2369,16 +2369,19 @@ function bal37Valid(el,uid,epoch){return !!el&&el.isConnected&&document.getEleme
 async function bal37Open(action='status'){
  if(bal37Busy||!M||G||!activeUserId)return;
  const uid=activeUserId,epoch=bal34Epoch;
- if(action==='issue'||action==='revoke'){
-  if(!await v24Confirm(action==='issue'?'¿Generar credencial? Si ya tienes una vinculación universal, dejará de funcionar. Tu Atajo personal anterior no se modifica.':'¿Revocar la credencial universal? El Atajo vinculado dejará de registrar movimientos.'))return;
-  if(!M||G||!bal34Session(uid,epoch)||bal37Busy)return;
- }
  bal37Busy=true;
+ if(action==='issue'||action==='revoke'){
+  try{
+   const accepted=await v24Ask({title:action==='issue'?'Generar credencial':'Desvincular Atajos',message:action==='issue'?'¿Generar credencial? Si ya tienes una vinculación universal, dejará de funcionar. Tu Atajo personal anterior no se modifica.':'¿Revocar la credencial universal? El Atajo vinculado dejará de registrar movimientos.',tone:'warning',confirm:true,button:action==='issue'?'Generar':'Revocar'});
+   if(!accepted||!M||G||!bal34Session(uid,epoch)||!document.getElementById('v7-dialog').open){bal37Busy=false;return;}
+  }catch{bal37Busy=false;await v24Alert('No se pudo abrir la confirmación. Recarga BALANZA e inténtalo nuevamente.');return;}
+ }
  v7Modal('<h3 class="font-bold text-lg"><i class="fa-solid fa-mobile-screen-button"></i> Vinculación con Atajos</h3><p class="bal28-note">Una credencial por cuenta. No la compartas ni la incluyas en un Atajo público.</p><div id="bal37-content" role="status">Consultando…</div><button onclick="v7Close()">Cerrar</button>');
  const el=document.getElementById('bal37-content');
  try{
   const {data,error}=await E.rpc('bal37_manage',{p_action:action});
-  if(error||typeof data?.linked!=='boolean')throw Error('No se pudo consultar la vinculación.');
+  if(error){const msg=String(error.message||'');const code=String(error.code||'');throw Error(msg.includes('segundo factor')?'Verifica el segundo factor e inténtalo de nuevo.':msg.includes('Guarda primero')?'Guarda primero tu presupuesto y espera a que se sincronice.':msg.includes('Sesión no válida')?'Cierra sesión e inicia sesión de nuevo.':code==='PGRST202'||code==='42883'?'No se encontró la función SQL bal37_manage. Comprueba el SQL V37.':code==='42501'?'Supabase rechazó el permiso. Comprueba el SQL V37 y la sesión.':'Supabase no pudo completar la operación'+(/^[A-Z0-9]{5,10}$/.test(code)?' (código '+code+')':'')+'.');}
+  if(typeof data?.linked!=='boolean'||(action==='issue'&&!/^[a-f0-9]{64}$/.test(data.token||'')))throw Error('Respuesta inesperada del servidor. Si se generó una credencial, vuelve a generarla.');
   if(!bal37Valid(el,uid,epoch))return;
   el.replaceChildren();
   const info=document.createElement('p');info.textContent=data.linked?'Credencial universal activa.':'Sin credencial universal activa.';el.append(info);
@@ -2391,7 +2394,8 @@ async function bal37Open(action='status'){
   const issue=document.createElement('button');issue.className='v7-primary';issue.textContent=data.linked?'Generar nueva credencial':'Generar credencial';issue.onclick=()=>bal37Open('issue');el.append(issue);
   if(data.linked){const revoke=document.createElement('button');revoke.textContent='Desvincular Atajos';revoke.onclick=()=>bal37Open('revoke');el.append(revoke);}
   const note=document.createElement('p');note.className='bal28-note';note.textContent='La instalación mediante enlace de iCloud estará disponible cuando se publique la plantilla oficial. Por ahora, configura la copia privada del Atajo.';el.append(note);
- }catch{if(bal37Valid(el,uid,epoch))el.textContent='No se pudo completar la operación. Verifica SQL V37, tu sesión y el segundo factor. Si generaste una credencial y no la recibiste, vuelve a generarla.';}
+ }catch(err){if(bal37Valid(el,uid,epoch)){el.replaceChildren();const msg=document.createElement('p');msg.textContent=err instanceof Error?err.message:'No se pudo completar la operación.';el.append(msg);const retry=document.createElement('button');retry.type='button';retry.textContent='Volver a consultar';retry.onclick=()=>bal37Open('status');el.append(retry);}}
+
  finally{bal37Busy=false;}
 }
 Object.assign(window,{bal37Open});
