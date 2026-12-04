@@ -383,7 +383,64 @@ html.b377-glass.bal-light body{background:radial-gradient(ellipse at 85% 8%,#c8d
 @media(prefers-reduced-motion:reduce){.b377-glass *,#b377-nav *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media(prefers-reduced-transparency:reduce){.b377-glass{--b377-alpha:1!important;--b377-blur:0px!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.b377-glass{--b377-alpha:1!important}}
-</style></head>
+</style><style id="bal378-window-glass">
+/* V37.8: material de ventanas global. Una sola capa de desenfoque por ventana. */
+html.b377-glass {
+ --b378-veil:rgba(9,15,27,.16);
+ --b378-panel:linear-gradient(145deg,rgba(190,211,255,.13),rgba(125,145,190,.035) 46%,rgba(160,177,232,.10)),rgba(18,28,46,clamp(.46,calc(var(--b377-alpha) - .17),.76));
+ --b378-card:linear-gradient(145deg,rgba(181,204,247,.11),rgba(133,153,197,.045));
+ --b378-edge:rgba(205,221,255,.39);
+ --b378-inner-edge:rgba(192,211,246,.23);
+ --b378-shadow:0 20px 65px rgba(0,0,0,.24),inset 0 1px 1px rgba(235,244,255,.28),inset 0 -1px 1px rgba(192,209,255,.15);
+ --b378-frost:blur(var(--b377-blur)) saturate(125%);
+}
+html.b377-glass.bal-light {
+ --b378-veil:rgba(220,230,245,.13);
+ --b378-panel:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.13) 53%,rgba(204,220,247,.20)),rgba(239,245,255,clamp(.50,calc(var(--b377-alpha) - .10),.82));
+ --b378-card:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.20));
+ --b378-edge:rgba(255,255,255,.92);--b378-inner-edge:rgba(110,133,169,.29);
+ --b378-shadow:0 20px 60px rgba(50,72,105,.18),inset 0 1px 1px #fff,inset 0 -1px 1px rgba(115,143,180,.13);
+}
+html.b377-glass :is(#settings-modal,#budget-entry-modal,#manage-budget-rows-modal,#schedule-import-modal,#recovery-flow-modal,#add-credit-modal,#confirm-modal) {
+ background:var(--b378-veil)!important;
+ -webkit-backdrop-filter:var(--b378-frost)!important;backdrop-filter:var(--b378-frost)!important;
+}
+html.b377-glass :is(#v7-dialog,#v24-dialog)::backdrop {
+ background:var(--b378-veil)!important;
+ -webkit-backdrop-filter:var(--b378-frost)!important;backdrop-filter:var(--b378-frost)!important;
+}
+html.b377-glass :is(#settings-modal,#budget-entry-modal,#manage-budget-rows-modal,#schedule-import-modal,#recovery-flow-modal,#add-credit-modal,#confirm-modal)>div>div,
+html.b377-glass :is(#v7-dialog,#v24-dialog) {
+ background:var(--b378-panel)!important;border:1px solid var(--b378-edge)!important;
+ border-radius:28px!important;box-shadow:var(--b378-shadow)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html.b377-glass #settings-modal [id^="cfg-sec-"]>div:not(.v24-section-intro):not(.grid):not(.b374-security-grid),
+html.b377-glass :is(#settings-modal,#v7-dialog) :is(.b374-setting,.b374-row,.b375-metrics>div,.b375-history,.bal29-card,.bal28-space-row,.bal33-panel,.v10-item,.v11-info) {
+ background:var(--b378-card)!important;border-color:var(--b378-inner-edge)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+html.b377-glass #settings-modal .b374-security-grid{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+html.b377-glass :is(#settings-modal,#v7-dialog) .b374-setting{border-radius:16px!important;min-height:56px}
+html.b377-glass :is(#settings-modal,#v7-dialog) .b374-icon{background:rgba(129,140,248,.17)!important}
+html.b377-glass :is(#settings-modal,#v7-dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]),textarea,select){background:rgba(8,15,29,.56)!important;border-color:var(--b378-inner-edge)!important}
+html.b377-glass.bal-light :is(#settings-modal,#v7-dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]),textarea,select){background:rgba(255,255,255,.76)!important;color:#172235!important}
+/* Full-width mobile sheet; no fixed content height, no clipping of its header. */
+@media(max-width:640px){
+ html.b377-glass :is(#settings-modal,#budget-entry-modal,#manage-budget-rows-modal,#schedule-import-modal,#recovery-flow-modal,#add-credit-modal,#confirm-modal){padding: max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))!important;overflow-y:auto!important;overscroll-behavior:contain}
+ html.b377-glass :is(#settings-modal,#budget-entry-modal,#manage-budget-rows-modal,#schedule-import-modal,#recovery-flow-modal,#add-credit-modal,#confirm-modal)>div{width:100%;min-width:0;min-height:100%;height:auto;align-items:center;justify-content:center}
+ html.b377-glass :is(#settings-modal,#budget-entry-modal,#manage-budget-rows-modal,#schedule-import-modal,#recovery-flow-modal,#add-credit-modal,#confirm-modal)>div>div{width:100%!important;max-width:100%!important;min-width:0;box-sizing:border-box;margin:0!important;padding:16px!important;overflow-wrap:anywhere;border-radius:25px!important}
+ html.b377-glass :is(#v7-dialog,#v24-dialog){width:calc(100% - 24px)!important;max-width:480px!important;max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;padding:18px!important;overscroll-behavior:contain}
+ html.b377-glass #settings-modal #cfg-primary-email{text-align:left!important;overflow-wrap:anywhere;max-width:100%}
+ html.b377-glass #settings-modal .b374-security-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+/* Accessibility and solid fallback. No opacity on the content itself. */
+html.b377-glass.b378-reduced{--b378-panel:#172333;--b378-card:#202e42;--b378-veil:rgba(9,15,27,.35);--b378-frost:none}
+html.b377-glass.bal-light.b378-reduced{--b378-panel:#f7faff;--b378-card:#e8eef7;--b378-veil:rgba(220,230,245,.35)}
+@media(prefers-reduced-transparency:reduce){html.b377-glass{--b378-panel:#172333;--b378-card:#202e42;--b378-frost:none}html.b377-glass.bal-light{--b378-panel:#f7faff;--b378-card:#e8eef7}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.b377-glass{--b378-panel:#172333;--b378-card:#202e42}html.b377-glass.bal-light{--b378-panel:#f7faff;--b378-card:#e8eef7}}
+</style>
+</head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-brand-500/30 selection:text-indigo-200">
 <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -2318,7 +2375,7 @@ window.v18ToggleHistory=v18ToggleHistory;
 function balSelect(id,years,all){const el=document.getElementById(id);if(!el)return;const old=el.value,key=years.join(',')+all;if(el.dataset.balYears===key)return;el.replaceChildren(...(all?[new Option('Todos los años',all)]:[]),...years.map(y=>new Option(y,y)));if([...el.options].some(x=>x.value===old))el.value=old;el.dataset.balYears=key}
 let b377LoadSeq=0,b377Saving=false;
 function balPrefs(){try{return JSON.parse(localStorage.getItem(v20Key('balanza-prefs'))||'{}')}catch{return {}}}
-function balAppearance(){const p=balPrefs(),theme=p.theme||'dark',root=document.documentElement;root.classList.toggle('b377-glass',activeUserId?p.glass===true:true);root.style.setProperty('--b377-alpha',String(p.reduceTransparency?1:.92-(Number(p.intensity??65)/100)*.36));root.style.setProperty('--b377-blur',p.reduceTransparency?'0px':(6+Number(p.intensity??65)*.2)+'px');document.querySelectorAll('[data-b377-tab]').forEach(b=>{const id=b.dataset.b377Tab;b.disabled=!v7VisibleIds().includes(id);if(id===D)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.documentElement.classList.toggle('bal-light',theme==='light'||theme==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.classList.toggle('bal-large',p.font==='large');document.documentElement.classList.toggle('bal-xl',p.font==='xl');const b=document.getElementById('bal-quick');if(b)b.hidden=!M||G}
+function balAppearance(){const p=balPrefs(),theme=p.theme||'dark',root=document.documentElement;root.classList.toggle('b377-glass',activeUserId?p.glass===true:true);root.classList.toggle('b378-reduced',p.reduceTransparency===true);root.style.setProperty('--b377-alpha',String(p.reduceTransparency?1:.92-(Number(p.intensity??65)/100)*.36));root.style.setProperty('--b377-blur',p.reduceTransparency?'0px':(6+Number(p.intensity??65)*.2)+'px');document.querySelectorAll('[data-b377-tab]').forEach(b=>{const id=b.dataset.b377Tab;b.disabled=!v7VisibleIds().includes(id);if(id===D)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.documentElement.classList.toggle('bal-light',theme==='light'||theme==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.classList.toggle('bal-large',p.font==='large');document.documentElement.classList.toggle('bal-xl',p.font==='xl');const b=document.getElementById('bal-quick');if(b)b.hidden=!M||G}
 async function b377Load(){const uid=activeUserId,epoch=bal34Epoch,seq=++b377LoadSeq;if(!uid||b377Saving)return;try{const {data,error}=await E.from('bal377_appearance').select('theme,font,glass,intensity,reduce_transparency').eq('user_id',uid).maybeSingle();if(error||!bal34Session(uid,epoch)||seq!==b377LoadSeq||b377Saving)return;const local=balPrefs();const next=data?{...local,theme:data.theme||local.theme||'dark',font:data.font||local.font||'normal',glass:data.glass,intensity:data.intensity,reduceTransparency:data.reduce_transparency}:{theme:'dark',font:'normal',glass:true,intensity:65,reduceTransparency:false};localStorage.setItem(v20Key('balanza-prefs'),JSON.stringify(next));balAppearance()}catch{}}
 function b377Preview(){const el=document.getElementById('b377-preview');if(!el)return;const theme=document.getElementById('bal-theme').value,glass=document.getElementById('b377-glass').checked,intensity=Number(document.getElementById('b377-intensity').value),reduce=document.getElementById('b377-reduce').checked;el.dataset.light=String(theme==='light'||theme==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);el.dataset.glass=String(glass);el.style.setProperty('--pv-alpha',String(reduce?1:el.dataset.light==='true'?.93-intensity*.003:.46-intensity*.003));document.getElementById('b377-range-wrap').hidden=!glass;document.getElementById('b377-range-value').textContent=intensity+'%';}
 function balPreferences(){if(!M||G)return;const p=balPrefs(),icons={resumen:'fa-list-check',bancos:'fa-building-columns',presupuesto:'fa-wallet',general:'fa-chart-line',cp:'fa-calendar-days',movimientos:'fa-right-left'};v7Modal(`<div class="b374-pref"><header><span class="b374-icon"><i class="fa-solid fa-sliders"></i></span><div><small>BALANZA · PERSONALIZACIÓN</small><h3>Preferencias</h3><p>Adapta tu espacio de trabajo.</p></div></header><h4>Apariencia</h4><div class="b374-themes">${[['dark','moon','Oscuro'],['light','sun','Claro'],['auto','desktop','Automático']].map(([id,ic,n])=>`<label><input name="b374theme" type="radio" value="${id}" ${id===(p.theme||'dark')?'checked':''}><span><i class="fa-solid fa-${ic}"></i>${n}</span></label>`).join('')}</div><input type="hidden" id="bal-theme" value="${C(p.theme||'dark')}"><label class="b374-label">Tamaño del texto<select id="bal-font"><option value="normal">Normal</option><option value="large">Grande</option><option value="xl">Muy grande</option></select></label><h4>Material visual</h4><div class="b374-list"><label class="b374-row"><span class="b374-icon"><i class="fa-solid fa-layer-group"></i></span><span class="b374-grow">Liquid Glass<small style="display:block;font-weight:400;opacity:.8">Transparencia, reflejos y profundidad.</small></span><input id="b377-glass" type="checkbox" role="switch" ${p.glass?'checked':''}><span class="b374-switch" aria-hidden="true"></span></label><label class="b374-row"><span class="b374-icon"><i class="fa-solid fa-eye"></i></span><span class="b374-grow">Reducir transparencia</span><input id="b377-reduce" type="checkbox" role="switch" ${p.reduceTransparency?'checked':''}><span class="b374-switch" aria-hidden="true"></span></label></div><div id="b377-range-wrap" class="b377-intensity"><label for="b377-intensity">Intensidad del cristal · <output id="b377-range-value">65%</output></label><input id="b377-intensity" type="range" min="10" max="100" step="5" value="${Math.min(100,Math.max(10,Number(p.intensity)||65))}"><div style="display:flex;justify-content:space-between;font-size:11px"><span>Sutil</span><span>Intenso</span></div></div><h4>Vista previa</h4><div id="b377-preview" class="b377-preview"><div class="b377-pcard b377-phead"><i class="fa-solid fa-scale-balanced"></i> BALANZA <i class="fa-solid fa-gear" style="margin-left:auto"></i></div><div class="b377-pcard"><small>SALDO DISPONIBLE</small><strong>S/ 3,450.00</strong><small>Resumen financiero personal</small></div><div class="b377-pgrid"><div class="b377-pcard"><small>INGRESOS</small><strong style="color:inherit">S/ 5,200</strong></div><div class="b377-pcard"><small>GASTOS</small><strong style="color:inherit">S/ 1,750</strong></div></div><div class="b377-pnav"><span><i class="fa-solid fa-house"></i>Inicio</span><span><i class="fa-solid fa-wallet"></i>Presupuesto</span><span><i class="fa-solid fa-right-left"></i>Movimientos</span><span><i class="fa-solid fa-gear"></i>Ajustes</span></div></div><p class="bal28-note">Vista previa con datos ficticios. La apariencia se guarda en tu cuenta al confirmar.</p><h4>Módulos visibles</h4><p>Ocultar módulos no elimina sus datos.</p><div class="b374-list">${Object.entries(v7Builtins).filter(([id])=>id!=='inicio').map(([id,name])=>`<label class="b374-row"><span class="b374-icon"><i class="fa-solid ${icons[id]}"></i></span><span class="b374-grow">${C(name)}</span><input type="checkbox" role="switch" data-bal-module="${id}" ${!s.v7Tabs.hidden.includes(id)?'checked':''}><span class="b374-switch" aria-hidden="true"></span></label>`).join('')}</div><h4>Personalización adicional</h4><div class="b374-list">${[['fa-tags','Categorías personalizadas','bal33Open()'],['fa-coins','Monedas y conversión','bal33Currency()'],['fa-building','Espacios financieros','bal28Spaces()']].map(([ic,n,fn])=>`<button class="b374-row" type="button" onclick="${fn}"><span class="b374-icon"><i class="fa-solid ${ic}"></i></span><span class="b374-grow">${n}</span><i class="fa-solid fa-chevron-right"></i></button>`).join('')}</div><footer><button onclick="v7Close()">Cancelar</button><button class="v7-primary" onclick="balSavePrefs()">Guardar preferencias</button></footer></div>`);document.getElementById('bal-font').value=p.font||'normal';document.querySelectorAll('[name=b374theme]').forEach(x=>x.onchange=()=>{document.getElementById('bal-theme').value=x.value;b377Preview()});for(const id of ['b377-glass','b377-reduce','b377-intensity'])document.getElementById(id).addEventListener('input',b377Preview);b377Preview()}
