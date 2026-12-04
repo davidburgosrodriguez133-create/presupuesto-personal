@@ -2431,7 +2431,7 @@ window.v18ToggleHistory=v18ToggleHistory;
 function balSelect(id,years,all){const el=document.getElementById(id);if(!el)return;const old=el.value,key=years.join(',')+all;if(el.dataset.balYears===key)return;el.replaceChildren(...(all?[new Option('Todos los años',all)]:[]),...years.map(y=>new Option(y,y)));if([...el.options].some(x=>x.value===old))el.value=old;el.dataset.balYears=key}
 
 function b379Ids(){return v7VisibleIds().filter(id=>id!=='inicio'&&id!=='movimientos')}
-function b379Budget(){const ids=b379Ids();if(!matchMedia('(max-width:767px)').matches){zt('presupuesto');return}if(ids.length)zt(ids.includes(D)?D:ids.includes('presupuesto')?'presupuesto':ids[0]);else b379Manage()}
+function b379Budget(){const ids=b379Ids();if(!matchMedia('(max-width:767px)').matches){zt('presupuesto');return}if(ids.length)zt(ids.includes(D)?D:ids.includes('resumen')?'resumen':ids[0]);else b379Manage()}
 function b379Choose(id){if(b379Ids().includes(id))zt(id)}
 function b379Manage(){if(!M||G)return;v7Modal('<h3 class="font-bold text-lg">Administrar módulos</h3><p>Personaliza, crea o restaura tus módulos financieros.</p><button onclick="v7TabDialog(\'create\')">Crear pestaña</button><button onclick="v7TabDialog(\'restore\')">Restaurar pestañas</button><button onclick="balPreferences()">Preferencias</button>'+b379Ids().map(id=>'<button type="button" data-b379-manage="'+C(id)+'">'+C(v7Name(id))+' · Editar / eliminar</button>').join('')+'<button onclick="v7Close()">Cerrar</button>');document.querySelectorAll('[data-b379-manage]').forEach(b=>b.onclick=()=>v7TabDialog('menu',b.dataset.b379Manage))}
 
