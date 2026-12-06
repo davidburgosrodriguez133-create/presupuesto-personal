@@ -812,6 +812,41 @@ html.b482-lite:not(.b39-contrast) :is(.b481-balance,.b487-extra,.b481-home-actio
 .bal-light #view-bancos .b48131-row{background:#edf4fa!important;border-color:#b9cce0!important;color:#193650}.bal-light #view-bancos .b48131-row.is-paid{background:#e3f4ed!important}.bal-light #view-bancos .b48131-date,.bal-light #view-bancos .b48131-action{background:#e4eef8;color:#244c70;border-color:#a9c0d8}.bal-light #view-bancos .b48131-habit,.bal-light #view-bancos .b48131-fieldlabel,.bal-light #view-bancos .b48131-period small{color:#46627c}
 @media(max-width:800px){#view-bancos .b48131-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px!important;padding:10px!important}#view-bancos .b48131-value{justify-self:end;width:100%;max-width:160px}#view-bancos .b48131-status{justify-self:end;font-size:11px}#view-bancos .b48131-date,#view-bancos .b48131-action{min-height:44px;padding:6px 9px;font-size:11px}#view-bancos .b48131-toolbar{margin:10px;padding:8px}#view-bancos .v25-year{padding:8px 10px!important}}
 </style>
+<style id="b48133-budget-compact">
+/* Mobile only: preserve the annual matrix and all existing calculation logic. */
+@media (max-width: 767px) {
+  #budget-matrix-table th:not(.sticky-col):not([colspan]),
+  #budget-matrix-table td:not(.sticky-col):not([colspan]) {
+    min-width: 0 !important;
+    padding-inline: 4px !important;
+  }
+  #budget-matrix-table td:has(> .excel-input) {
+    text-align: right;
+    padding-block: 3px !important;
+  }
+  #budget-matrix-table .excel-input {
+    box-sizing: border-box;
+    display: inline-block;
+    width: 8.5ch !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    padding: 3px 6px !important;
+    font-size: 16px !important;
+    line-height: 1.25;
+    border-radius: 8px !important;
+    text-align: right;
+  }
+  @supports (field-sizing: content) {
+    #budget-matrix-table .excel-input {
+      field-sizing: content;
+      width: auto !important;
+      min-width: 5.5ch !important;
+    }
+  }
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-brand-500/30 selection:text-indigo-200">
 <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
