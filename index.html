@@ -2834,7 +2834,54 @@ function v18Budget(cols){
  for(let kind of ['fixed','variable']){let rows=[...table.querySelectorAll('tr[data-v18-kind="'+kind+'"]')];if(!rows.length)continue;let sum=balZeros(s),n=0;for(let tr of rows){let split=v18RowSplit(s,s.budget[kind+'Rows'][Number(tr.dataset.v18Index)]);if(!split)continue;n+=split.done.length;for(let y of Object.keys(archived))for(let m=0;m<12;m++)sum[y][m]=c(sum[y][m]+split.historic[y][m])}if(!n)continue;let amounts=cols.map(x=>sum['y'+x.year][x.m]),el=document.createElement('tr');el.className='bg-emerald-950/20 text-emerald-300';el.innerHTML='<td class="sticky-col bg-obsidian-850 p-3 font-semibold">Historial liquidado <small class="block text-slate-400">Pagos conservados</small></td>'+amounts.map(a=>'<td class="p-2 text-right whitespace-nowrap">'+g(a)+'</td>').join('')+'<td class="p-2 text-right font-bold">'+g(amounts.reduce((a,b)=>a+b,0))+'</td>';rows.at(-1).after(el);}
  }
  controls.innerHTML='<div class="flex flex-wrap gap-3 justify-between items-center"><div><p class="font-bold text-sm">'+(v18ShowHistory?'Vista completa del flujo de caja':'Flujo de caja · obligaciones activas')+'</p><p class="text-xs text-slate-400">Los créditos liquidados se separan del flujo activo. Los pagos y gastos presupuestados siguen incluidos en los totales y saldos; marcar Pagado no devuelve dinero al flujo de caja.</p></div><button type="button" onclick="v18ToggleHistory()" class="rounded-xl border border-slate-600 px-3 py-2 text-xs text-emerald-300">'+(v18ShowHistory?'Ver solo activos':'Ver historial completo')+'</button></div>';
+ b48134RipleyButton(controls);
 }
+
+// Targeted, opt-in repair of stale RIPLEY 2027 budget amounts.
+function b48134RipleyPlan(state){
+ const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ');
+ const cents=x=>Math.round(Number(x||0)*100);
+ const all=[...state.budget.fixedRows,...state.budget.variableRows];
+ const targets=state.budget.variableRows.filter(r=>norm(r.name)==='RIPLEY');
+ if(targets.length!==1)return null;
+ const row=targets[0];
+ if(!Array.isArray(row.y2027)||cents(row.y2026?.[11])!==7871)return null;
+ const credits=state.creditSchedules;
+ const maint=credits.filter(x=>/RIPLEY/.test(norm(x.name))&&/MANTENIMIENTO/.test(norm(x.name)));
+ if(maint.length!==1)return null;
+ const credit=maint[0],dest=all.find(r=>r.id===credit.linkedBudgetRow);
+ if(!dest||!Array.isArray(dest.y2027))return null;
+ const source=v18Rows(state,credit);
+ const changes=[];
+ for(let m=0;m<12;m++){
+   if(cents(row.y2027[m])!==8325)continue;
+   const monthly=source.filter(r=>Number(r.year)===2027&&Number(r.monthIdx)===m);
+   if(monthly.reduce((a,r)=>a+cents(r.quota),0)!==500)continue;
+   if(cents(credit.y2027?.[m])!==500)continue;
+   // Do not overwrite other obligations or a paid installment.
+   const relevant=credits.filter(x=>x!==credit&&(x.linkedBudgetRow===row.id||x.linkedBudgetRow===dest.id||/RIPLEY/.test(norm(x.name))));
+   if(relevant.some(x=>cents(x.y2027?.[m])!==0||v18Rows(state,x).some(r=>Number(r.year)===2027&&Number(r.monthIdx)===m&&cents(r.quota)!==0)))continue;
+   if(dest!==row&&cents(dest.y2027[m])!==500)continue;
+   if(all.some(r=>r!==row&&r!==dest&&/RIPLEY/.test(norm(r.name))&&cents(r.y2027?.[m])!==0))continue;
+   changes.push({m,before:8325,after:dest===row?500:0});
+ }
+ return changes.length?{row,changes}:null;
+}
+function b48134RipleyButton(controls){
+ const plan=b48134RipleyPlan(s);if(!plan)return;
+ const btn=document.createElement('button');btn.type='button';btn.className='rounded-xl border border-slate-600 px-3 py-2 text-xs text-emerald-300';btn.textContent='Revisar duplicado Ripley 2027';btn.onclick=b48134RipleyRepair;controls.appendChild(btn);
+}
+async function b48134RipleyRepair(){
+ if(!v10Allowed())return;
+ const plan=b48134RipleyPlan(s);if(!plan)return v24Alert('No se pudo verificar una corrección segura. No se modificó nada.');
+ const signature=JSON.stringify(plan.changes),id=plan.row.id;
+ const details=plan.changes.map(x=>O[x.m]+': S/ 83.25 → S/ '+(x.after/100).toFixed(2)).join(' · ');
+ if(!await v24Confirm('Corregir únicamente RIPLEY 2027: '+details+'. El gasto mínimo de S/ 5 queda en su partida vinculada. Se conserva todo 2026 y el resto de obligaciones.'))return;
+ if(!v10Allowed())return;
+ const current=b48134RipleyPlan(s);if(!current||current.row.id!==id||JSON.stringify(current.changes)!==signature)return v24Alert('Los datos cambiaron. No se modificó nada.');
+ S();for(const x of current.changes)current.row.y2027[x.m]=x.after/100;w();I();v('RIPLEY 2027 CORREGIDO');
+}
+
 function v18ToggleHistory(){v18ShowHistory=!v18ShowHistory;Ke($e())}
 function v21Linked(row){let legacy={dv_yape:['cred_yape'],dv_bbva:['cred_bbva_temu','cred_bbva_izipay'],dv_jose:['cred_jose'],dv_rosendo:['cred_rosendo'],dv_jhonny:['cred_jhonny'],dv_mama:['cred_mama'],dv_io:['cred_io']};let ids=row.linkedCredId?[row.linkedCredId]:legacy[row.id]||[];return s.creditSchedules.filter(x=>ids.includes(x.id))}
 function v21Imported(x){return x.isYapeLinked||x.id==='cred_yape'||!!v9Custom(x)}
