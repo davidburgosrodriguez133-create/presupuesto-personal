@@ -853,6 +853,58 @@ html.b482-lite:not(.b39-contrast) :is(.b481-balance,.b487-extra,.b481-home-actio
 #b487-entry-day{display:block;width:100%;min-height:44px;padding:8px 12px;border:1px solid #456984;border-radius:12px;background:#142a41;color:#edf6ff;color-scheme:dark;font-size:16px}
 .bal-light #b487-entry-day{background:#eef5fc;color:#193650;color-scheme:light}
 </style>
+<style id="b481311-responsive">
+/* Layout only: do not change financial state, navigation handlers or Liquid Glass. */
+#view-movimientos .b488-activity-head{padding:0;gap:0}
+#view-movimientos .b488-activity-head h2{font-size:clamp(20px,2.2vw,29px);line-height:1.2;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+#view-movimientos .b488-activity-head h2 span{font-size:clamp(12px,1.2vw,15px);font-weight:500;letter-spacing:0;color:var(--muted,#a9bdd3)}
+#view-movimientos .b488-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0!important;align-items:center}
+#view-movimientos .b488-toolbar .b488-period{width:auto;max-width:100%;min-height:44px;flex:0 1 270px}
+#view-movimientos .b488-pdf{min-height:44px;border-radius:12px;padding-inline:12px}
+#view-movimientos .b481311-shortcuts{margin:10px 0 14px;padding:10px 12px;border:1px solid #7194bb50;border-radius:14px;background:linear-gradient(150deg,#44698818,#132b4520)}
+.b481311-shortcut-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.b481311-shortcut-head>div{min-width:0;flex:1 1 160px}
+.b481311-shortcut-head h3{font-size:14px;font-weight:700;line-height:1.3}
+.b481311-shortcut-head h3 i{margin-right:5px;color:#a9cfff}
+.b481311-shortcut-head button{font-size:12px;min-height:44px;padding:7px 12px!important;white-space:nowrap;max-width:100%}
+#view-movimientos #bal372-install:not([hidden]){margin-top:10px}
+#view-movimientos #bal372-install .bal28-note{font-size:12px;line-height:1.4}
+#app-shell main,.tab-view{min-width:0;max-width:100%}
+@media(max-width:1199px){
+ html{font-size:15px}
+ #app-shell main{padding-inline:clamp(10px,2vw,22px)!important}
+ #app-shell main :is(h1,h2,h3,h4),#settings-modal :is(h3,h4){overflow-wrap:break-word}
+ #app-shell main .overflow-x-auto{max-width:100%;overscroll-behavior-x:contain}
+}
+@media(max-width:767px){
+ html{font-size:14px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ #app-shell main{padding-inline:10px!important}
+ #app-shell main :is(.tab-view,.v9-panel){min-width:0;max-width:100%}
+ #app-shell main .tab-view>.p-5,#app-shell main .tab-view.p-5{padding:12px!important}
+ #app-shell main :is(h1,h2){line-height:1.2}
+ #app-shell main .text-3xl{font-size:1.65rem;line-height:1.2}
+ #app-shell main .text-2xl{font-size:1.4rem;line-height:1.25}
+ #app-shell main .text-xl{font-size:1.2rem;line-height:1.3}
+ #app-shell main .text-lg{font-size:1.08rem;line-height:1.35}
+ #app-shell main .text-xs,#settings-modal .text-xs{font-size:12px;line-height:1.4}
+ #app-shell main .text-sm,#settings-modal .text-sm{font-size:13px;line-height:1.4}
+ #settings-modal .max-w-2xl{padding:14px!important}
+ #settings-modal .b374-setting{min-width:0;gap:8px}
+ #settings-modal .b374-setting>span{min-width:0;overflow-wrap:break-word}
+ #view-movimientos .b488-toolbar{flex-wrap:nowrap}
+ #view-movimientos .b488-toolbar .b488-period{flex:1 1 0;min-width:0}
+ #view-movimientos .b488-period span{font-size:12px;overflow:hidden;text-overflow:ellipsis}
+ #view-movimientos .b481311-shortcuts{padding:9px 10px}
+ .b481311-shortcut-head>div{flex-basis:135px}
+ .b481311-shortcut-head h3{font-size:13px}
+ .b481311-shortcut-head button{font-size:11px;padding-inline:9px!important}
+ #view-movimientos #v7-movement-rows>tr{padding:10px!important;gap:3px 8px}
+ #view-movimientos #v7-movement-rows td:nth-child(4){font-size:14px}
+ #view-movimientos #v7-totals{gap:6px!important}
+ #b377-nav .b377-nav-item{font-size:clamp(9px,2.5vw,11px)!important}
+ /* Keep editable controls at 16px to avoid Safari focus zoom. */
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-brand-500/30 selection:text-indigo-200">
 <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -1383,10 +1435,11 @@ Verificación aprobada. Escribe tu nueva contraseña.
 
 <section id="view-movimientos" class="tab-view hidden space-y-4">
 <div class="bg-obsidian-850 border border-obsidian-700 rounded-2xl p-5 space-y-4">
-<header class="b488-activity-head"><p class="text-emerald-300 text-xs font-bold tracking-widest">TESORERÍA PERSONAL</p><h2>Actividad</h2><p>Otros ingresos y gastos registrados en el periodo.</p></header>
+<header class="b488-activity-head"><h2>Actividad <span>· Otros ingresos y gastos</span></h2></header>
 <div class="b488-toolbar"><label class="b483-month b488-period"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span id="b488-activity-label" aria-hidden="true"></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i><input id="v7-month" type="month" aria-label="Mes y año de actividad" onchange="b488SelectPeriod(this.value)"></label><button type="button" class="b488-pdf" onclick="v7Statement()" aria-label="Descargar PDF del periodo"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span></button></div>
+<section class="b481311-shortcuts" aria-label="Integración con Atajos"><div class="b481311-shortcut-head"><div><h3><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i> Atajos del iPhone</h3><p class="text-xs text-slate-400">Registra ingresos y gastos desde tu iPhone.</p></div><button type="button" class="v7-primary rounded-xl px-4 py-3 border border-indigo-500" onclick="bal37Open()"><i class="fa-solid fa-link"></i> Vincular Atajos</button></div><div id="bal372-install" hidden><p class="bal28-note">Primero genera y copia tu credencial individual. Después abre el Atajo oficial e introduce la credencial una sola vez al instalarlo.</p><div class="flex flex-wrap gap-2 mt-3"><a id="bal373-public-install" hidden class="v7-primary rounded-xl px-4 py-3 border border-indigo-500 items-center gap-2" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-link" aria-hidden="true"></i> Obtener enlace de Atajo</a><p id="bal373-release-status" class="bal28-note">Consultando versión publicada…</p><a class="rounded-xl px-4 py-3 border border-obsidian-700 inline-flex items-center gap-2" href="https://apps.apple.com/pe/app/shortcuts/id1462947752" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-app-store-ios" aria-hidden="true"></i> Descargar Atajos</a></div></div></section>
 <div id="v7-totals" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div><div class="overflow-x-auto b486-movement-wrap"><table class="w-full text-sm text-left b486-movement-table"><thead class="bg-obsidian-950 text-slate-300"><tr><th class="p-3">N.º</th><th class="p-3 whitespace-nowrap">Fecha</th><th class="p-3 whitespace-nowrap">Hora</th><th class="p-3">Descripción</th><th class="p-3">Categoría</th><th class="p-3 text-right">Ingreso</th><th class="p-3 text-right">Gasto</th><th class="p-3 text-right">Saldo</th><th class="p-3">Acciones</th></tr></thead><tbody id="v7-movement-rows"></tbody></table></div>
-</div><section class="v9-panel space-y-3"><div class="flex flex-wrap items-center justify-between gap-3"><div><p class="text-xs font-bold text-indigo-300">BALANZA · INTEGRACIONES</p><h2 class="text-lg font-bold"><i class="fa-solid fa-mobile-screen-button"></i> Atajos del iPhone</h2><p class="text-xs text-slate-400">Registra ingresos y gastos desde tu iPhone.</p></div><button type="button" class="v7-primary rounded-xl px-4 py-3 border border-indigo-500" onclick="bal37Open()"><i class="fa-solid fa-link"></i> Vincular con Atajos del iPhone</button></div><div id="bal372-install" hidden><p class="bal28-note">Primero genera y copia tu credencial individual. Después abre el Atajo oficial e introduce la credencial una sola vez al instalarlo.</p><div class="flex flex-wrap gap-2 mt-3"><a id="bal373-public-install" hidden class="v7-primary rounded-xl px-4 py-3 border border-indigo-500 items-center gap-2" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-link" aria-hidden="true"></i> Obtener enlace de Atajo</a><p id="bal373-release-status" class="bal28-note">Consultando versión publicada…</p><a class="rounded-xl px-4 py-3 border border-obsidian-700 inline-flex items-center gap-2" href="https://apps.apple.com/pe/app/shortcuts/id1462947752" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-app-store-ios" aria-hidden="true"></i> Descargar Atajos</a></div></div></section>
+</div>
 </section>
 <section id="view-v7custom" class="tab-view hidden bg-obsidian-850 border border-obsidian-700 rounded-2xl p-5 space-y-3"><h2 id="v7-custom-title" class="text-xl font-bold text-white"></h2><p class="text-sm text-slate-400">Notas de esta pestaña, sincronizadas con tu cuenta.</p><textarea id="v7-custom-note" rows="8" class="w-full bg-obsidian-900 border border-slate-600 rounded-xl p-3 text-white" placeholder="Escribe aquí..."></textarea><button onclick="v7SaveNote()" class="bg-emerald-700 text-white rounded-xl px-4 py-2">Guardar notas</button></section>
 <dialog id="v7-dialog" style="color:#e2e8f0;background:#142030;border:1px solid #475569;border-radius:18px;padding:22px;width:min(92vw,420px);max-height:90vh;overflow:auto"><div class="b489-closebar"><button type="button" class="b489-close" aria-label="Cerrar ventana" title="Cerrar ventana" onclick="v7Close()"><span aria-hidden="true">×</span></button></div><div id="v7-dialog-body"></div></dialog><style>#v7-dialog::backdrop{background:rgba(0,0,0,.75)} #v7-dialog input,#v7-dialog select{width:100%;background:#0d1521;color:white;border:1px solid #475569;border-radius:8px;padding:10px;font-size:16px;margin:6px 0 12px} #v7-dialog button{padding:9px 14px;border-radius:9px;background:#334155;color:white;margin:4px} #v7-dialog button.v7-primary{background:#047857} .tab-btn{ -webkit-touch-callout:none;user-select:none; }</style>
