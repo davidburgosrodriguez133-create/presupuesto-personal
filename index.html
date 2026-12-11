@@ -3921,4 +3921,14 @@ html:not(.bal-light):not(.b39-contrast):not(#pg-a):not(#pg-b):not(#pg-c){backgro
  html #app-shell>header,html #b377-nav,html #b377-nav #b3711-optic {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 }
 </style>
+<style id="balanza-scroll-4996">
+/* V49.9.6 — Restore native touch momentum and edge elasticity, without long-page compositing. */
+@media (pointer:coarse) and (hover:none), (max-width:767px) {
+ html,body {overscroll-behavior-y:auto!important;}
+ html:not(.b482-lite){scroll-behavior:smooth!important;}
+ html #app-shell>main :is(.overflow-x-auto,.v27-budget-scroll){-webkit-overflow-scrolling:touch!important;}
+ /* Keep the document's native scroll path. No scroll-event animation, transform or live backdrop sampling on long pages. */
+}
+@media(prefers-reduced-motion:reduce){html,body{scroll-behavior:auto!important;}}
+</style>
 </body></html>
