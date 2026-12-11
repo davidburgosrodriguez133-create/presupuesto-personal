@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>BALANZA — El equilibrio de tus finanzas · V49.3.1</title>
+<title>BALANZA — El equilibrio de tus finanzas · V49.4</title>
 <script>/* V48.11: reuse formatters; no account data cached. */
 const b4811Formatters=new Map();
 function b4811Format(locale,options,kind='date'){
@@ -1128,6 +1128,37 @@ html.b482-lite:not(.b39-contrast) :is(.b481-balance,.b487-extra,.b481-home-actio
  .bal-light #view-cp[data-b4931-view="compact"] .v161-grid tbody tr.v16-paid{background:#e5f5ef!important}
  .bal-light #view-cp[data-b4931-view="compact"] .v161-grid :is(tbody,tfoot) td:before{color:#4d6279!important}
 </style>
+<style id="b494-premium-settings">
+#settings-modal{--b494-ink:var(--b377-ink,#e8f2fb);--b494-muted:var(--b377-muted,#a9bed1);--b494-line:var(--b377-border,#3e5972);--b494-surface:var(--b377-surface,#1b354c);--b494-accent:var(--b377-accent,#a5d9ff);overscroll-behavior:contain}
+#settings-modal .b494-outer{align-items:flex-start;min-width:0}
+#settings-modal .b494-shell{max-width:1040px!important;width:100%;min-width:0;padding:22px!important;margin:12px auto!important;overflow:hidden;box-sizing:border-box;animation:b494-in .24s cubic-bezier(.2,.75,.25,1) both}
+#settings-modal .b494-header{gap:10px;margin-bottom:18px;min-width:0}
+#settings-modal .b494-header>div{min-width:0}#settings-modal .b494-header button{flex:none;width:42px;height:42px;border:1px solid var(--b494-line);border-radius:50%}
+#settings-modal .b494-layout{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:22px;align-items:start;min-width:0;margin:0!important}
+#settings-modal .b494-nav{display:grid;gap:16px;min-width:0;align-content:start}
+#settings-modal .b494-nav-heading{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--b494-line);border-radius:16px;background:var(--b494-surface);color:var(--b494-ink)}
+#settings-modal .b494-nav-heading strong,#settings-modal .b494-nav-heading small{display:block}#settings-modal .b494-nav-heading small{font-size:11px;color:var(--b494-muted);margin-top:3px}
+#settings-modal .b494-emblem{display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid var(--b494-line);border-radius:14px;color:var(--b494-accent);background:var(--b494-surface);font-size:20px}
+#settings-modal .b494-nav-group{display:grid;gap:4px;min-width:0}#settings-modal .b494-nav-group h4,#settings-modal .b494-subtitle{color:var(--b494-muted);font-size:10px;font-weight:750;letter-spacing:.10em;margin:4px 5px 6px;text-transform:uppercase}
+#settings-modal .b494-nav-btn{display:grid!important;grid-template-columns:34px minmax(0,1fr) 12px;align-items:center;gap:10px;text-align:left;padding:9px!important;width:100%;min-width:0;min-height:56px!important;border:1px solid transparent!important;border-radius:13px!important;color:var(--b494-ink)!important;background:transparent!important;transition:background .18s ease,transform .16s ease,border-color .18s ease}
+#settings-modal .b494-nav-btn:hover,#settings-modal .b494-nav-btn[aria-pressed=true]{background:var(--b494-surface)!important;border-color:var(--b494-line)!important}#settings-modal .b494-nav-btn[aria-pressed=true]{box-shadow:inset 3px 0 var(--b494-accent)}
+#settings-modal .b494-nav-btn:active,#settings-modal .b494-session-btn:active{transform:scale(.98)}#settings-modal .b494-nav-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--b494-line);border-radius:10px;background:var(--b494-surface);color:var(--b494-accent);font-size:15px}
+#settings-modal .b494-nav-text{min-width:0;overflow-wrap:anywhere}#settings-modal .b494-nav-text strong{display:block;font-size:13px;line-height:1.3;font-weight:700}#settings-modal .b494-nav-text small{display:block;font-size:11px;line-height:1.35;color:var(--b494-muted);margin-top:3px}#settings-modal .b494-chevron{font-size:11px;color:var(--b494-muted)}
+#settings-modal .b494-content{min-width:0;max-width:100%;border-left:1px solid var(--b494-line);padding-left:20px;box-sizing:border-box;overflow-wrap:anywhere}
+#settings-modal .b494-panel:not(.hidden){animation:b494-in .22s cubic-bezier(.2,.75,.25,1) both;min-width:0;max-width:100%}
+#settings-modal .b494-panel .v24-section-intro{margin-bottom:12px}#settings-modal .b494-panel .v24-section-intro h4{font-size:clamp(17px,2vw,22px)}
+#settings-modal .b494-panel .b374-setting{width:100%;min-width:0;grid-template-columns:36px minmax(0,1fr) 14px!important;padding:10px!important;min-height:58px!important;gap:10px!important}#settings-modal .b494-panel .b374-setting small{font-size:11px;line-height:1.4}
+#settings-modal .b494-panel .b374-security-grid{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+#settings-modal .b494-admin{display:grid;gap:8px}#settings-modal .b494-admin:not(:has(button:not([hidden]))){display:none}#settings-modal [hidden]{display:none!important}
+#settings-modal .b494-home{min-height:240px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;padding:20px 10px;color:var(--b494-ink)}#settings-modal .b494-home h3{font-size:22px;font-weight:750}#settings-modal .b494-home p,#settings-modal .b494-home small{color:var(--b494-muted);font-size:13px;line-height:1.5}
+#settings-modal .b494-back{display:none;text-align:left;font-size:13px;font-weight:700;color:var(--b494-accent);min-height:44px;margin-bottom:10px;align-items:center;gap:8px}
+#settings-modal .b494-session-actions{display:grid;grid-template-columns:1fr;gap:7px;border-top:1px solid var(--b494-line);padding-top:12px}#settings-modal .b494-session-btn{min-height:44px;border:1px solid var(--b494-line);border-radius:12px;padding:9px 12px;text-align:left;font-size:12px;font-weight:700;color:var(--b494-ink);background:var(--b494-surface);transition:transform .16s}#settings-modal .b494-session-btn i{margin-right:6px}#settings-modal .b494-logout{color:#fda4af!important}
+#settings-modal #b379-tools{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}#settings-modal #b379-tools h4{grid-column:1/-1;font-size:13px;font-weight:700}#settings-modal #b379-tools button{border:1px solid var(--b494-line);border-radius:10px;padding:9px;min-height:44px;background:var(--b494-surface);font-size:12px;color:var(--b494-ink)}#settings-modal #b379-tools button:disabled{opacity:.45}
+#settings-modal .b494-panel :is(input:not([type=checkbox]):not([type=file]),textarea,select){max-width:100%;min-width:0}#settings-modal .b494-panel .flex>div{min-width:0}#settings-modal .b494-panel .flex{flex-wrap:wrap}#settings-modal .b494-panel .b482-perf{flex-wrap:wrap}#settings-modal .b494-panel .b482-perf select{max-width:100%;min-width:0}
+@media(max-width:767px){#settings-modal{padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))!important}#settings-modal .b494-shell{padding:13px!important;margin:0!important;border-radius:18px!important}#settings-modal .b494-header{margin-bottom:13px}#settings-modal .b494-header p.text-xs{font-size:11px;line-height:1.4}#settings-modal .b494-layout{display:block}#settings-modal .b494-content{border:0;padding:0}#settings-modal[data-b494-section=home] .b494-content{display:none}#settings-modal:not([data-b494-section=home]) .b494-nav{display:none}#settings-modal:not([data-b494-section=home]) .b494-back{display:flex}#settings-modal .b494-nav{gap:12px}#settings-modal .b494-nav-group{gap:4px}#settings-modal .b494-nav-btn{background:var(--b494-surface)!important;border-color:var(--b494-line)!important;min-height:54px!important}#settings-modal .b494-session-actions{grid-template-columns:1fr 1fr}#settings-modal .b494-panel .v24-section-intro{padding:3px 0 6px}#settings-modal .b494-panel :is(input:not([type=checkbox]):not([type=file]),textarea,select){font-size:16px!important}#settings-modal .b494-panel #cfg-primary-email{text-align:left}#settings-modal .b494-panel #totp-qr-container{max-width:100%}}
+@media(min-width:768px) and (max-width:1000px){#settings-modal .b494-layout{grid-template-columns:220px minmax(0,1fr);gap:14px}#settings-modal .b494-content{padding-left:14px}}
+@keyframes b494-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){#settings-modal .b494-shell,#settings-modal .b494-panel,#settings-modal .b494-nav-btn,#settings-modal .b494-session-btn{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-brand-500/30 selection:text-indigo-200">
 <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -1691,135 +1722,31 @@ Verificación aprobada. Escribe tu nueva contraseña.
 </div>
 
 <!-- V24 CENTRO DE CONFIGURACIÓN -->
-<div id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="v24-settings-title" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-4">
-<div class="min-h-full flex items-center justify-center">
-<div class="bg-obsidian-850 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-obsidian-700 space-y-5 my-4">
-<div class="flex items-center justify-between border-b border-obsidian-700 pb-3.5">
+<div aria-labelledby="v24-settings-title" aria-modal="true" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-4" data-b494-section="home" id="settings-modal" role="dialog">
+<div class="min-h-full flex items-center justify-center b494-outer">
+<div class="bg-obsidian-850 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-obsidian-700 space-y-5 my-4 b494-shell">
+<div class="flex items-center justify-between border-b border-obsidian-700 pb-3.5 b494-header">
 <div class="flex items-center gap-2.5">
 <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center">
 <i class="fa-solid fa-shield-halved"></i>
 </div>
 <div>
-<p class="v24-kicker">BALANZA / CONFIGURACIÓN</p><h3 id="v24-settings-title" class="font-extrabold text-white text-base">Centro de configuración</h3>
-<p class="text-xs text-slate-400">Administra tu identidad, protección y datos financieros.</p>
+<p class="v24-kicker">BALANZA · V49.4</p><h3 class="font-extrabold text-white text-base" id="v24-settings-title">Configuración</h3>
+<p class="text-xs text-slate-400">Tu cuenta y tu experiencia, en un solo lugar.</p>
 </div>
 </div>
-<button type="button" aria-label="Cerrar configuración" onclick="closeSettingsModal()" class="text-slate-400 hover:text-white p-1.5"><i class="fa-solid fa-xmark text-lg"></i></button>
-</div>
-
-<div class="b482-settings-tabs" role="group" aria-label="Secciones de ajustes">
-<button type="button" onclick="switchSettingsSection('security')" id="cfg-btn-security" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-brand-600 text-white transition flex items-center justify-center gap-2">
-<i class="fa-solid fa-lock"></i>
-<span>Seguridad</span>
-</button>
-<button type="button" onclick="switchSettingsSection('profile')" id="cfg-btn-profile" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-2">
-<i class="fa-solid fa-user"></i>
-<span>Perfil</span>
-</button>
-<button type="button" onclick="switchSettingsSection('backup')" id="cfg-btn-backup" class="px-3 py-2 rounded-lg text-xs text-slate-300"><i class="fa-solid fa-database"></i> Datos</button>
-<button type="button" id="cfg-btn-preferences" onclick="switchSettingsSection('preferences')"><i class="fa-solid fa-sliders"></i><span>Preferencias</span></button>
-</div><p id="b482-settings-status" role="status" aria-live="polite"></p>
-
-<section id="cfg-sec-preferences" class="hidden space-y-4"><div class="v24-section-intro"><i class="fa-solid fa-sliders"></i><div><h4>Tu experiencia</h4><p>Personaliza BALANZA y sus herramientas.</p></div></div><div class="b482-perf"><div><strong>Rendimiento visual</strong><small>Solo en este dispositivo. No afecta a tus datos.</small></div><select id="b482-perf-select" aria-label="Rendimiento visual" onchange="b482SetPerf(this.value)"><option value="auto">Automático</option><option value="lite">Ligero</option><option value="full">Completo</option></select></div><button type="button" class="b374-setting" onclick="bal36Open()"><span class="b374-icon"><i class="fa-solid fa-bell"></i></span><span><strong>Notificaciones</strong><small>Alertas de acceso y correo de prueba</small></span><i class="fa-solid fa-chevron-right"></i></button><section id="b379-tools" aria-label="Herramientas rápidas"><h4>Herramientas rápidas</h4><button type="button" onclick="refreshFromSupabaseManual(true)"><i class="fa-solid fa-arrows-rotate"></i> Sincronizar</button><button type="button" onclick="exportBudgetPdf()"><i class="fa-solid fa-file-pdf"></i> Informe PDF</button><button type="button" onclick="undoLastChange()" data-b379-undo>Deshacer</button><button type="button" onclick="redoLastChange()" data-b379-redo>Rehacer</button><button type="button" onclick="closeSettingsModal();lockAppNow()"><i class="fa-solid fa-lock"></i> Bloquear</button><button type="button" onclick="closeSettingsModal();handleLogout()"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</button></section><!-- PESTAÑA SEGURIDAD: RECUPERACIÓN + HUELLA + AUTENTICADOR -->
-<button type="button" class="b374-setting" onclick="balPreferences()"><span class="b374-icon"><i class="fa-solid fa-sliders"></i></span><span><strong>Preferencias de BALANZA</strong><small>Apariencia, módulos y personalización</small></span><i class="fa-solid fa-chevron-right"></i></button></section><div id="cfg-sec-security" class="space-y-4"><button type="button" class="b374-setting" onclick="b40Open()"><span class="b374-icon"><i class="fa-solid fa-shield-halved"></i></span><span><strong>Privacidad y datos</strong><small>Información, aceptación y solicitudes</small></span><i class="fa-solid fa-chevron-right"></i></button><button type="button" class="b374-setting" onclick="b45Open()"><span class="b374-icon"><i class="fa-solid fa-layer-group"></i></span><span><strong>Mi plan BALANZA</strong><small>Planes y acceso piloto</small></span><i class="fa-solid fa-chevron-right"></i></button><button id="b45-admin-entry" hidden type="button" class="b374-setting" onclick="b45Admin()"><span class="b374-icon"><i class="fa-solid fa-chart-column"></i></span><span><strong>Panel comercial</strong><small>Estadísticas de la plataforma</small></span><i class="fa-solid fa-chevron-right"></i></button><button id="bal375-admin-entry" hidden type="button" class="b374-setting" onclick="bal375Open()"><span class="b374-icon"><i class="fa-solid fa-code-branch"></i></span><span><strong>Centro del desarrollador</strong><small>Publicaciones e historial de Atajos</small></span><i class="fa-solid fa-chevron-right"></i></button><div class="v24-section-intro"><i class="fa-solid fa-shield-halved"></i><div><h4>Seguridad y acceso</h4><p>Administra las verificaciones y el acceso a tu cuenta.</p></div></div><div class="b374-security-grid"><button class="b374-setting" type="button" onclick="bal374Open('password')"><span class="b374-icon"><i class="fa-solid fa-lock"></i></span><span><strong>Cambiar contraseña</strong><small>Confirma tu identidad y correo principal</small></span><i class="fa-solid fa-chevron-right"></i></button><button class="b374-setting" type="button" onclick="bal37Open()"><span class="b374-icon"><i class="fa-solid fa-mobile-screen-button"></i></span><span><strong>Vinculación con Atajos</strong><small>Gestiona el acceso de tu iPhone</small></span><i class="fa-solid fa-chevron-right"></i></button><button class="b374-setting" type="button" onclick="bal31Open()"><span class="b374-icon"><i class="fa-solid fa-shield-halved"></i></span><span><strong>Sesiones y actividad</strong><small>Revisa los accesos de tu cuenta</small></span><i class="fa-solid fa-chevron-right"></i></button><button class="b374-setting" type="button" onclick="bal32Open()"><span class="b374-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><span><strong>Auditoría y respaldos</strong><small>Protege tu información financiera</small></span><i class="fa-solid fa-chevron-right"></i></button></div><div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-3.5 flex items-center justify-between text-xs">
-<span class="text-slate-400 font-semibold">Cuenta activa:</span>
-<span id="cfg-primary-email" class="font-bold text-white">—</span>
+<button aria-label="Cerrar configuración" class="text-slate-400 hover:text-white p-1.5" onclick="closeSettingsModal()" type="button"><i class="fa-solid fa-xmark text-lg"></i></button>
 </div>
 
-<div class="bg-obsidian-900/90 border border-obsidian-700 rounded-xl p-3.5 space-y-2.5">
-<div class="flex items-center justify-between gap-2">
-<label class="text-xs font-bold text-white">Correo alternativo verificado</label>
-<span id="badge-email-verified" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">No comprobado</span>
-</div>
-<div id="v192-linked" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-2">
-<div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold text-emerald-300">✓ Correo de recuperación configurado</p><p id="v192-linked-email" class="text-sm text-white break-all mt-1"></p></div><button id="v192-edit" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-obsidian-700 text-white">Editar correo</button></div>
-<p class="text-xs text-slate-400">Protegido mediante doble verificación.</p></div>
-<div id="v192-form" class="hidden space-y-2"><label for="cfg-recovery-email" class="text-xs text-slate-300">Nuevo correo de recuperación</label><div class="flex flex-col sm:flex-row gap-2">
-<input id="cfg-recovery-email" type="email" autocomplete="email" placeholder="respaldo@ejemplo.com" class="min-w-0 flex-1 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs text-white">
-<button id="v192-send" type="button" onclick="sendVerificationCode('email')" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shrink-0">Enviar código</button></div>
-<p class="text-xs text-slate-400">Se requieren dos códigos: primero del nuevo correo y después del correo principal. El correo anterior seguirá vigente hasta confirmar ambos.</p>
-<button id="v192-cancel" type="button" class="hidden text-xs text-slate-300 underline">Cancelar cambio</button></div>
-<p id="v19-contact-message" role="status" class="text-xs text-slate-400"></p>
-<div id="verify-email-box" class="hidden flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
-<span id="v19-step-label" class="text-xs font-bold text-white"></span><input id="verify-email-code-input" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Código de 6 dígitos" class="w-full sm:w-44 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-widest text-emerald-300" inputmode="numeric" autocomplete="one-time-code">
-<button type="button" id="v192-confirm" onclick="confirmVerificationCode('email')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Verificar código</button>
-<span id="hint-email-code" class="text-[11px] text-amber-300"></span>
-</div>
-</div>
-
-<div class="bg-obsidian-900/90 border border-obsidian-700 rounded-xl p-3.5 space-y-2.5">
-<div class="flex items-center justify-between gap-2">
-<label class="text-xs font-bold text-white">Teléfono de contacto</label>
-<span id="badge-phone-verified" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">No comprobado</span>
-</div>
-<div class="flex flex-col sm:flex-row gap-2">
-<input id="cfg-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+51 900 000 000" class="flex-1 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs text-white">
-<button type="button" disabled title="Configura un proveedor SMS antes de activar esta función" class="px-3 py-2 rounded-xl text-xs font-bold bg-obsidian-800 border border-obsidian-700 text-slate-500 cursor-not-allowed shrink-0">SMS no configurado</button>
-</div>
-<p class="text-[10px] text-slate-500">Se guarda como dato de contacto. La verificación por SMS queda desactivada hasta conectar un proveedor de mensajería.</p>
-<div id="verify-phone-box" class="hidden flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
-<input id="verify-phone-code-input" type="text" maxlength="6" pattern="[0-9]{6}" placeholder="Código SMS 6 dígitos" class="w-full sm:w-44 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-widest text-emerald-300" inputmode="numeric" autocomplete="one-time-code">
-<button type="button" onclick="confirmVerificationCode('phone')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Comprobar teléfono</button>
-<span id="hint-phone-code" class="text-[11px] text-amber-300 font-mono"></span>
-</div>
-</div>
-
-<div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 space-y-3">
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-<div>
-<div class="text-xs font-bold text-white">Face ID / Huella y Bloqueo Automático</div>
-<p id="biometric-status-text" class="text-[11px] text-slate-400 mt-0.5">Estado: No vinculado en este dispositivo.</p>
-</div>
-<div class="flex items-center gap-2 shrink-0">
-<button type="button" onclick="enrollBiometricPasskey()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition">Vincular</button>
-<button type="button" onclick="removeBiometricPasskey()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition">Quitar</button>
-</div>
-</div>
-<div class="flex items-center justify-between pt-2 border-t border-obsidian-700/70">
-<span class="text-xs text-slate-300">Bloquear al minimizar o cerrar (solo este navegador)</span>
-<div class="flex items-center gap-2">
-<input id="cfg-lock-on-minimize" type="checkbox" class="w-4 h-4 rounded text-emerald-500">
-<button type="button" onclick="saveBiometricPreferences()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-600 hover:bg-brand-500 text-white">Guardar</button>
-</div>
-</div>
-</div>
-
-<div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 space-y-3">
-<div class="flex items-center justify-between gap-2">
-<div>
-<div class="text-xs font-bold text-white">Autenticador seguro (Google Authenticator / Authy)</div>
-<p class="text-[11px] text-slate-400 mt-1">Verificación TOTP gestionada por Supabase Auth. La clave del autenticador no se guarda en el presupuesto. La sesión verificada se conserva en este navegador mientras siga vigente. Si cierras sesión o accedes desde otro navegador, vuelve a verificarse. Activa el bloqueo local si compartes este dispositivo.</p>
-<p id="totp-active-status" class="text-[11px] text-slate-400 mt-0.5">Aún no vinculado y comprobado.</p>
-</div>
-<div class="flex items-center gap-1.5">
-<button type="button" onclick="generateNewTotpSetup()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-white">Configurar autenticador</button>
-<button type="button" onclick="disableTotpTwoFactor()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30">Desactivar</button>
-</div>
-</div>
-<div id="v11-mfa-idle" class="v11-info"><i class="fa-solid fa-shield-halved"></i> <span>El QR y la clave manual se muestran únicamente al iniciar una nueva vinculación.</span></div>
-<div id="v11-mfa-setup" class="hidden flex flex-col sm:flex-row items-center gap-4">
-<div id="totp-qr-container" class="p-2 bg-white rounded-xl shrink-0 flex items-center justify-center min-w-[148px] min-h-[148px]"></div>
-<div class="flex-1 w-full space-y-2">
-<div class="flex gap-2">
-<input id="totp-secret-display" type="text" readonly class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-wider text-emerald-300">
-<button type="button" onclick="copyTotpSecret()" class="px-3 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white shrink-0">Copiar</button>
-</div>
-<div class="flex gap-2">
-<input id="totp-verify-code-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Código 6 dígitos" class="flex-1 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-center text-sm font-extrabold tracking-[0.3em] text-white">
-<button type="button" onclick="verifyAndEnableTotp()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition shrink-0">Activar 2FA</button>
-</div>
-</div>
-</div>
-<p id="totp-setup-error" class="hidden text-xs font-semibold text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-xl px-3 py-2"></p>
-</div>
-</div>
 
 <!-- PESTAÑA PERFIL: FOTO + DATOS -->
-<div id="cfg-sec-profile" class="hidden space-y-4"><div class="v24-section-intro"><i class="fa-solid fa-user"></i><div><h4>Tu perfil</h4><p>Personaliza los datos que identifican tu cuenta.</p></div></div>
+
+
+<div class="b494-layout"><nav aria-label="Secciones de configuración" class="b494-nav"><div class="b494-nav-heading"><span class="b494-emblem"><i aria-hidden="true" class="fa-solid fa-gear"></i></span><div><strong>Mi BALANZA</strong><small>Cuenta y preferencias</small></div></div><div class="b494-nav-group"><h4>CUENTA PERSONAL</h4><button aria-controls="cfg-sec-profile" aria-pressed="false" class="b494-nav-btn" id="cfg-btn-profile" onclick="switchSettingsSection('profile')" type="button"><span class="b494-nav-icon"><i aria-hidden="true" class="fa-solid fa-user"></i></span><span class="b494-nav-text"><strong>Mi perfil</strong><small>Foto y datos personales</small></span><i aria-hidden="true" class="fa-solid fa-chevron-right b494-chevron"></i></button><button aria-controls="cfg-sec-security" aria-pressed="false" class="b494-nav-btn" id="cfg-btn-security" onclick="switchSettingsSection('security')" type="button"><span class="b494-nav-icon"><i aria-hidden="true" class="fa-solid fa-shield-halved"></i></span><span class="b494-nav-text"><strong>Seguridad</strong><small>Acceso, biometría y verificación</small></span><i aria-hidden="true" class="fa-solid fa-chevron-right b494-chevron"></i></button><button aria-controls="cfg-sec-account" aria-pressed="false" class="b494-nav-btn" id="cfg-btn-account" onclick="switchSettingsSection('account')" type="button"><span class="b494-nav-icon"><i aria-hidden="true" class="fa-solid fa-layer-group"></i></span><span class="b494-nav-text"><strong>Cuenta y privacidad</strong><small>Plan y protección de datos</small></span><i aria-hidden="true" class="fa-solid fa-chevron-right b494-chevron"></i></button></div><div class="b494-nav-group"><h4>PERSONALIZACIÓN</h4><button aria-controls="cfg-sec-preferences" aria-pressed="false" class="b494-nav-btn" id="cfg-btn-preferences" onclick="switchSettingsSection('preferences')" type="button"><span class="b494-nav-icon"><i aria-hidden="true" class="fa-solid fa-palette"></i></span><span class="b494-nav-text"><strong>Apariencia</strong><small>Temas, módulos y rendimiento</small></span><i aria-hidden="true" class="fa-solid fa-chevron-right b494-chevron"></i></button><button aria-controls="cfg-sec-notifications" aria-pressed="false" class="b494-nav-btn" id="cfg-btn-notifications" onclick="switchSettingsSection('notifications')" type="button"><span class="b494-nav-icon"><i aria-hidden="true" class="fa-solid fa-bell"></i></span><span class="b494-nav-text"><strong>Notificaciones</strong><small>Alertas de acceso</small></span><i aria-hidden="true" class="fa-solid fa-chevron-right b494-chevron"></i></button></div><div class="b494-nav-group"><h4>HERRAMIENTAS</h4><button aria-controls="cfg-sec-integrations" aria-pressed="false" class="b494-nav-btn" id="cfg-btn-integrations" onclick="switchSettingsSection('integrations')" type="button"><span class="b494-nav-icon"><i aria-hidden="true" class="fa-solid fa-mobile-screen-button"></i></span><span class="b494-nav-text"><strong>Integraciones</strong><small>Atajos del iPhone</small></span><i aria-hidden="true" class="fa-solid fa-chevron-right b494-chevron"></i></button><button aria-controls="cfg-sec-backup" aria-pressed="false" class="b494-nav-btn" id="cfg-btn-backup" onclick="switchSettingsSection('backup')" type="button"><span class="b494-nav-icon"><i aria-hidden="true" class="fa-solid fa-database"></i></span><span class="b494-nav-text"><strong>Datos y sincronización</strong><small>Respaldos, PDF y actualización</small></span><i aria-hidden="true" class="fa-solid fa-chevron-right b494-chevron"></i></button></div><div class="b494-session-actions"><button class="b494-session-btn" onclick="closeSettingsModal();lockAppNow()" type="button"><i class="fa-solid fa-lock"></i> Bloquear</button><button class="b494-session-btn b494-logout" onclick="closeSettingsModal();handleLogout()" type="button"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</button></div></nav><div class="b494-content"><button class="b494-back" onclick="switchSettingsSection('home')" type="button"><i aria-hidden="true" class="fa-solid fa-chevron-left"></i> Todos los ajustes</button><p aria-live="polite" id="b482-settings-status" role="status"></p><section class="b494-home" id="cfg-sec-home"><span class="b494-emblem"><i aria-hidden="true" class="fa-solid fa-sliders"></i></span><h3>Tu espacio, a tu manera</h3><p>Selecciona una sección para administrar tu cuenta, tus datos o la apariencia de BALANZA.</p><small>V49.4 · Premium Settings</small></section><div class="hidden space-y-4 b494-panel" id="cfg-sec-profile"><div class="v24-section-intro"><i class="fa-solid fa-user"></i><div><h4>Tu perfil</h4><p>Personaliza los datos que identifican tu cuenta.</p></div></div>
 <div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 flex flex-col sm:flex-row items-center gap-4">
 <div class="w-20 h-20 rounded-2xl bg-obsidian-950 border border-obsidian-700 flex items-center justify-center overflow-hidden shrink-0">
-<img id="cfg-avatar-preview" src="" alt="Avatar" class="hidden w-full h-full object-cover">
-<i id="cfg-avatar-placeholder" class="fa-solid fa-user text-2xl text-slate-500"></i>
+<img alt="Avatar" class="hidden w-full h-full object-cover" id="cfg-avatar-preview" src=""/>
+<i class="fa-solid fa-user text-2xl text-slate-500" id="cfg-avatar-placeholder"></i>
 </div>
 <div class="flex-1 text-center sm:text-left space-y-2">
 <div class="text-xs font-bold text-white">Foto de Perfil (PC o Celular)</div>
@@ -1827,37 +1754,120 @@ Verificación aprobada. Escribe tu nueva contraseña.
 <div class="flex flex-wrap justify-center sm:justify-start gap-2">
 <label class="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white cursor-pointer transition">
 <i class="fa-solid fa-camera mr-1"></i>Elegir foto
-<input id="cfg-avatar-input" type="file" accept="image/*" onchange="handleAvatarFileChange(event)" class="hidden">
+<input accept="image/*" class="hidden" id="cfg-avatar-input" onchange="handleAvatarFileChange(event)" type="file"/>
 </label>
-<button type="button" onclick="removeProfileAvatar()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition">Quitar foto</button>
+<button class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition" onclick="removeProfileAvatar()" type="button">Quitar foto</button>
 </div>
 </div>
 </div>
-
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
 <div>
 <label class="block text-xs font-bold text-slate-400 mb-1">Nombre completo</label>
-<input id="cfg-fullname" type="text" placeholder="Nombre y apellidos" class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white focus:outline-none focus:border-brand-500">
+<input class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white focus:outline-none focus:border-brand-500" id="cfg-fullname" placeholder="Nombre y apellidos" type="text"/>
 </div>
 <div>
 <label class="block text-xs font-bold text-slate-400 mb-1">Dirección</label>
-<input id="cfg-address" type="text" placeholder="Tu dirección" class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white focus:outline-none focus:border-brand-500">
+<input class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-xs text-white focus:outline-none focus:border-brand-500" id="cfg-address" placeholder="Tu dirección" type="text"/>
 </div>
 </div>
-
-<p id="cfg-profile-error" class="hidden text-xs font-semibold text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-xl px-3 py-2"></p>
-
+<p class="hidden text-xs font-semibold text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-xl px-3 py-2" id="cfg-profile-error"></p>
 <div class="flex justify-end pt-1">
-<button type="button" onclick="saveProfileSettings()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition">Guardar Cambios</button>
+<button class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition" onclick="saveProfileSettings()" type="button">Guardar Cambios</button>
+</div>
+</div><div class="hidden space-y-4 b494-panel" id="cfg-sec-security"><div class="v24-section-intro"><i class="fa-solid fa-shield-halved"></i><div><h4>Seguridad y acceso</h4><p>Administra las verificaciones y el acceso a tu cuenta.</p></div></div><div class="b374-security-grid"><button class="b374-setting" onclick="bal374Open('password')" type="button"><span class="b374-icon"><i class="fa-solid fa-lock"></i></span><span><strong>Cambiar contraseña</strong><small>Confirma tu identidad y correo principal</small></span><i class="fa-solid fa-chevron-right"></i></button><button class="b374-setting" onclick="bal31Open()" type="button"><span class="b374-icon"><i class="fa-solid fa-shield-halved"></i></span><span><strong>Sesiones y actividad</strong><small>Revisa los accesos de tu cuenta</small></span><i class="fa-solid fa-chevron-right"></i></button></div><div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-3.5 flex items-center justify-between text-xs">
+<span class="text-slate-400 font-semibold">Cuenta activa:</span>
+<span class="font-bold text-white" id="cfg-primary-email">—</span>
+</div>
+<h4 class="b494-subtitle">Recuperación de cuenta</h4><div class="bg-obsidian-900/90 border border-obsidian-700 rounded-xl p-3.5 space-y-2.5">
+<div class="flex items-center justify-between gap-2">
+<label class="text-xs font-bold text-white">Correo alternativo verificado</label>
+<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700" id="badge-email-verified">No comprobado</span>
+</div>
+<div class="hidden rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-2" id="v192-linked">
+<div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold text-emerald-300">✓ Correo de recuperación configurado</p><p class="text-sm text-white break-all mt-1" id="v192-linked-email"></p></div><button class="px-3 py-2 rounded-xl text-xs font-bold border border-obsidian-700 text-white" id="v192-edit" type="button">Editar correo</button></div>
+<p class="text-xs text-slate-400">Protegido mediante doble verificación.</p></div>
+<div class="hidden space-y-2" id="v192-form"><label class="text-xs text-slate-300" for="cfg-recovery-email">Nuevo correo de recuperación</label><div class="flex flex-col sm:flex-row gap-2">
+<input autocomplete="email" class="min-w-0 flex-1 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs text-white" id="cfg-recovery-email" placeholder="respaldo@ejemplo.com" type="email"/>
+<button class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shrink-0" id="v192-send" onclick="sendVerificationCode('email')" type="button">Enviar código</button></div>
+<p class="text-xs text-slate-400">Se requieren dos códigos: primero del nuevo correo y después del correo principal. El correo anterior seguirá vigente hasta confirmar ambos.</p>
+<button class="hidden text-xs text-slate-300 underline" id="v192-cancel" type="button">Cancelar cambio</button></div>
+<p class="text-xs text-slate-400" id="v19-contact-message" role="status"></p>
+<div class="hidden flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1" id="verify-email-box">
+<span class="text-xs font-bold text-white" id="v19-step-label"></span><input autocomplete="one-time-code" class="w-full sm:w-44 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-widest text-emerald-300" id="verify-email-code-input" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Código de 6 dígitos" type="text"/>
+<button class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white" id="v192-confirm" onclick="confirmVerificationCode('email')" type="button">Verificar código</button>
+<span class="text-[11px] text-amber-300" id="hint-email-code"></span>
 </div>
 </div>
-<div id="cfg-sec-backup" class="hidden space-y-4"><div class="v24-section-intro"><i class="fa-solid fa-database"></i><div><h4>Datos y respaldo</h4><p>Exporta informes y administra copias privadas de tus finanzas.</p></div></div>
+<h4 class="b494-subtitle">Datos de contacto</h4><div class="bg-obsidian-900/90 border border-obsidian-700 rounded-xl p-3.5 space-y-2.5">
+<div class="flex items-center justify-between gap-2">
+<label class="text-xs font-bold text-white">Teléfono de contacto</label>
+<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700" id="badge-phone-verified">No comprobado</span>
+</div>
+<div class="flex flex-col sm:flex-row gap-2">
+<input autocomplete="tel" class="flex-1 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs text-white" id="cfg-phone" inputmode="tel" placeholder="+51 900 000 000" type="tel"/>
+<button class="px-3 py-2 rounded-xl text-xs font-bold bg-obsidian-800 border border-obsidian-700 text-slate-500 cursor-not-allowed shrink-0" disabled="" title="Configura un proveedor SMS antes de activar esta función" type="button">SMS no configurado</button>
+</div>
+<p class="text-[10px] text-slate-500">Se guarda como dato de contacto. La verificación por SMS queda desactivada hasta conectar un proveedor de mensajería.</p>
+<div class="hidden flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1" id="verify-phone-box">
+<input autocomplete="one-time-code" class="w-full sm:w-44 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-widest text-emerald-300" id="verify-phone-code-input" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Código SMS 6 dígitos" type="text"/>
+<button class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white" onclick="confirmVerificationCode('phone')" type="button">Comprobar teléfono</button>
+<span class="text-[11px] text-amber-300 font-mono" id="hint-phone-code"></span>
+</div>
+</div>
+<h4 class="b494-subtitle">Biometría y bloqueo local</h4><div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 space-y-3">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div>
+<div class="text-xs font-bold text-white">Face ID / Huella y Bloqueo Automático</div>
+<p class="text-[11px] text-slate-400 mt-0.5" id="biometric-status-text">Estado: No vinculado en este dispositivo.</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition" onclick="enrollBiometricPasskey()" type="button">Vincular</button>
+<button class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition" onclick="removeBiometricPasskey()" type="button">Quitar</button>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-obsidian-700/70">
+<span class="text-xs text-slate-300">Bloquear al minimizar o cerrar (solo este navegador)</span>
+<div class="flex items-center gap-2">
+<input class="w-4 h-4 rounded text-emerald-500" id="cfg-lock-on-minimize" type="checkbox"/>
+<button class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-600 hover:bg-brand-500 text-white" onclick="saveBiometricPreferences()" type="button">Guardar</button>
+</div>
+</div>
+</div>
+<h4 class="b494-subtitle">Verificación en dos pasos</h4><div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 space-y-3">
+<div class="flex items-center justify-between gap-2">
+<div>
+<div class="text-xs font-bold text-white">Autenticador seguro (Google Authenticator / Authy)</div>
+<p class="text-[11px] text-slate-400 mt-1">Verificación TOTP gestionada por Supabase Auth. La clave del autenticador no se guarda en el presupuesto. La sesión verificada se conserva en este navegador mientras siga vigente. Si cierras sesión o accedes desde otro navegador, vuelve a verificarse. Activa el bloqueo local si compartes este dispositivo.</p>
+<p class="text-[11px] text-slate-400 mt-0.5" id="totp-active-status">Aún no vinculado y comprobado.</p>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-white" onclick="generateNewTotpSetup()" type="button">Configurar autenticador</button>
+<button class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30" onclick="disableTotpTwoFactor()" type="button">Desactivar</button>
+</div>
+</div>
+<div class="v11-info" id="v11-mfa-idle"><i class="fa-solid fa-shield-halved"></i> <span>El QR y la clave manual se muestran únicamente al iniciar una nueva vinculación.</span></div>
+<div class="hidden flex flex-col sm:flex-row items-center gap-4" id="v11-mfa-setup">
+<div class="p-2 bg-white rounded-xl shrink-0 flex items-center justify-center min-w-[148px] min-h-[148px]" id="totp-qr-container"></div>
+<div class="flex-1 w-full space-y-2">
+<div class="flex gap-2">
+<input class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono font-bold tracking-wider text-emerald-300" id="totp-secret-display" readonly="" type="text"/>
+<button class="px-3 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white shrink-0" onclick="copyTotpSecret()" type="button">Copiar</button>
+</div>
+<div class="flex gap-2">
+<input class="flex-1 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-center text-sm font-extrabold tracking-[0.3em] text-white" id="totp-verify-code-input" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Código 6 dígitos" type="text"/>
+<button class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition shrink-0" onclick="verifyAndEnableTotp()" type="button">Activar 2FA</button>
+</div>
+</div>
+</div>
+<p class="hidden text-xs font-semibold text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-xl px-3 py-2" id="totp-setup-error"></p>
+</div>
+<section class="b494-admin"><h4 class="b494-subtitle">Administración de la plataforma</h4><button class="b374-setting" hidden="" id="b45-admin-entry" onclick="b45Admin()" type="button"><span class="b374-icon"><i class="fa-solid fa-chart-column"></i></span><span><strong>Panel comercial</strong><small>Estadísticas de la plataforma</small></span><i class="fa-solid fa-chevron-right"></i></button><button class="b374-setting" hidden="" id="bal375-admin-entry" onclick="bal375Open()" type="button"><span class="b374-icon"><i class="fa-solid fa-code-branch"></i></span><span><strong>Centro del desarrollador</strong><small>Publicaciones e historial de Atajos</small></span><i class="fa-solid fa-chevron-right"></i></button></section></div><section class="hidden space-y-4 b494-panel" id="cfg-sec-preferences"><div class="v24-section-intro"><i class="fa-solid fa-sliders"></i><div><h4>Apariencia y rendimiento</h4><p>Personaliza el aspecto y la fluidez de BALANZA.</p></div></div><div class="b482-perf"><div><strong>Rendimiento visual</strong><small>Solo en este dispositivo. No afecta a tus datos.</small></div><select aria-label="Rendimiento visual" id="b482-perf-select" onchange="b482SetPerf(this.value)"><option value="auto">Automático</option><option value="lite">Ligero</option><option value="full">Completo</option></select></div><!-- PESTAÑA SEGURIDAD: RECUPERACIÓN + HUELLA + AUTENTICADOR -->
+<button class="b374-setting" onclick="balPreferences()" type="button"><span class="b374-icon"><i class="fa-solid fa-sliders"></i></span><span><strong>Preferencias de BALANZA</strong><small>Apariencia, módulos y personalización</small></span><i class="fa-solid fa-chevron-right"></i></button></section><div class="hidden space-y-4 b494-panel" id="cfg-sec-backup"><div class="v24-section-intro"><i class="fa-solid fa-database"></i><div><h4>Datos y respaldo</h4><p>Exporta informes y administra copias privadas de tus finanzas.</p></div></div><section aria-label="Herramientas rápidas" id="b379-tools"><h4>Sincronización y cambios</h4><button onclick="refreshFromSupabaseManual(true)" type="button"><i class="fa-solid fa-arrows-rotate"></i> Sincronizar</button><button data-b379-undo="" onclick="undoLastChange()" type="button">Deshacer</button><button data-b379-redo="" onclick="redoLastChange()" type="button">Rehacer</button></section><button class="b374-setting" onclick="bal32Open()" type="button"><span class="b374-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><span><strong>Auditoría y respaldos</strong><small>Protege tu información financiera</small></span><i class="fa-solid fa-chevron-right"></i></button>
 <div class="rounded-2xl bg-obsidian-900 border border-obsidian-700 p-4 space-y-2"><p class="text-xs tracking-widest font-bold text-emerald-300">PROTECCIÓN DE DATOS</p><h3 class="text-lg font-bold">Centro de respaldo y recuperación</h3><p class="text-xs text-slate-400">El PDF es para consultar o imprimir. El JSON es una copia técnica que permite recuperar datos financieros. Guarda ambos en un lugar privado.</p></div>
 <div class="rounded-xl border border-obsidian-700 p-4 flex flex-wrap items-center justify-between gap-3"><div><h4 class="font-bold"><i class="fa-solid fa-file-pdf text-rose-400 mr-2"></i>Informe financiero PDF</h4><p class="text-xs text-slate-400">Documento completo para lectura e impresión.</p></div><button class="v10-btn" onclick="exportBudgetPdf()">Descargar PDF</button></div>
 <div class="rounded-xl border border-obsidian-700 p-4 flex flex-wrap items-center justify-between gap-3"><div><h4 class="font-bold"><i class="fa-solid fa-database text-sky-400 mr-2"></i>Copia de seguridad JSON</h4><p class="text-xs text-slate-400">Sin contraseñas ni configuración de seguridad. Contiene datos financieros privados.</p></div><button class="v10-btn" onclick="v10Backup()">Descargar copia</button></div>
-<div class="rounded-xl border border-obsidian-700 p-4 space-y-3"><h4 class="font-bold"><i class="fa-solid fa-clock-rotate-left text-emerald-400 mr-2"></i>Restaurar respaldo</h4><p class="text-xs text-slate-400">Selecciona un JSON generado por esta aplicación. La restauración sustituye los datos financieros; no cambia tus credenciales.</p><label class="block border border-dashed border-slate-600 rounded-xl p-3 text-center cursor-pointer">Seleccionar archivo JSON<input type="file" accept=".json,application/json" class="hidden" onchange="v14Read(event)"></label><div id="v14-preview" class="space-y-3"></div><p id="v14-status" role="status" class="text-xs text-amber-300"></p></div>
-</div>
-</div>
+<div class="rounded-xl border border-obsidian-700 p-4 space-y-3"><h4 class="font-bold"><i class="fa-solid fa-clock-rotate-left text-emerald-400 mr-2"></i>Restaurar respaldo</h4><p class="text-xs text-slate-400">Selecciona un JSON generado por esta aplicación. La restauración sustituye los datos financieros; no cambia tus credenciales.</p><label class="block border border-dashed border-slate-600 rounded-xl p-3 text-center cursor-pointer">Seleccionar archivo JSON<input accept=".json,application/json" class="hidden" onchange="v14Read(event)" type="file"/></label><div class="space-y-3" id="v14-preview"></div><p class="text-xs text-amber-300" id="v14-status" role="status"></p></div>
+</div><section class="hidden space-y-4 b494-panel" id="cfg-sec-account"><div class="v24-section-intro"><i class="fa-solid fa-layer-group"></i><div><h4>Cuenta y privacidad</h4><p>Consulta tu plan y administra tus preferencias de privacidad.</p></div></div><button class="b374-setting" onclick="b40Open()" type="button"><span class="b374-icon"><i class="fa-solid fa-shield-halved"></i></span><span><strong>Privacidad y datos</strong><small>Información, aceptación y solicitudes</small></span><i class="fa-solid fa-chevron-right"></i></button><button class="b374-setting" onclick="b45Open()" type="button"><span class="b374-icon"><i class="fa-solid fa-layer-group"></i></span><span><strong>Mi plan BALANZA</strong><small>Planes y acceso piloto</small></span><i class="fa-solid fa-chevron-right"></i></button></section><section class="hidden space-y-4 b494-panel" id="cfg-sec-integrations"><div class="v24-section-intro"><i class="fa-solid fa-mobile-screen-button"></i><div><h4>Integraciones</h4><p>Administra la vinculación de Atajos y el registro de movimientos.</p></div></div><button class="b374-setting" onclick="bal37Open()" type="button"><span class="b374-icon"><i class="fa-solid fa-mobile-screen-button"></i></span><span><strong>Vinculación con Atajos</strong><small>Gestiona el acceso de tu iPhone</small></span><i class="fa-solid fa-chevron-right"></i></button></section><section class="hidden space-y-4 b494-panel" id="cfg-sec-notifications"><div class="v24-section-intro"><i class="fa-solid fa-bell"></i><div><h4>Notificaciones</h4><p>Gestiona las alertas de acceso disponibles en BALANZA.</p></div></div><button class="b374-setting" onclick="bal36Open()" type="button"><span class="b374-icon"><i class="fa-solid fa-bell"></i></span><span><strong>Notificaciones</strong><small>Alertas de acceso y correo de prueba</small></span><i class="fa-solid fa-chevron-right"></i></button></section></div></div></div>
 </div>
 </div>
 
@@ -2394,10 +2404,10 @@ function b482SecurityLoad(){
  b482SettingsStatus('Consultando el estado de seguridad…');area.inert=true;
  b482SettingsTask=Promise.allSettled([v192Load(valid),ce(valid),E.auth.getSession().then(({data})=>{if(valid())document.getElementById('cfg-primary-email').textContent=data?.session?.user?.email||'—';}),bal375Visibility()]).then(()=>{if(valid()){b482SettingsReady=true;b482SettingsStatus('');}}).finally(()=>{b482SettingsTask=null;area.inert=false;if(!valid()&&!document.getElementById('settings-modal').classList.contains('hidden')&&!area.classList.contains('hidden'))b482SecurityLoad();});
 }
-function Bt(e="profile"){
+function Bt(e="home"){
  if(!M||G||!activeUserId)return;
  const modal=document.getElementById('settings-modal');
- if(!modal.classList.contains('hidden')){qe(['profile','backup','security','preferences'].includes(e)?e:'profile');return;}
+ if(!modal.classList.contains('hidden')){qe(['home','profile','backup','security','preferences','account','notifications','integrations'].includes(e)?e:'home');return;}
  b482SettingsSeq++;b482SettingsReady=false;
  const profile=s.securityConfig.profile;
  document.getElementById('cfg-fullname').value=profile.fullName||'';
@@ -2407,9 +2417,9 @@ function Bt(e="profile"){
  document.getElementById('cfg-profile-error').classList.add('hidden');
  K();Ae();F='';document.getElementById('cfg-lock-on-minimize').checked=v193LockOnMinimize();Se();
  modal.classList.remove('hidden');modal.scrollTop=0;
- qe(['profile','backup','security','preferences'].includes(e)?e:'profile');
+ qe(['home','profile','backup','security','preferences','account','notifications','integrations'].includes(e)?e:'home');
 }
-function At(){if(v19Busy&&!b482SettingsTask){v19Message("Espera a que termine la operación de seguridad.");return;}b482SettingsSeq++;b482SettingsReady=false;b482SettingsStatus('');v19Reset();v192Status=null;v192Editing=false;v192Render();if(!v14Loading){v14Job++;v14Candidate=null;document.getElementById("v14-preview").replaceChildren();v14Status("")}document.getElementById("settings-modal").classList.add("hidden");v11Mfa(false);document.getElementById("totp-secret-display").value="";document.getElementById("totp-qr-container").replaceChildren();F="";pendingMfaEnrollmentId=null;}function qe(e){['security','profile','backup','preferences'].forEach(t=>{const panel=document.getElementById(`cfg-sec-${t}`),btn=document.getElementById(`cfg-btn-${t}`);panel.classList.toggle('hidden',t!==e);btn.setAttribute('aria-pressed',String(t===e));});b482SettingsStatus(e==='security'&& !b482SettingsReady?'Consultando el estado de seguridad…':'');if(e==='security')b482SecurityLoad();}function Ae(){const e=s.securityConfig.profile,t=document.getElementById("badge-email-verified"),n=document.getElementById("badge-phone-verified");t&&(t.textContent=v192Status===null?"Sin confirmar":v192Status.verified?"Verificado":"No comprobado",t.className=v192Status?.verified?"text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30":"text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700"),n&&(n.textContent=e.phoneVerified?"Comprobado":"No comprobado",n.className=e.phoneVerified?"text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30":"text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700")}let v19Contact=null,v19Busy=false,v192Status=null,v192Editing=false;
+function At(){if(v19Busy&&!b482SettingsTask){v19Message("Espera a que termine la operación de seguridad.");return;}b482SettingsSeq++;b482SettingsReady=false;b482SettingsStatus('');v19Reset();v192Status=null;v192Editing=false;v192Render();if(!v14Loading){v14Job++;v14Candidate=null;document.getElementById("v14-preview").replaceChildren();v14Status("")}document.getElementById("settings-modal").classList.add("hidden");v11Mfa(false);document.getElementById("totp-secret-display").value="";document.getElementById("totp-qr-container").replaceChildren();F="";pendingMfaEnrollmentId=null;}function qe(e){const sections=['home','security','profile','backup','preferences','account','notifications','integrations'];if(!sections.includes(e))e='home';const modal=document.getElementById('settings-modal');modal.dataset.b494Section=e;sections.forEach(t=>{const panel=document.getElementById(`cfg-sec-${t}`),btn=document.getElementById(`cfg-btn-${t}`);panel.classList.toggle('hidden',t!==e);if(btn)btn.setAttribute('aria-pressed',String(t===e));});modal.scrollTop=0;const pane=modal.querySelector('.b494-content');if(pane)pane.scrollTop=0;b482SettingsStatus(e==='security'&& !b482SettingsReady?'Consultando el estado de seguridad…':'');if(e==='security')b482SecurityLoad();}function Ae(){const e=s.securityConfig.profile,t=document.getElementById("badge-email-verified"),n=document.getElementById("badge-phone-verified");t&&(t.textContent=v192Status===null?"Sin confirmar":v192Status.verified?"Verificado":"No comprobado",t.className=v192Status?.verified?"text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30":"text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700"),n&&(n.textContent=e.phoneVerified?"Comprobado":"No comprobado",n.className=e.phoneVerified?"text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30":"text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700")}let v19Contact=null,v19Busy=false,v192Status=null,v192Editing=false;
 function v192Render(){const linked=!!v192Status?.verified;const editing=!!v192Status&&(!linked||v192Editing);document.getElementById("v192-linked").classList.toggle("hidden",!linked);document.getElementById("v192-linked-email").textContent=linked?v192Status.email:"";document.getElementById("v192-form").classList.toggle("hidden",!editing);document.getElementById("v192-edit").disabled=v19Busy||v192Editing;document.getElementById("v192-cancel").classList.toggle("hidden",!linked||!editing);document.getElementById("v192-cancel").disabled=v19Busy;document.getElementById("v192-send").disabled=v19Busy;document.getElementById("v192-confirm").disabled=v19Busy;document.getElementById("v192-send").textContent=v19Contact?"Reiniciar verificación":"Enviar código";Ae();}
 async function v192Load(valid=()=>true){if(v19Busy)return;v19Busy=true;v192Status=null;v192Editing=false;v19Reset();document.getElementById("cfg-recovery-email").value="";v192Render();v19Message("Consultando correo registrado…");try{const c=await v19Call({action:"contact_status"});if(!valid())return;if(c?.ok!==true||(c.verified===true&&!c.email))throw new Error("Respuesta de estado no válida.");v192Status={verified:c.verified===true,email:c.email||""};s.securityConfig.profile.recoveryEmail=v192Status.email;s.securityConfig.profile.emailVerified=v192Status.verified;v19Message(v192Status.verified?"Correo de recuperación verificado.":"No hay correo de recuperación verificado.");}catch(e){if(valid())v19Message("No se pudo consultar el correo registrado. Cierra y vuelve a abrir Configuración: "+e.message,true);}finally{v19Busy=false;if(valid())v192Render();}}
 function v192Edit(){if(v19Busy||!v192Status?.verified)return;v192Editing=true;v19Reset();document.getElementById("cfg-recovery-email").value="";v192Render();v19Message("Introduce el nuevo correo. El anterior seguirá protegido.");document.getElementById("cfg-recovery-email").focus();}
